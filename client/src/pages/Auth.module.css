@@ -1,0 +1,70 @@
+/* Shared by Login and Signup */
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(24, 30, 62, .66), rgba(12, 16, 34, .72));
+  border: 1px solid var(--border-strong);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--shadow-2), 0 40px 100px -50px rgba(124, 92, 255, .6);
+}
+.shake { animation: shake 300ms var(--ease-out); }
+
+.head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+.title { font-size: clamp(1.7rem, 3vw, 2rem); }
+.form { display: flex; flex-direction: column; gap: 6px; }
+
+.formError {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  font-size: .9rem;
+  color: #FECACA;
+  background: rgba(248, 113, 113, .1);
+  border: 1px solid rgba(248, 113, 113, .3);
+}
+.formError svg { flex: none; margin-top: 2px; }
+
+.eye {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--muted);
+  transition: color var(--dur-fast), background-color var(--dur-fast);
+}
+.eye:hover { color: var(--text); background: var(--surface-2); }
+
+.strength { display: flex; align-items: center; gap: 10px; margin: -2px 4px 12px; }
+.bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex: 1; }
+.bar { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.barFill { display: block; height: 100%; transform-origin: left; transition: transform 300ms var(--ease-out), background-color 300ms; }
+.strengthLabel { font-size: .75rem; font-family: var(--font-mono); color: var(--muted); min-width: 72px; text-align: right; }
+
+.submit { margin-top: 8px; }
+.alt { margin-top: 20px; text-align: center; font-size: .92rem; color: var(--text-dim); }
+.alt a { color: var(--primary-2); font-weight: 600; }
+.alt a:hover { text-decoration: underline; }
+
+.demo {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  font-size: .85rem;
+  color: var(--muted);
+  border: 1px dashed var(--border-strong);
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.demo:hover { color: var(--text); border-color: rgba(124, 92, 255, .5); background: rgba(124, 92, 255, .06); }

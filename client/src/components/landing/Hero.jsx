@@ -53,7 +53,8 @@ export default function Hero() {
   let wordIndex = 0;
   const word = (w, gradient, i, n) => {
     const delay = 0.12 + wordIndex++ * 0.06;
-    return (
+    // Real spaces between the inline-block words keep copy-paste and text selection natural.
+    return [
       <motion.span
         key={`${w}-${delay}`}
         className={gradient ? styles.gradWord : styles.word}
@@ -63,8 +64,9 @@ export default function Hero() {
         transition={{ duration: 0.55, delay, ease: EASE_OUT }}
       >
         {w}
-      </motion.span>
-    );
+      </motion.span>,
+      ' ',
+    ];
   };
 
   return (
@@ -83,8 +85,8 @@ export default function Hero() {
 
           <h1 className={styles.headline} aria-label="Let three AIs argue about your FYP before your supervisor does.">
             <span aria-hidden="true">
-              {PLAIN.map((w, i) => word(w, false, i, PLAIN.length))}
-              {GRADIENT.map((w, i) => word(w, true, i, GRADIENT.length))}
+              {PLAIN.flatMap((w, i) => word(w, false, i, PLAIN.length))}
+              {GRADIENT.flatMap((w, i) => word(w, true, i, GRADIENT.length))}
             </span>
           </h1>
 

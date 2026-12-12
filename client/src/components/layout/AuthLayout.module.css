@@ -1,0 +1,46 @@
+.layout { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; }
+.top {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  padding-inline: var(--gutter);
+}
+.home { border-radius: 12px; }
+
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+  max-width: calc(var(--content-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: 16px var(--gutter) 64px;
+  outline: none;
+}
+
+.side { display: flex; justify-content: center; }
+.sideInner { display: flex; flex-direction: column; gap: 22px; max-width: 460px; width: 100%; }
+.quoteBox { min-height: 250px; display: flex; align-items: flex-start; }
+.quote { margin: 0; display: flex; flex-direction: column; gap: 20px; }
+.text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.by { font-size: .9rem; font-weight: 600; }
+.dots { display: flex; gap: 8px; }
+.dot, .dotOn { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .14); transition: background-color var(--dur), transform var(--dur); }
+.dotOn { background: var(--primary-2); transform: scale(1.25); }
+
+.formSide { display: flex; justify-content: center; }
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; padding-top: 8px; }
+  .side { display: none; }
+}

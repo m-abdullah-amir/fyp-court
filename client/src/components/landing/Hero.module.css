@@ -37,7 +37,6 @@
 }
 .word, .gradWord {
   display: inline-block;
-  margin-right: .22em;
   will-change: transform, opacity;
 }
 /* Each gradient word shows its own slice of one wide gradient, so the phrase reads as one sweep. */

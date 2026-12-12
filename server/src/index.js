@@ -10,6 +10,7 @@ import { errorHandler, notFound } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.js';
 import healthRoutes from './routes/health.js';
 import exampleRoutes from './routes/examples.js';
+import usageRoutes from './routes/usage.js';
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.get('/', (req, res) => res.json({ name: 'FYP Debate Panel API', health: '/ap
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/examples', exampleRoutes);
+app.use('/api/usage', usageRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
