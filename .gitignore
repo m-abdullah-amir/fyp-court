@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Never commit the specification PDF (it contains private keys)
+*.pdf
+
+# Build output
+dist/
+build/
+
+# Vercel CLI link folder
+.vercel/
+
+# Logs and OS noise
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
