@@ -1,0 +1,2 @@
+.wrap { display: inline-grid; place-items: center; line-height: 0; }
+.svg { animation: spin 800ms linear infinite; }

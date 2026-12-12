@@ -1,0 +1,22 @@
+.footer {
+  position: relative;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(7, 10, 20, 0), rgba(7, 10, 20, .7));
+  padding-block: 40px calc(40px + env(safe-area-inset-bottom));
+}
+.inner {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr auto;
+  gap: 32px;
+  align-items: start;
+}
+.brand { display: flex; flex-direction: column; gap: 12px; }
+.meta { font-size: .85rem; color: var(--muted); }
+.disclaimer { font-size: .85rem; color: var(--muted); max-width: 56ch; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; }
+.links a { color: var(--text-dim); min-height: 32px; display: inline-flex; align-items: center; }
+.links a:hover { color: var(--text); }
+
+@media (max-width: 860px) {
+  .inner { grid-template-columns: 1fr; gap: 20px; }
+}

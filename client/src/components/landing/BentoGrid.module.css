@@ -1,0 +1,80 @@
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    'score score adv'
+    'score score imp'
+    'prov hist imp';
+  gap: 18px;
+}
+.scoreCell { grid-area: score; display: flex; }
+.advCell { grid-area: adv; }
+.impCell { grid-area: imp; display: flex; }
+.provCell { grid-area: prov; display: flex; }
+.histCell { grid-area: hist; display: flex; }
+
+.scoreCard {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--radius-lg);
+}
+.gaugeWrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sampleTitle { font-family: var(--font-display); font-weight: 600; color: var(--text); text-align: center; }
+.bars { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+.impCard, .smallCard { width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.cellTitle { font-size: 1.05rem; font-weight: 600; }
+.impList { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+.smallIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: rgba(34, 211, 238, .1);
+  border: 1px solid rgba(34, 211, 238, .25);
+  margin-bottom: 4px;
+}
+.smallCard p { font-size: .93rem; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+.delta {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.4rem;
+  color: var(--text);
+}
+.arrow { color: var(--muted); }
+.plus {
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--success);
+  background: rgba(52, 211, 153, .12);
+  border: 1px solid rgba(52, 211, 153, .3);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 1023px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'score score'
+      'adv imp'
+      'prov hist';
+  }
+}
+@media (max-width: 720px) {
+  .bento { grid-template-columns: 1fr; grid-template-areas: 'score' 'adv' 'imp' 'prov' 'hist'; }
+  .scoreCard { grid-template-columns: 1fr; justify-items: center; }
+  .bars { width: 100%; }
+}

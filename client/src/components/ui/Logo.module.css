@@ -1,0 +1,24 @@
+.logo { display: inline-flex; align-items: center; gap: 10px; }
+.mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--grad-brand);
+  color: #fff;
+  box-shadow: 0 6px 20px -6px rgba(124, 92, 255, .8), inset 0 1px 0 rgba(255, 255, 255, .35);
+  flex: none;
+}
+.word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.light { font-weight: 500; color: var(--text-dim); }
+@media (max-width: 479px) {
+  .compact .light { display: none; }
+}

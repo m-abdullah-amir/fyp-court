@@ -1,0 +1,140 @@
+.hero {
+  position: relative;
+  overflow-x: clip;
+  padding-block: clamp(40px, 8vw, 96px) clamp(56px, 8vw, 110px);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: .82rem;
+  font-weight: 500;
+  color: #CFC3FF;
+  background: rgba(124, 92, 255, .12);
+  border: 1px solid rgba(124, 92, 255, .32);
+  box-shadow: 0 0 30px -10px rgba(124, 92, 255, .7);
+}
+.eyebrow svg { color: var(--accent); }
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.word, .gradWord {
+  display: inline-block;
+  margin-right: .22em;
+  will-change: transform, opacity;
+}
+/* Each gradient word shows its own slice of one wide gradient, so the phrase reads as one sweep. */
+.gradWord {
+  background-image: linear-gradient(90deg, #8B6BFF 0%, #7C5CFF 25%, #4FA3F7 60%, #22D3EE 100%);
+  background-size: 400% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  padding-bottom: .08em;
+}
+
+.sub {
+  font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+  line-height: 1.6;
+  max-width: 54ch;
+  color: var(--text-dim);
+}
+
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.primaryCta { position: relative; border-radius: var(--radius-pill); padding: 3px; }
+.primaryCta :global(.gradient-ring) { opacity: .55; }
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: .8rem;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.chip svg { color: var(--accent); }
+
+/* Visual */
+.visual {
+  --px: 0;
+  --py: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 560px;
+}
+.halo {
+  position: absolute;
+  inset: 8% 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(124, 92, 255, .35), rgba(34, 211, 238, .12) 55%, transparent);
+  filter: blur(10px);
+}
+.demoWrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  transform: translate3d(calc(var(--px) * 8px), calc(var(--py) * 8px), 0);
+  transition: transform 300ms var(--ease-out);
+}
+
+.orbParallax {
+  position: absolute;
+  z-index: 1; /* behind the glass panel: overlapping parts get blurred, text is never covered */
+  transform: translate3d(calc(var(--px) * var(--depth)), calc(var(--py) * var(--depth)), 0);
+  transition: transform 400ms var(--ease-out);
+}
+.orbFloat { animation: float-y 7s var(--ease-in-out) infinite; }
+.orbA { top: 4%; left: -4%; }
+.orbA .orbFloat { animation-duration: 7.5s; }
+.orbB { top: 18%; right: -7%; }
+.orbB .orbFloat { animation-duration: 6.2s; animation-delay: -2s; }
+.orbC { bottom: 3%; left: -2%; }
+.orbC .orbFloat { animation-duration: 8.4s; animation-delay: -4s; }
+.orbD { bottom: 12%; right: -6%; }
+.orbD .orbFloat { animation-duration: 6.8s; animation-delay: -1s; }
+
+@media (min-width: 1024px) {
+  .headline { font-size: clamp(3.2rem, 4.6vw, 4.6rem); }
+}
+@media (max-width: 1023px) {
+  .grid { grid-template-columns: 1fr; }
+  .copy { align-items: center; text-align: center; }
+  .headline { max-width: 16ch; }
+  .chips, .ctas { justify-content: center; }
+  .visual { min-height: 0; padding-block: 40px; }
+}
+@media (max-width: 479px) {
+  .ctas { width: 100%; flex-direction: column; }
+  .ctas > *, .primaryCta > * { width: 100%; }
+  .orbParallax { display: none; }
+  .visual { padding-block: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbFloat { animation: none; }
+  .demoWrap, .orbParallax { transform: none; }
+}

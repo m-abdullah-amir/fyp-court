@@ -1,0 +1,25 @@
+/* "Download as PDF" uses window.print(): light background, no animation, no chrome. */
+@media print {
+  @page { margin: 14mm; }
+  :root {
+    --text: #0B1020; --text-dim: #2A3150; --muted: #59607A;
+    --surface: #fff; --surface-2: #F4F5FA; --surface-3: #ECEEF6;
+    --border: #D8DCEA; --border-strong: #C2C8DC;
+  }
+  html, body { background: #fff !important; color: #0B1020 !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .no-print, header, nav, footer, [data-aurora], [role='status'], .skip-link { display: none !important; }
+  .print-only { display: block !important; }
+  .glass, [data-card] { background: #fff !important; border: 1px solid #D8DCEA !important; break-inside: avoid; }
+  .gradient-text { color: #4B3BD1 !important; -webkit-text-fill-color: #4B3BD1 !important; background: none !important; }
+  main { padding: 0 !important; }
+  a { color: #0B1020 !important; }
+}
+.print-only { display: none; }

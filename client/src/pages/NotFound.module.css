@@ -1,0 +1,23 @@
+.main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 48px var(--gutter) 96px;
+  outline: none;
+}
+.inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; max-width: 560px; }
+.rex { margin-bottom: 8px; }
+.search { animation: float-y 5s var(--ease-in-out) infinite; }
+.code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: clamp(4rem, 14vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  background: linear-gradient(135deg, #FB7185, #7C5CFF 60%, #22D3EE);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.title { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+.text { margin-bottom: 10px; }

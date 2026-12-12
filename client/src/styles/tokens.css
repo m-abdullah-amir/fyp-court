@@ -1,0 +1,79 @@
+/* Design tokens: "Midnight Boardroom". Every colour, radius, shadow and timing lives here. */
+:root {
+  --bg-0: #070A14;
+  --bg-1: #0B1020;
+  --bg-2: #111833;
+  --surface: rgba(255, 255, 255, .04);
+  --surface-2: rgba(255, 255, 255, .07);
+  --surface-3: rgba(255, 255, 255, .10);
+  --border: rgba(255, 255, 255, .08);
+  --border-strong: rgba(255, 255, 255, .16);
+  --text: #E8ECF8;
+  --text-dim: #B4BDD9;
+  --muted: #8B93B0;
+  --primary: #7C5CFF;
+  --primary-2: #A78BFA;
+  --accent: #22D3EE;
+  --success: #34D399;
+  --warn: #FBBF24;
+  --danger: #F87171;
+
+  /* Agents */
+  --nova: #34D399;
+  --rex: #FB7185;
+  --atlas: #FBBF24;
+  --sage: #A78BFA;
+  --sage-gold: #F5C76A;
+
+  /* Providers */
+  --gemini: #60A5FA;
+  --groq: #FB923C;
+  --openrouter: #F472B6;
+  --mock: #8B93B0;
+
+  --grad-brand: linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%);
+  --grad-sage: linear-gradient(135deg, #A78BFA 0%, #F5C76A 100%);
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 8px 30px -12px rgba(0, 0, 0, .6);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 60px -24px rgba(0, 0, 0, .75);
+  --shadow-glow: 0 0 0 1px rgba(124, 92, 255, .35), 0 10px 44px -10px rgba(124, 92, 255, .55);
+  --blur: saturate(140%) blur(18px);
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-fast: 150ms;
+  --dur: 300ms;
+  --dur-slow: 600ms;
+
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Layout */
+  --content-max: 1200px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --header-h: 68px;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --z-bg: 0;
+  --z-content: 1;
+  --z-header: 50;
+  --z-drawer: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+}
