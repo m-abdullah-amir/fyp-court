@@ -43,19 +43,24 @@ export function nextUtcMidnight() {
 }
 
 /**
- * Debates this user started today (UTC). Not counted: failed debates (every AI provider failed,
- * so the user got nothing) and mock debates (they use no AI quota).
+ * SQL condition: debate `d` counts toward today's limit. Not counted: debates from earlier days,
+ * failed debates (every AI provider failed, so the user got nothing) and mock debates (they use
+ * no AI quota; in mock mode every new debate is a mock one, so only debates that used AI count).
  */
-export async function getUserUsage(userId) {
-  // In mock mode every new debate is a mock one, so only count debates that really used AI.
+export function countsTowardLimitSql(alias = 'd') {
   const realOnly = env.MOCK_AI
-    ? `AND EXISTS (SELECT 1 FROM messages m WHERE m.debate_id = d.id AND m.provider <> 'mock')`
-    : `AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.debate_id = d.id AND m.provider = 'mock')`;
+    ? `EXISTS (SELECT 1 FROM messages m WHERE m.debate_id = ${alias}.id AND m.provider <> 'mock')`
+    : `NOT EXISTS (SELECT 1 FROM messages m WHERE m.debate_id = ${alias}.id AND m.provider = 'mock')`;
+  return `(${alias}.status <> 'failed'
+    AND ${alias}.created_at >= (${UTC_TODAY})::timestamp AT TIME ZONE 'utc'
+    AND ${realOnly})`;
+}
+
+/** Debates this user started today (UTC), including ones they have deleted since. */
+export async function getUserUsage(userId) {
   const { rows } = await query(
-    `SELECT count(*)::int AS used FROM debates d
-     WHERE d.user_id = $1 AND d.status <> 'failed'
-       AND d.created_at >= (${UTC_TODAY})::timestamp AT TIME ZONE 'utc'
-       ${realOnly}`,
+    `SELECT (SELECT count(*)::int FROM debates d WHERE d.user_id = $1 AND ${countsTowardLimitSql('d')})
+          + COALESCE((SELECT debates FROM deleted_usage WHERE user_id = $1 AND day = ${UTC_TODAY}), 0) AS used`,
     [userId],
   );
   return { usedToday: rows[0].used, limit: env.DAILY_DEBATE_LIMIT, resetsAt: nextUtcMidnight(), mock: env.MOCK_AI };

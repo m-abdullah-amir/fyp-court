@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  AlertTriangle, ChevronDown, ClipboardCopy, Download, History as HistoryIcon, PenLine, RotateCcw, Square, Timer, Wifi,
-} from 'lucide-react';
+import { AlertTriangle, History as HistoryIcon, PenLine, RotateCcw, Square, Timer, Wifi } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
 import Badge from '../components/ui/Badge.jsx';
 import Modal from '../components/ui/Modal.jsx';
@@ -14,13 +12,13 @@ import Transcript from '../components/debate/Transcript.jsx';
 import RoundIndicator from '../components/debate/RoundIndicator.jsx';
 import DeliberationScreen from '../components/debate/DeliberationScreen.jsx';
 import RerunModal from '../components/debate/RerunModal.jsx';
+import FullDebate from '../components/debate/FullDebate.jsx';
 import VerdictPanel from '../components/verdict/VerdictPanel.jsx';
+import VerdictActions from '../components/verdict/VerdictActions.jsx';
 import { useDebateStream } from '../hooks/useDebateStream.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { useUsage } from '../context/UsageContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
 import { pendingDebate } from '../lib/debateSession.js';
-import { buildSummary } from '../lib/summary.js';
 import { formatElapsed, formatResetTime } from '../lib/format.js';
 import { EASE_OUT } from '../lib/motion.js';
 import styles from './DebateRoom.module.css';
@@ -35,7 +33,6 @@ export default function DebateRoomPage() {
 
 function DebateRoom() {
   const navigate = useNavigate();
-  const toast = useToast();
   const isWide = useMediaQuery('(min-width: 1024px)');
   const { refresh: refreshUsage } = useUsage();
   const [launch] = useState(() => pendingDebate.peek());
@@ -43,7 +40,6 @@ function DebateRoom() {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [rerunOpen, setRerunOpen] = useState(false);
   const [added, setAdded] = useState(() => new Set());
-  const [showTranscript, setShowTranscript] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   const { status, idea, messages, rounds, round, verdict, parent, error } = state;
@@ -89,6 +85,15 @@ function DebateRoom() {
     if (showVerdict) window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [showVerdict]);
 
+  // Once saved, the address becomes the debate's own page, so a refresh or a shared bookmark opens
+  // the saved verdict instead of an empty room. The router keeps showing this page until the next
+  // navigation (replaceState does not re-render), and history.state is kept for the router.
+  useEffect(() => {
+    if (status === 'done' && state.debateId) {
+      window.history.replaceState(window.history.state, '', `/debates/${state.debateId}`);
+    }
+  }, [status, state.debateId]);
+
   if (!launch) {
     return (
       <div className="container page">
@@ -116,15 +121,6 @@ function DebateRoom() {
   function editIdea() {
     sessionStorage.setItem('fyp.draft', JSON.stringify(shownIdea));
     navigate('/new');
-  }
-
-  async function copySummary() {
-    try {
-      await navigator.clipboard.writeText(buildSummary(shownIdea, verdict));
-      toast.success('Summary copied', 'Paste it into a message or your proposal notes.');
-    } catch {
-      toast.error('Could not copy', 'Your browser blocked clipboard access.');
-    }
   }
 
   function toggleImprovement(title) {
@@ -180,44 +176,16 @@ function DebateRoom() {
               addedImprovements={added}
               onToggleImprovement={toggleImprovement}
             >
-              <motion.div
-                className={`${styles.actions} no-print`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: status === 'done' ? 1 : 0, y: status === 'done' ? 0 : 16 }}
-                transition={{ duration: 0.4, delay: 0.2 }}
-              >
-                <Button iconLeft={RotateCcw} onClick={() => setRerunOpen(true)} disabled={status !== 'done'}>
-                  Improve and re-run{added.size ? ` (${added.size})` : ''}
-                </Button>
-                <Button variant="secondary" iconLeft={ClipboardCopy} onClick={copySummary}>Copy summary</Button>
-                <Button variant="secondary" iconLeft={Download} onClick={() => window.print()}>Download as PDF</Button>
-                <Button variant="ghost" iconLeft={HistoryIcon} to="/history">View history</Button>
-              </motion.div>
+              <VerdictActions
+                idea={shownIdea}
+                verdict={verdict}
+                addedCount={added.size}
+                ready={status === 'done'}
+                onRerun={() => setRerunOpen(true)}
+              />
             </VerdictPanel>
 
-            <section className={styles.fullDebate}>
-              <button
-                type="button"
-                className={`${styles.accordion} no-print`}
-                aria-expanded={showTranscript}
-                aria-controls="full-debate"
-                onClick={() => setShowTranscript((v) => !v)}
-              >
-                <span>{showTranscript ? 'Hide the full debate' : 'Show the full debate'}</span>
-                <ChevronDown size={18} aria-hidden="true" className={showTranscript ? styles.chevronOpen : undefined} />
-              </button>
-              {/* Collapsed on screen, but always included when printing to PDF. */}
-              <div id="full-debate" className={showTranscript ? undefined : styles.collapsed}>
-                <motion.div
-                  key={String(showTranscript)}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <Transcript messages={messages} rounds={rounds} />
-                </motion.div>
-              </div>
-            </section>
+            <FullDebate messages={messages} rounds={rounds} />
           </motion.div>
         ) : (
           <motion.div

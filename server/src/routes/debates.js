@@ -91,27 +91,40 @@ const listQuery = z.object({
   status: z.enum(['all', 'completed', 'running', 'failed', 'interrupted']).optional().default('all'),
   sort: z.enum(['newest', 'score']).optional().default('newest'),
   limit: z.coerce.number().int().min(1).max(50).optional().default(12),
-  cursor: z.string().max(40).optional(),
+  cursor: z.string().max(400).optional(),
 });
 
-// The cursor is an opaque base64 offset ("o:24"), so clients never build it themselves.
-const encodeCursor = (offset) => Buffer.from(`o:${offset}`).toString('base64url');
+// The cursor is the opaque, base64url-encoded sort key of the last item on the page (keyset
+// pagination), so clients never build it themselves and deletes never shift the next page.
+const cursorKey = z.object({
+  s: z.number().int().min(-1).max(100),
+  t: z.string().min(10).max(40),
+  i: z.string().uuid(),
+});
+const encodeCursor = (key) => Buffer.from(JSON.stringify(key)).toString('base64url');
 function decodeCursor(cursor) {
-  if (!cursor) return 0;
-  const m = /^o:(\d{1,6})$/.exec(Buffer.from(cursor, 'base64url').toString());
-  if (!m) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid cursor.');
-  return Number(m[1]);
+  if (!cursor) return null;
+  let key;
+  try {
+    key = cursorKey.parse(JSON.parse(Buffer.from(cursor, 'base64url').toString()));
+  } catch {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Invalid cursor.');
+  }
+  if (Number.isNaN(Date.parse(key.t.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00')))) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Invalid cursor.');
+  }
+  return key;
 }
 
 router.get('/', async (req, res) => {
   const parsed = listQuery.safeParse(req.query);
   if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid list parameters.');
   const { q, status, sort, limit, cursor } = parsed.data;
-  const offset = decodeCursor(cursor);
+  const after = decodeCursor(cursor);
 
   await expireStaleDebates(req.user.id);
-  const { items, hasMore } = await listDebates(req.user.id, { q, status, sort, limit, offset });
-  res.json({ items, nextCursor: hasMore ? encodeCursor(offset + limit) : null });
+  const { items, nextKey } = await listDebates(req.user.id, { q, status, sort, limit, after });
+  res.json({ items, nextCursor: nextKey ? encodeCursor(nextKey) : null });
 });
 
 // ---- GET /api/debates/:id : one debate with messages and verdict ----------------------------

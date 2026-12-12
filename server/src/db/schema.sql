@@ -65,3 +65,12 @@ CREATE TABLE IF NOT EXISTS provider_usage (
   calls    INT NOT NULL DEFAULT 0,
   PRIMARY KEY (day, provider)
 );
+
+-- Debates a user deleted on the day they ran them. Only a number, no content: it keeps the
+-- daily limit honest (deleting a debate must not give the slot back).
+CREATE TABLE IF NOT EXISTS deleted_usage (
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day     DATE NOT NULL,
+  debates INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);

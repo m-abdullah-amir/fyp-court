@@ -8,7 +8,7 @@ try {
   await pool.query(sql);
   const { rows } = await pool.query(
     "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ANY($1) ORDER BY 1",
-    [['users', 'debates', 'messages', 'verdicts', 'provider_usage']],
+    [['users', 'debates', 'messages', 'verdicts', 'provider_usage', 'deleted_usage']],
   );
   console.log(`[db:init] Schema ready. Tables: ${rows.map((r) => r.table_name).join(', ')}`);
 } catch (err) {
