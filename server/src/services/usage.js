@@ -43,15 +43,20 @@ export function nextUtcMidnight() {
 }
 
 /**
- * Debates this user started today (UTC). Failed debates (every AI provider failed) do not count,
- * because the user got nothing out of them.
+ * Debates this user started today (UTC). Not counted: failed debates (every AI provider failed,
+ * so the user got nothing) and mock debates (they use no AI quota).
  */
 export async function getUserUsage(userId) {
+  // In mock mode every new debate is a mock one, so only count debates that really used AI.
+  const realOnly = env.MOCK_AI
+    ? `AND EXISTS (SELECT 1 FROM messages m WHERE m.debate_id = d.id AND m.provider <> 'mock')`
+    : `AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.debate_id = d.id AND m.provider = 'mock')`;
   const { rows } = await query(
-    `SELECT count(*)::int AS used FROM debates
-     WHERE user_id = $1 AND status <> 'failed'
-       AND created_at >= (${UTC_TODAY})::timestamp AT TIME ZONE 'utc'`,
+    `SELECT count(*)::int AS used FROM debates d
+     WHERE d.user_id = $1 AND d.status <> 'failed'
+       AND d.created_at >= (${UTC_TODAY})::timestamp AT TIME ZONE 'utc'
+       ${realOnly}`,
     [userId],
   );
-  return { usedToday: rows[0].used, limit: env.DAILY_DEBATE_LIMIT, resetsAt: nextUtcMidnight() };
+  return { usedToday: rows[0].used, limit: env.DAILY_DEBATE_LIMIT, resetsAt: nextUtcMidnight(), mock: env.MOCK_AI };
 }

@@ -1,0 +1,13 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 1023px) {
+  .row { grid-template-columns: 1fr; gap: 6px; }
+}

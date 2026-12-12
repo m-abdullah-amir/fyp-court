@@ -1,0 +1,20 @@
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--tone-border);
+  background: var(--tone-bg);
+  color: var(--text-dim);
+}
+.delta b { color: var(--text); font-weight: 600; }
+.diff { color: var(--tone); font-weight: 600; }
+.delta svg { color: var(--tone); }
+
+.up { --tone: var(--success); --tone-bg: rgba(52, 211, 153, .10); --tone-border: rgba(52, 211, 153, .35); }
+.down { --tone: var(--danger); --tone-bg: rgba(248, 113, 113, .10); --tone-border: rgba(248, 113, 113, .35); }
+.flat { --tone: var(--muted); --tone-bg: var(--surface); --tone-border: var(--border); }

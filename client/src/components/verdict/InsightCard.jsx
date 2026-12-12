@@ -12,7 +12,7 @@ const TONES = {
 };
 
 /** Advantages / disadvantages / why consider / why not: coloured icon chip, title, staggered list. */
-export default function InsightCard({ title, items = [], tone = 'success', className }) {
+export default function InsightCard({ title, items = [], tone = 'success', show, className }) {
   const { icon: Icon, color } = TONES[tone] ?? TONES.success;
   return (
     <Card accent={color} className={`${styles.card} ${className ?? ''}`}>
@@ -27,8 +27,10 @@ export default function InsightCard({ title, items = [], tone = 'success', class
         className={styles.list}
         variants={stagger(0.07, 0.1)}
         initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.15 }}
+        // `show` lets the verdict reveal sequence decide when the list animates; otherwise on scroll.
+        {...(show === undefined
+          ? { whileInView: 'show', viewport: { once: true, amount: 0.15 } }
+          : { animate: show ? 'show' : 'hidden' })}
       >
         {items.map((item, i) => (
           <motion.li key={i} variants={fadeUp} className={styles.item}>

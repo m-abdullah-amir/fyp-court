@@ -11,6 +11,7 @@ const Login = lazy(() => import('./pages/Login.jsx'));
 const Signup = lazy(() => import('./pages/Signup.jsx'));
 const AppShell = lazy(() => import('./components/layout/AppShell.jsx'));
 const NewDebate = lazy(() => import('./pages/NewDebate.jsx'));
+const DebateRoom = lazy(() => import('./pages/DebateRoom.jsx'));
 const History = lazy(() => import('./pages/History.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
@@ -36,6 +37,7 @@ export default function AppRoutes() {
         <Route path="/signup" element={page(<Signup />)} />
         <Route element={page(<ProtectedRoute><AppShell /></ProtectedRoute>)}>
           <Route path="/new" element={<NewDebate />} />
+          <Route path="/debate" element={<DebateRoom />} />
           <Route path="/history" element={<History />} />
         </Route>
         <Route path="*" element={page(<NotFound />)} />

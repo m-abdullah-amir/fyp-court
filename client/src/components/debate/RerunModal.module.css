@@ -1,0 +1,44 @@
+.form { display: flex; flex-direction: column; gap: 16px; }
+
+.suggestions {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.legend {
+  padding: 0 6px;
+  font-size: .75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: .86rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast), color var(--dur-fast), transform 100ms;
+}
+.chip:hover { color: var(--text); border-color: rgba(124, 92, 255, .5); }
+.chip:active { transform: scale(.97); }
+.chipOn {
+  color: var(--success);
+  border-color: rgba(52, 211, 153, .5);
+  background: rgba(52, 211, 153, .10);
+}
+
+.privacy, .limit { margin: 0; font-size: .84rem; color: var(--muted); }
+.limit { color: var(--warn); }

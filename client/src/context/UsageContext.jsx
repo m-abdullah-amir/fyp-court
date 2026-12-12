@@ -24,7 +24,8 @@ export function UsageProvider({ children }) {
 
   const value = useMemo(() => {
     const left = usage ? Math.max(0, usage.limit - usage.usedToday) : null;
-    return { usage, left, limitReached: usage ? left === 0 : false, refresh };
+    // Mock debates use no AI quota, so the limit never blocks them (the server agrees).
+    return { usage, left, limitReached: usage ? left === 0 && !usage.mock : false, refresh };
   }, [usage, refresh]);
 
   return <UsageContext.Provider value={value}>{children}</UsageContext.Provider>;

@@ -11,6 +11,8 @@ import authRoutes from './routes/auth.js';
 import healthRoutes from './routes/health.js';
 import exampleRoutes from './routes/examples.js';
 import usageRoutes from './routes/usage.js';
+import debateRoutes from './routes/debates.js';
+import { expireAllRunningDebates } from './services/debateStore.js';
 
 const app = express();
 
@@ -47,6 +49,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/examples', exampleRoutes);
 app.use('/api/usage', usageRoutes);
+app.use('/api/debates', debateRoutes); // no compression anywhere: the POST route streams
 
 app.use(notFound);
 app.use(errorHandler);
@@ -57,4 +60,8 @@ if (!env.IS_VERCEL) {
   app.listen(env.PORT, () => {
     console.log(`[server] API listening on http://localhost:${env.PORT} (mock AI: ${env.MOCK_AI ? 'on' : 'off'})`);
   });
+  // A local restart (node --watch) kills any debate in progress: don't leave it stuck as "running".
+  expireAllRunningDebates()
+    .then((n) => n && console.log(`[server] marked ${n} unfinished debate(s) as interrupted`))
+    .catch(() => {});
 }
