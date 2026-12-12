@@ -6,15 +6,10 @@ import { env } from '../config/env.js';
 import { ROUND_LABELS, TURNS } from '../prompts/agents.js';
 import { MOCK_MODEL, MOCK_PROVIDER, mockAgentText, mockStream, mockVerdict } from './mock.js';
 import { saveVerdict } from './verdict.js';
+import { PanelError } from './panelError.js';
+import { aiEngine } from './aiEngine.js';
 
-/** An expected, user-facing failure (e.g. every provider is busy). Safe to show its message. */
-export class PanelError extends Error {
-  constructor(code, message, { retryable = true } = {}) {
-    super(message);
-    this.code = code;
-    this.retryable = retryable;
-  }
-}
+export { PanelError };
 
 // ---- Engines: how a turn is spoken and how the verdict is produced -------------------------
 
@@ -37,11 +32,7 @@ const mockEngine = {
   },
 };
 
-function getEngine() {
-  if (env.MOCK_AI) return mockEngine;
-  // Real providers are wired in Stage 5 (services/aiEngine.js).
-  throw new PanelError('NOT_READY', 'Real AI mode is not enabled yet. Set MOCK_AI=true.', { retryable: false });
-}
+const getEngine = () => (env.MOCK_AI ? mockEngine : aiEngine);
 
 // ---- The debate ---------------------------------------------------------------------------
 

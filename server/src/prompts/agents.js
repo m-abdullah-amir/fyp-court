@@ -125,3 +125,8 @@ const LABEL_RE = /^\s*[*_"']*\s*(?:Nova|Rex|Atlas|Sage)(?:\s*\([^)]{0,30}\))?\s*
 export function stripSpeakerLabel(text) {
   return text.replace(LABEL_RE, '').trim();
 }
+
+/** Streaming-safe version: only touches the start, so text already sent never changes. */
+export function stripLeadingLabel(text) {
+  return text.replace(LABEL_RE, '').trimStart();
+}

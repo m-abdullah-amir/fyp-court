@@ -33,6 +33,10 @@ export const PROVIDERS = {
     cap: env.OPENROUTER_DAILY_CAP,
     jsonMode: false, // openrouter/free picks a random model; not all of them support JSON mode
     headers: { 'HTTP-Referer': env.CLIENT_ORIGINS[0] ?? 'http://localhost:5173', 'X-Title': 'FYP Debate Panel' },
+    // Almost every free model on OpenRouter is a reasoning model. Left on, they spend the whole
+    // token budget "thinking" and return an empty answer (tested). OpenRouter's unified
+    // `reasoning` parameter turns that off, so the answer itself comes back.
+    extra: { reasoning: { enabled: false } },
   },
 };
 
@@ -112,7 +116,10 @@ export function describeError(err) {
   if (err?.name === 'AbortError' || err?.constructor?.name === 'APIUserAbortError') return { reason: 'aborted', label: 'request was cancelled' };
   if (err?.constructor?.name === 'APIConnectionTimeoutError' || /timed? ?out/i.test(err?.message ?? '')) return { reason: 'timeout', label: 'took too long' };
   if (status === 429) return { reason: 'rate_limited', label: 'busy (rate limited)' };
-  if (status === 401 || status === 403) return { reason: 'auth', label: 'rejected the API key' };
+  // Gemini answers an invalid key with 400 "API key not valid" instead of 401.
+  if (status === 401 || status === 403 || (status === 400 && /api[ _-]?key/i.test(err?.message ?? ''))) {
+    return { reason: 'auth', label: 'rejected the API key' };
+  }
   if (status === 404) return { reason: 'model_not_found', label: 'model not available' };
   if (status === 400) return { reason: 'bad_request', label: 'rejected the request' };
   if (status >= 500) return { reason: 'unavailable', label: 'temporarily unavailable' };

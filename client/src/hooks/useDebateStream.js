@@ -18,6 +18,7 @@ import { createTextBuffers } from '../lib/debateSession.js';
  */
 
 export const THINK_MS = 600;
+const JUDGE_SEQ = 7; // the verdict is the 7th call; a judge fallback uses this seq
 const BETWEEN_SPEAKERS_MS = 350;
 const MIN_DELIBERATION_MS = 2500;
 
@@ -58,6 +59,7 @@ function reducer(state, action) {
       return updateMessage(state, action.seq, { phase: 'speaking' });
     case 'provider_fallback': {
       const { seq, from, to, reason } = action.data;
+      if (seq === JUDGE_SEQ) return { ...state, judge: { provider: to, fallback: { from, to, reason } } };
       return updateMessage(state, seq, { fallback: { from, to, reason, at: action.at }, provider: to });
     }
     case 'agent_message_complete': {
