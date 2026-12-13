@@ -153,6 +153,13 @@
   text-underline-offset: 5px;
 }
 
+/* The docket sits at the bottom of the copy column, level with the courtyard floor (desktop only:
+   the component is only mounted when the screen has room for it). */
+@media (min-width: 961px) {
+  .copy { align-self: stretch; display: flex; flex-direction: column; }
+}
+.docketSlot { margin-top: auto; padding-top: 28px; }
+
 /* ---------- The courtyard ---------- */
 .court {
   position: relative;

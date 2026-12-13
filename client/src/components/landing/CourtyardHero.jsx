@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import Button from '../ui/Button.jsx';
 import Fireflies from '../courtyard/Fireflies.jsx';
 import ShootingStars from '../courtyard/ShootingStars.jsx';
+import HeroDocket from './HeroDocket.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useInView } from '../../hooks/useInView.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
@@ -79,6 +80,8 @@ export default function CourtyardHero() {
   const reduced = useReducedMotion();
   const stacked = useMediaQuery('(max-width: 640px)');
   const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)');
+  // The docket fills the space under the title box on desktop, when the screen is tall enough for it.
+  const roomForDocket = useMediaQuery('(min-width: 961px) and (min-height: 780px)');
 
   const heroRef = useRef(null);
   const frame = useRef(0);
@@ -254,6 +257,12 @@ export default function CourtyardHero() {
               )}
             </p>
           </m.form>
+
+          {roomForDocket && (risen || reduced) && (
+            <div className={styles.docketSlot}>
+              <HeroDocket title={title} reduced={reduced} />
+            </div>
+          )}
         </div>
 
         <div ref={courtRef} className={styles.court}>

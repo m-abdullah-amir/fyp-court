@@ -85,6 +85,19 @@ export const NIGHT = {
   typeMsPerChar: 30,
 };
 
+/**
+ * Landing hero, "the docket": the slip under the title box. Each sample case stays caseMs, its score
+ * counts up over countMs, then the stamp lands (stamp). It goes round `passes` times, then stops.
+ */
+export const DOCKET = {
+  enter: 0.7, // the slip fades in once the headline has risen
+  caseMs: 5200,
+  swap: 0.34, // one case gives way to the next
+  countMs: 750,
+  stamp: 0.3,
+  passes: 2,
+};
+
 /** Lit path ("How it works"): smoothing for the scroll-drawn line. */
 export const PATH_SPRING = { stiffness: 140, damping: 30, mass: 0.4 };
 

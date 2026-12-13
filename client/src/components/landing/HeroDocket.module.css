@@ -1,0 +1,148 @@
+/* "The docket": a slip of paper under the hero's title box, lit by a lamp line on its left edge. */
+.docket {
+  position: relative;
+  max-width: 560px;
+  padding: 14px 18px 16px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--lamp);
+  border-radius: var(--radius);
+  box-shadow: -10px 0 34px -22px var(--lamp-glow), 0 22px 44px -28px rgba(0, 0, 0, .7);
+  overflow: hidden;
+}
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.label {
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--lamp);
+}
+.labelNote { color: var(--muted); font-weight: 500; }
+
+/* One small arch per case; the case on show is lit. */
+.lamps { display: flex; margin-right: -8px; }
+.lampButton {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 32px;
+  border-radius: var(--radius);
+}
+.lampButton:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+.lamp {
+  width: 9px;
+  height: 13px;
+  border-radius: var(--arch);
+  background: var(--stone);
+  box-shadow: inset 0 0 0 1px rgba(241, 233, 220, .18);
+  transition: background-color var(--dur) var(--ease-small), box-shadow var(--dur) var(--ease-small);
+}
+.lampButton:hover .lamp { background: #4A4262; }
+.lamp[data-on] { background: var(--lamp); box-shadow: 0 0 9px 1px var(--lamp-glow); }
+.lampYours { margin-left: 6px; }
+.lampYours[data-on] { animation: yours-breathe 2.4s ease-in-out infinite; }
+@keyframes yours-breathe {
+  0%, 100% { box-shadow: 0 0 6px 0 var(--lamp-glow); }
+  50% { box-shadow: 0 0 14px 3px var(--lamp-glow); }
+}
+
+/* One case: what it is on the left, the verdict on the right. Same height whatever the title. */
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 84px;
+  margin-top: 8px;
+}
+.info { min-width: 0; }
+.meta { font-size: .875rem; color: var(--muted); }
+.metaYours { color: var(--lamp); }
+.title {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: 1.3rem;
+  line-height: 1.22;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.verdict { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.score { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
+.digits {
+  min-width: 1.1em;
+  text-align: right;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.digitsPending { color: var(--muted); }
+.outOf { font-size: .9375rem; color: var(--muted); }
+
+/* The stamp, in the colour of its score band (as on a real verdict). */
+.stamp {
+  --band: var(--band-mid);
+  display: inline-block;
+  padding: 2px 9px;
+  border: 2px solid var(--band);
+  border-radius: var(--radius);
+  color: var(--band);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: .9375rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: rotate(-5deg);
+  box-shadow: 0 0 16px -6px var(--band), inset 0 0 10px -6px var(--band);
+}
+.band_low { --band: var(--band-low); }
+.band_mid { --band: var(--band-mid); }
+.band_good { --band: var(--band-good); }
+.band_top { --band: var(--band-top); }
+.pending {
+  --band: var(--muted);
+  border-style: dashed;
+  box-shadow: none;
+  animation: pending-breathe 2.4s ease-in-out infinite;
+}
+@keyframes pending-breathe {
+  0%, 100% { opacity: .7; }
+  50% { opacity: 1; }
+}
+
+/* The timer: a thread of lamplight along the bottom. Hover pauses it. */
+.run {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--lamp);
+  box-shadow: 0 0 8px var(--lamp-glow);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation-name: docket-run;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  opacity: .7;
+}
+@keyframes docket-run {
+  to { transform: scaleX(1); }
+}
+.docket:hover .run,
+.docket:focus-within .run { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lampYours[data-on],
+  .pending { animation: none; }
+}

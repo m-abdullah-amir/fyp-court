@@ -160,6 +160,7 @@ The brief left these open; this is what we chose and why.
 
 **Landing page**
 - **Preview cards removed.** The landing has no "live panel preview" cards: the lit doorways show the panel instead.
+- **The docket under the hero form.** On wide screens the form left a tall empty gap above the ground line, so a small "docket" slip sits there. It shows four sample cases one at a time: the title, then the score counting up and Titan's stamp. It goes round twice and then stops on the current case. Hovering or focusing it pauses the timer, and the four lamps let you pick a case. Once you type a title, a fifth lamp lights and the slip shows "Next case · yours" with "?/100" and "Awaiting verdict". The slip only appears when the screen is at least 961 px wide and 780 px tall, so it never makes the first screen taller; on smaller screens the gap isn't there anyway. With reduced motion it doesn't rotate or count; the lamps still switch cases. The scores are illustrations, not real verdicts.
 
 **Performance**
 - **The landing renders in stages.** Sections below the first screen render a moment after it, and the browser skips laying out offscreen sections until you scroll near them.
@@ -201,7 +202,7 @@ All on the `ui-redesign` branch (and again after the `ui-polish` pass), in pract
 
 About three minutes.
 
-1. **Landing page.** Let the doorways light up, hover one so the panelist speaks, and scroll through "How it works". Each panelist runs on a different free AI.
+1. **Landing page.** Let the doorways light up, hover one so the panelist speaks, type a title and watch the docket turn to "your case", then scroll through "How it works". Each panelist runs on a different free AI.
 2. **Log in.** Use the demo account (or sign up live) and land on New debate.
 3. **Start a debate.** Pick "Or start from an example" and press "Start the debate". The door opens and the panel takes their seats. (Or answer the questions yourself and upload a proposal PDF at Fox's question: open "What the panel took from it" to show what the panel will read.)
 4. **Narrate the room.** Valeria argues for the idea, Fox attacks it, Jude checks it can be built, then they reply to each other. "Answered by …" shows which AI spoke. Space moves on, F is full screen.
