@@ -7,6 +7,7 @@
   transition: opacity 900ms var(--ease-small);
 }
 .dim { opacity: .72; }
+.body { flex: none; transform-origin: 100% 0; }
 
 .heading {
   font-family: var(--font-body);

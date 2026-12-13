@@ -19,21 +19,55 @@ const MAX_MARKS = 2; // the latest two concessions or challenges are written on 
  */
 export default function EvidenceWall({ exhibits, dim = false }) {
   const anyLanded = exhibits.some((e) => e.landed);
+  const wallRef = useRef(null);
+  const bodyRef = useRef(null);
+  const fit = useFitHeight(wallRef, bodyRef);
   return (
-    <section className={clsx(styles.wall, dim && styles.dim)} aria-labelledby="wall-title">
-      <h2 id="wall-title" className={styles.heading}>
-        Evidence wall <span className={styles.forTitan}>for Titan</span>
-      </h2>
-      {!anyLanded && !exhibits.length && <p className={styles.empty}>Each panelist&apos;s main point is pinned here.</p>}
-      {exhibits.length > 0 && (
-        <ol className={styles.slips}>
-          {exhibits.map((e) => (
-            <Slip key={e.letter} exhibit={e} />
-          ))}
-        </ol>
-      )}
+    <section ref={wallRef} className={clsx(styles.wall, dim && styles.dim)} aria-labelledby="wall-title">
+      <div ref={bodyRef} className={styles.body} style={fit < 1 ? { transform: `scale(${fit})` } : undefined}>
+        <h2 id="wall-title" className={styles.heading}>
+          Evidence wall <span className={styles.forTitan}>for Titan</span>
+        </h2>
+        {!anyLanded && !exhibits.length && <p className={styles.empty}>Each panelist&apos;s main point is pinned here.</p>}
+        {exhibits.length > 0 && (
+          <ol className={styles.slips}>
+            {exhibits.map((e) => (
+              <Slip key={e.letter} exhibit={e} />
+            ))}
+          </ol>
+        )}
+      </div>
     </section>
   );
+}
+
+const SLIP_ROOM_PX = 12; // a shaken slip hangs a little lower than its place
+const MIN_FIT = 0.72;
+
+/**
+ * Short screens: three slips with their marks can be taller than the column. Rather than run into
+ * the speech controls, the wall scales down (from its top right corner) until it fits.
+ */
+function useFitHeight(outerRef, innerRef) {
+  const [fit, setFit] = useState(1);
+  useLayoutEffect(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return undefined;
+    const measure = () => {
+      const room = outer.clientHeight - SLIP_ROOM_PX;
+      const need = inner.offsetHeight; // the layout height: the scale does not change it
+      const next = need > room && room > 0 ? Math.max(MIN_FIT, room / need) : 1;
+      setFit((prev) => (Math.abs(prev - next) > 0.005 ? next : prev));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(outer);
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [outerRef, innerRef]);
+  return fit;
 }
 
 function Slip({ exhibit }) {

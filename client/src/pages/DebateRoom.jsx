@@ -32,7 +32,7 @@ import { door } from '../lib/door.js';
 import { AGENTS, TURN_COUNT, turnFor } from '../lib/agents.js';
 import { sound } from '../lib/sound.js';
 import { formatElapsed } from '../lib/format.js';
-import { panelLanded } from '../lib/verdict.js';
+import { judgeLine, panelLanded } from '../lib/verdict.js';
 import { DUR, EASE_BIG, EASE_SMALL, VERDICT } from '../lib/motion.js';
 import styles from './DebateRoom.module.css';
 
@@ -57,8 +57,8 @@ function DebateRoom({ viaDoor }) {
   const onCue = useCallback((scene) => {
     if (scene === 'speech') sound.whoosh();
   }, []);
-  const { view, begin, next, skipToVerdict, setSpeed } = useDebatePlayer({ feed, buffers, onCue });
   const reduced = useReducedMotion();
+  const { view, begin, next, skipToVerdict, setSpeed } = useDebatePlayer({ feed, buffers, onCue, reduced });
   // Desktop: Titan and the evidence wall get a column on the right. Smaller screens: Titan sits in the
   // top corner with the wall as three small slips, and each speech says what it put on the wall.
   const wideRoom = useMediaQuery('(min-width: 1100px) and (min-height: 620px)');
@@ -143,6 +143,9 @@ function DebateRoom({ viaDoor }) {
   }, [view.scene, view.seq]);
 
   const atDusk = room.key === 'dusk';
+  // Titan's line before the verdict sheet: from the moment he starts speaking, and under the sheet.
+  const titanSpeaks = (view.scene === 'dusk' && view.phase !== 'weighing') || view.scene === 'verdict';
+  const titanLine = useMemo(() => (feed.verdict ? judgeLine(feed.verdict) : null), [feed.verdict]);
   const turn = view.seq ? turnFor(view.seq) : null;
   const round = view.scene === 'rebuttals' ? 2 : turn?.round ?? 1;
   const activeKey = view.scene === 'speech' ? turn.agentKey : null;
@@ -179,7 +182,17 @@ function DebateRoom({ viaDoor }) {
 
   const renderContent = (key, { leaving }) => {
     if (key === 'seating') return <SeatingView title={idea?.title} leaving={leaving} instant={viaDoor} />;
-    if (key === 'dusk') return <DuskView judge={feed.judge} leaving={leaving} exhibits={exhibits.filter((e) => e.landed)} />;
+    if (key === 'dusk') {
+      return (
+        <DuskView
+          judge={feed.judge}
+          leaving={leaving}
+          exhibits={exhibits.filter((e) => e.landed)}
+          line={titanSpeaks ? titanLine : null}
+          lineWords={view.scene === 'dusk' ? view.words : Infinity}
+        />
+      );
+    }
     const seq = Number(key.slice(1));
     return (
       <SpeechView
@@ -195,7 +208,8 @@ function DebateRoom({ viaDoor }) {
   };
 
   // ---- Controls ----
-  const canNext = view.scene === 'speech' || view.scene === 'rebuttals';
+  const titanLineUp = view.scene === 'dusk' && view.phase !== 'weighing';
+  const canNext = view.scene === 'speech' || view.scene === 'rebuttals' || titanLineUp;
   const canCancel = serverRunning && playing;
   const canSkip = feed.status === 'done' && ['seating', 'speech', 'rebuttals'].includes(view.scene);
   const keyHandlers = useMemo(
@@ -213,7 +227,8 @@ function DebateRoom({ viaDoor }) {
   if (activeKey) {
     const a = AGENTS[activeKey];
     speakerStatus = `${a.name}, ${a.title.toLowerCase()}, ${view.phase === 'waiting' ? 'is writing' : 'is speaking'}.`;
-  } else if (view.scene === 'dusk') speakerStatus = 'Titan is weighing the arguments.';
+  } else if (titanLineUp && titanLine) speakerStatus = `Titan, the judge: ${titanLine}`;
+  else if (view.scene === 'dusk') speakerStatus = 'Titan is weighing the arguments.';
   else if (view.scene === 'rebuttals') speakerStatus = 'Round 2: rebuttals.';
 
   function retry() {
@@ -287,10 +302,12 @@ function DebateRoom({ viaDoor }) {
               ))}
             </div>
             <button type="button" className={styles.next} onClick={next} aria-describedby="next-hint">
-              Next speaker <kbd className={styles.kbd}>Space</kbd>
+              {titanLineUp ? 'To the verdict' : 'Next speaker'} <kbd className={styles.kbd}>Space</kbd>
             </button>
             <span id="next-hint" className="sr-only">
-              Press once to show the whole speech, again to move to the next speaker.
+              {titanLineUp
+                ? "Press once to show Titan's whole line, again to open the verdict."
+                : 'Press once to show the whole speech, again to move to the next speaker.'}
             </span>
           </div>
         )}

@@ -39,6 +39,8 @@ export const PACING = {
   rebuttalsTitleMs: 1200, // full-screen night title before round 2
   minDeliberationMs: 2500, // Titan's status lines show for at least this long
   statusLineMs: 1100, // each deliberation status line
+  judgeHoldMs: 3000, // Titan's line stays up this long after its last word, then the verdict sheet
+  judgeHoldReducedMs: 4000, // reduced motion: the whole line at once, held this long
 };
 
 /** 5.3 Verdict at dusk. */

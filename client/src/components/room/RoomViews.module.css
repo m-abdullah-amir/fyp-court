@@ -91,6 +91,7 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+.unsaid { opacity: 0; }
 .thinking { color: var(--text); opacity: .9; }
 .cut { font-size: var(--fs-16); font-weight: 400; }
 
@@ -176,10 +177,44 @@
 .duskRole { margin-top: 6px; font-size: var(--fs-20); color: var(--muted); }
 .statusBox { min-height: 2.2em; margin-top: 18px; }
 .status { font-size: var(--fs-28); color: var(--text); }
+
+/* Titan's line: the start of his verdict, large, with a hanging opening quote in his gold.
+   The box may shrink with the room; the text steps down (and at the smallest step scrolls). */
+.duskSpeaking { min-height: 0; max-height: 100%; }
+.statusBox.speaking { display: flex; min-height: 0; margin-top: clamp(14px, 2.4vh, 26px); }
+.judgeLine {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  max-width: 34ch;
+  padding-left: .1em;
+  font-size: clamp(24px, 13px + 1.35vw, 36px);
+}
+.judgeLine::before {
+  content: '\201C';
+  position: absolute;
+  left: -.55em;
+  top: -.12em;
+  font-family: var(--font-display);
+  font-size: 1.6em;
+  line-height: 1;
+  color: var(--name-judge);
+}
+.judgeText {
+  min-height: 0;
+  overflow: hidden;
+  font-size: calc(1em * var(--scale, 1));
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
+  text-wrap: pretty;
+}
 .dusk .provider { padding-right: 0; color: var(--muted); }
 
 @media (max-width: 767px) {
   .dusk { flex-direction: column; align-items: flex-start; justify-content: center; }
   .titan .titanArch { --w: 92px; }
   .status { font-size: var(--fs-20); }
+  .judgeLine { font-size: 21px; padding-left: .5em; }
+  .judgeLine::before { left: -.1em; }
 }

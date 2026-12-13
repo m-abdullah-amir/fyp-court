@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DUR, PACING, TAKEOVER_SPEECH_MS } from '../lib/motion.js';
 import { TURN_COUNT, turnFor } from '../lib/agents.js';
+import { judgeLine } from '../lib/verdict.js';
 
 /*
  * The Debate Room's presentation queue (Courtyard spec 6.4, "Pacing").
@@ -15,6 +16,10 @@ import { TURN_COUNT, turnFor } from '../lib/agents.js';
  *   - the verdict and any error wait for the queue (a cancel, or an error before the debate
  *     started, shows at once),
  *   - once the server has finished, "Skip to verdict" jumps to the end.
+ *   - at dusk Titan weighs the evidence (status lines, at least 2.5 s and until the verdict is in),
+ *     then says his line (the start of his summary) word by word, holds it 3 s, and only then
+ *     does the verdict sheet come up. Next / Space: the first press shows the whole line, the
+ *     second goes to the verdict. With reduced motion the line shows at once and holds 4 s.
  *
  * Scenes: idle -> seating -> speech (1..6, with rebuttals between rounds) -> dusk -> verdict
  *                                                       \-> error
@@ -38,7 +43,9 @@ const START = {
   scene: 'idle',
   sceneAt: 0,
   seq: 0,
-  phase: 'entering', // entering (takeover playing) | waiting (no text yet) | revealing | holding
+  // speech: entering (takeover playing) | waiting (no text yet) | revealing | holding
+  // dusk:   weighing | revealing (Titan's line) | holding
+  phase: 'entering',
   words: 0,
   total: 0,
   version: 0,
@@ -49,6 +56,8 @@ const START = {
   advanceWhenDone: false,
   cut: false,
   played: [],
+  line: [], // Titan's line, as words
+  lineAt: 0,
 };
 
 const snapshot = (s, speed) => ({
@@ -68,17 +77,19 @@ function sameSnapshot(a, b) {
     && a.total === b.total && a.cut === b.cut && a.instant === b.instant && a.played === b.played && a.speed === b.speed;
 }
 
-export function useDebatePlayer({ feed, buffers, onCue }) {
+export function useDebatePlayer({ feed, buffers, onCue, reduced = false }) {
   const [speed, setSpeedState] = useState(1);
   const stateRef = useRef({ ...START });
   const feedRef = useRef(feed);
   const speedRef = useRef(speed);
   const cueRef = useRef(onCue);
+  const reducedRef = useRef(reduced);
   const [view, setView] = useState(() => snapshot(START, 1));
 
   feedRef.current = feed;
   speedRef.current = speed;
   cueRef.current = onCue;
+  reducedRef.current = reduced;
 
   const publish = useCallback(() => {
     const next = snapshot(stateRef.current, speedRef.current);
@@ -107,17 +118,21 @@ export function useDebatePlayer({ feed, buffers, onCue }) {
     [buffers, enterScene],
   );
 
+  const enterDusk = useCallback(() => {
+    enterScene('dusk', { phase: 'weighing', words: 0, total: 0, line: [], instant: false, advanceWhenDone: false, cut: false });
+  }, [enterScene]);
+
   const advance = useCallback(() => {
     const s = stateRef.current;
     const f = feedRef.current;
     const done = s.seq;
     s.played = [...s.played, done];
     const next = done + 1;
-    if (done >= TURN_COUNT) enterScene('dusk');
+    if (done >= TURN_COUNT) enterDusk();
     else if (f.status === 'error' && !f.messages[next]) enterScene('error');
     else if (turnFor(next).round !== turnFor(done).round) enterScene('rebuttals', { rebuttalsUntil: Date.now() + PACING.rebuttalsTitleMs });
     else enterSpeech(next);
-  }, [enterScene, enterSpeech]);
+  }, [enterDusk, enterScene, enterSpeech]);
 
   const tick = useCallback(() => {
     const s = stateRef.current;
@@ -194,11 +209,33 @@ export function useDebatePlayer({ feed, buffers, onCue }) {
         break;
 
       case 'dusk':
-        // The lamps go out (900 ms), then Titan's status lines stay up for at least 2.5 s.
-        if (now - s.sceneAt >= DUR.dusk * 1000 + PACING.minDeliberationMs) {
-          if (f.verdict) enterScene('verdict');
-          else if (f.status === 'error') enterScene('error');
+        if (s.phase === 'weighing') {
+          // The lamps go out (900 ms), then Titan's status lines stay up for at least 2.5 s, and for
+          // as long as the verdict is still coming. Then he says his line.
+          if (now - s.sceneAt < DUR.dusk * 1000 + PACING.minDeliberationMs) break;
+          if (f.verdict) {
+            const line = splitWords(judgeLine(f.verdict));
+            Object.assign(s, { phase: 'revealing', line, total: line.length, words: 0, nextWordAt: now, lineAt: now, instant: reducedRef.current });
+          } else if (f.status === 'error') {
+            enterScene('error');
+            break;
+          }
         }
+        if (s.phase === 'revealing') {
+          const ready = s.line.length;
+          if (s.instant) s.words = ready;
+          else if (s.words < ready && now >= s.nextWordAt) {
+            s.words += 1;
+            s.nextWordAt = now + 1000 / (PACING.wordsPerSecond * speedRef.current);
+          }
+          if (s.words >= ready) {
+            s.phase = 'holding';
+            s.holdUntil = reducedRef.current
+              ? Math.max(s.lineAt + PACING.judgeHoldReducedMs, now + 1000)
+              : now + PACING.judgeHoldMs;
+          }
+        }
+        if (s.phase === 'holding' && now >= s.holdUntil) enterScene('verdict');
         break;
 
       default:
@@ -227,10 +264,18 @@ export function useDebatePlayer({ feed, buffers, onCue }) {
     publish();
   }, [enterScene, publish]);
 
-  /** "Next speaker" / Space: first press shows the rest of the speech, the second moves on. */
+  /**
+   * "Next speaker" / Space: first press shows the rest of the speech, the second moves on.
+   * At dusk, once Titan is speaking: the first press shows his whole line, the second the verdict.
+   */
   const next = useCallback(() => {
     const s = stateRef.current;
-    if (s.scene === 'rebuttals') {
+    if (s.scene === 'dusk') {
+      if (s.phase === 'revealing') {
+        s.instant = true;
+        s.words = s.line.length;
+      } else if (s.phase === 'holding') enterScene('verdict');
+    } else if (s.scene === 'rebuttals') {
       enterSpeech(s.seq + 1);
     } else if (s.scene === 'speech') {
       if (s.phase === 'holding') advance();
@@ -238,7 +283,7 @@ export function useDebatePlayer({ feed, buffers, onCue }) {
       else s.advanceWhenDone = true;
     }
     tick();
-  }, [advance, enterSpeech, tick]);
+  }, [advance, enterScene, enterSpeech, tick]);
 
   /** Once the server has finished: play no more speeches, go straight to the verdict. */
   const skipToVerdict = useCallback(() => {
@@ -247,9 +292,9 @@ export function useDebatePlayer({ feed, buffers, onCue }) {
     if (f.status !== 'done') return;
     const all = Object.keys(f.messages).map(Number).sort((a, b) => a - b);
     s.played = all;
-    enterScene('dusk');
+    enterDusk();
     publish();
-  }, [enterScene, publish]);
+  }, [enterDusk, publish]);
 
   const setSpeed = useCallback((value) => {
     speedRef.current = value;
