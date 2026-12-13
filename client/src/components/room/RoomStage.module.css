@@ -23,15 +23,32 @@
   will-change: transform;
 }
 
-/* Warm light from the lamps above, on every room. It goes out at dusk. */
+/* Warm light from the lamps above, on every room. It breathes like a flame (on its own layer,
+   so the dusk fade below is never fought by the loop) and goes out at dusk. */
 .lamplight {
   position: absolute;
   inset: 0;
-  background: var(--room-lamplight);
   pointer-events: none;
   transition: opacity 900ms var(--ease-big);
 }
+.lamplight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--room-lamplight);
+  animation: lamplight-breathe 7s ease-in-out infinite;
+}
+@keyframes lamplight-breathe {
+  0%, 100% { opacity: 1; }
+  30% { opacity: .84; }
+  36% { opacity: .95; }
+  70% { opacity: .88; }
+}
 .lampsOut { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lamplight::before { animation: none; }
+}
 
 /* Takeover burst at the speaker's seat. */
 .burst { position: absolute; width: 0; height: 0; }

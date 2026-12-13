@@ -9,6 +9,19 @@
     var(--panel);
   color: var(--text);
   box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .85), 0 0 120px -40px rgba(255, 179, 71, .22);
+  isolation: isolate;
+}
+
+/* The relight: a warm pool over the score, tinted with the result's colour (behind the text). */
+.relight {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(600px 420px at 18% 340px, color-mix(in srgb, var(--band) 14%, transparent), transparent 75%),
+    radial-gradient(900px 320px at 70% 0, rgba(255, 179, 71, .07), transparent 75%);
+  pointer-events: none;
 }
 
 .head { display: flex; align-items: center; gap: 14px; }
@@ -66,6 +79,13 @@
   white-space: nowrap;
   box-shadow: 0 0 26px -6px var(--band), inset 0 0 18px -8px var(--band);
 }
+.impact {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--band);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
 .band_low { --band: var(--band-low); }
 .band_mid { --band: var(--band-mid); }
 .band_good { --band: var(--band-good); }
@@ -115,14 +135,28 @@
   margin-top: 8px;
   border-radius: var(--radius);
   background: var(--line-soft);
-  overflow: hidden;
+  /* Clip the sliding fill at the ends only, so its glow can spill above and below. */
+  clip-path: inset(-14px 0 -14px 0);
 }
 .fill {
+  position: relative;
   display: block;
   height: 100%;
+  border-radius: var(--radius);
   background: var(--lamp);
   box-shadow: 0 0 12px rgba(255, 179, 71, .6);
-  transform-origin: 0 50%;
+}
+/* A hot ember at the bar's leading edge while it runs. */
+.ember {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #FFF4DE, #FFC46B 45%, rgba(255, 179, 71, 0));
+  box-shadow: 0 0 16px 4px rgba(255, 179, 71, .55);
 }
 .reason { margin-top: 6px; color: var(--muted); }
 
@@ -203,4 +237,10 @@ label.improveLabel:hover { background: var(--panel-2); }
 }
 @media (max-width: 480px) {
   .impBody { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Paper: a plain white sheet, none of the lamplight. */
+@media print {
+  .sheet { background: #fff; }
+  .relight, .impact, .ember { display: none; }
 }

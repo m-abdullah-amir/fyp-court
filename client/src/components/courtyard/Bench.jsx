@@ -2,7 +2,7 @@ import { m } from 'framer-motion';
 import clsx from 'clsx';
 import Arch from './Arch.jsx';
 import { AGENTS, DEBATERS } from '../../lib/agents.js';
-import { EASE_BIG, PACING } from '../../lib/motion.js';
+import { DUR, EASE_BIG, LIGHT, PACING } from '../../lib/motion.js';
 import styles from './Bench.module.css';
 
 /**
@@ -10,7 +10,7 @@ import styles from './Bench.module.css';
  * Each seat is a lit doorway with its own lamp. The speaker's seat is raised and its lamp burns
  * steady; a panelist who is still writing has a lamp that pulses. At dusk the lamps go out.
  * `rise` plays the entrance (seats rising 80 ms apart); the door has already played it when the
- * room is reached through it.
+ * room is reached through it. A pool of lamplight on the ledge follows the floor from seat to seat.
  */
 export default function Bench({ activeKey, thinkingKey, dusk = false, rise = true, riseDelay = 0.15, children }) {
   return (
@@ -32,6 +32,16 @@ export default function Bench({ activeKey, thinkingKey, dusk = false, rise = tru
               aria-current={active ? 'true' : undefined}
               data-seat={key}
             >
+              {active && (
+                <m.span
+                  layoutId="bench-light"
+                  className={styles.pool}
+                  aria-hidden="true"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ layout: { duration: LIGHT.benchLight, ease: EASE_BIG }, opacity: { duration: DUR.small } }}
+                />
+              )}
               <span className={styles.lift}>
                 <span className={styles.door}>
                   <span className={styles.lamp} aria-hidden="true" />

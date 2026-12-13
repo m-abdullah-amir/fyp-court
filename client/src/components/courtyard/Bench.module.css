@@ -38,8 +38,24 @@
 }
 
 .seat {
+  position: relative;
   min-width: 0;
   transition: opacity var(--dur) var(--ease-small);
+}
+
+/* The floor's lamplight: a warm pool on the ledge under the speaker, tinted with their colour.
+   It slides from seat to seat (a shared layout animation), so the eye follows the floor. */
+.pool {
+  position: absolute;
+  z-index: -1;
+  left: -36px;
+  right: -36px;
+  top: 34%;
+  bottom: -46px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--name) 38%, rgba(255, 179, 71, .3)), transparent);
+  pointer-events: none;
 }
 .dimmed { opacity: .5; }
 
@@ -71,6 +87,16 @@
 .active .lamp {
   opacity: 1;
   box-shadow: 0 0 10px 3px var(--lamp-glow), 0 0 30px 8px var(--lamp-soft);
+  animation: lamp-flicker 4.2s ease-in-out infinite;
+}
+/* A real flame: never quite steady. */
+@keyframes lamp-flicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  18% { opacity: .86; transform: scale(.92); }
+  22% { opacity: 1; transform: scale(1.04); }
+  55% { opacity: .92; transform: scale(.97); }
+  60% { opacity: 1; transform: scale(1); }
+  82% { opacity: .88; transform: scale(.95); }
 }
 .thinkingSeat .lamp {
   opacity: 1;

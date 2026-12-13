@@ -1,0 +1,19 @@
+.motes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.motes i {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 222, 170, .9);
+  box-shadow: 0 0 6px 1px rgba(255, 190, 110, .45);
+  opacity: 0;
+  animation: mote-drift linear infinite;
+}
+@keyframes mote-drift {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  20% { opacity: var(--peak); }
+  50% { transform: translate3d(calc(var(--drift) * .6), calc(var(--rise) * .48), 0); }
+  80% { opacity: calc(var(--peak) * .7); }
+  100% { opacity: 0; transform: translate3d(var(--drift), var(--rise), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motes { display: none; }
+}

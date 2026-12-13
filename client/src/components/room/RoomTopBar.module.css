@@ -1,0 +1,53 @@
+/* The debate room's top bar, over the rooms (inherits --room-side from the room). */
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding-inline: var(--room-side);
+}
+.gone { visibility: hidden; }
+.plate {
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-synthesis: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity var(--dur) var(--ease-small);
+}
+.plateHidden { opacity: 0; }
+.progressWrap { display: flex; align-items: center; gap: 14px; }
+.progress { font-size: var(--fs-16); font-weight: 500; white-space: nowrap; }
+.tools { display: flex; align-items: center; gap: 8px; }
+.tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  color: inherit;
+  transition: border-color var(--dur-fast) var(--ease-small);
+}
+.tool[aria-pressed='true'] { border-color: currentColor; }
+@media (hover: hover) { .tool:hover { border-color: currentColor; } }
+
+@media (max-width: 719px) {
+  .topbar {
+    height: auto;
+    padding-block: 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'plate tools' 'progress tools';
+    row-gap: 2px;
+  }
+  .plate { grid-area: plate; font-size: var(--fs-16); }
+  .progressWrap { grid-area: progress; }
+  .lamps { display: none; }
+  .progress { font-size: 14px; }
+  .tools { grid-area: tools; gap: 4px; }
+}

@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, m } from 'framer-motion';
-import { Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
 import clsx from 'clsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
-import Arch from '../components/courtyard/Arch.jsx';
 import Bench from '../components/courtyard/Bench.jsx';
 import RoomStage from '../components/room/RoomStage.jsx';
 import { DuskView, SeatingView, SpeechView } from '../components/room/RoomViews.jsx';
 import TranscriptDrawer from '../components/room/TranscriptDrawer.jsx';
+import RoomTopBar from '../components/room/RoomTopBar.jsx';
+import RoomError from '../components/room/RoomError.jsx';
+import NoDebate from '../components/room/NoDebate.jsx';
 import RerunModal from '../components/debate/RerunModal.jsx';
 import FullDebate from '../components/debate/FullDebate.jsx';
 import VerdictSheet from '../components/verdict/VerdictSheet.jsx';
@@ -22,11 +23,11 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useUsage } from '../context/UsageContext.jsx';
 import { pendingDebate } from '../lib/debateSession.js';
 import { door } from '../lib/door.js';
-import { AGENTS, ROUND_LABELS, TURN_COUNT, turnFor } from '../lib/agents.js';
+import { AGENTS, TURN_COUNT, turnFor } from '../lib/agents.js';
 import { sound } from '../lib/sound.js';
-import { formatElapsed, formatResetTime } from '../lib/format.js';
+import { formatElapsed } from '../lib/format.js';
 import { panelLanded } from '../lib/verdict.js';
-import { DUR, EASE_BIG, VERDICT } from '../lib/motion.js';
+import { DUR, EASE_BIG, EASE_SMALL, VERDICT } from '../lib/motion.js';
 import styles from './DebateRoom.module.css';
 
 const SEATING_ROOM = { key: 'seating', color: 'var(--seating-bg)', enter: 'none' };
@@ -189,16 +190,6 @@ function DebateRoom({ viaDoor }) {
 
   if (!launch) return <NoDebate />;
 
-  const progressLabel = {
-    seating: 'Taking their seats',
-    speech: turn ? `${ROUND_LABELS[turn.round]}, ${view.seq} of ${TURN_COUNT}` : '',
-    rebuttals: 'Rebuttals',
-    dusk: "Titan's verdict",
-    verdict: "Titan's verdict",
-    error: 'Debate stopped',
-    idle: '',
-  }[view.scene];
-
   let speakerStatus = '';
   if (activeKey) {
     const a = AGENTS[activeKey];
@@ -230,41 +221,14 @@ function DebateRoom({ viaDoor }) {
   return (
     <main id="main" tabIndex={-1} className={styles.room} data-scene={view.scene} data-print="page">
       <RoomStage room={room} renderContent={renderContent} shadow={shadow}>
-        <header className={clsx(styles.topbar, view.scene === 'verdict' && styles.topbarGone)}>
-          <p className={clsx(styles.plate, view.scene === 'seating' && styles.plateHidden)}>{idea.title}</p>
-          <p className={styles.progress}>{progressLabel}</p>
-          <div className={styles.tools}>
-            {soundToggle.supported && (
-              <button
-                type="button"
-                className={styles.tool}
-                aria-pressed={soundToggle.on}
-                aria-label="Sound"
-                title={soundToggle.on ? 'Sound is on (M)' : 'Sound is off (M)'}
-                onClick={soundToggle.toggle}
-              >
-                {soundToggle.on ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
-              </button>
-            )}
-            {fullscreen.supported && (
-              <button
-                type="button"
-                className={styles.tool}
-                aria-pressed={fullscreen.active}
-                aria-label="Full screen"
-                title="Full screen (F)"
-                onClick={fullscreen.toggle}
-              >
-                {fullscreen.active ? <Minimize size={20} aria-hidden="true" /> : <Maximize size={20} aria-hidden="true" />}
-              </button>
-            )}
-            {canSkip ? (
-              <Button variant="room" size="sm" onClick={skipToVerdict}>Skip to verdict</Button>
-            ) : (
-              canCancel && <Button variant="room" size="sm" onClick={() => setConfirmCancel(true)}>Cancel</Button>
-            )}
-          </div>
-        </header>
+        <RoomTopBar
+          title={idea.title}
+          view={view}
+          soundToggle={soundToggle}
+          fullscreen={fullscreen}
+          onSkip={canSkip ? skipToVerdict : undefined}
+          onCancel={canCancel ? () => setConfirmCancel(true) : undefined}
+        />
 
         {canNext && (
           <div className={styles.controls}>
@@ -306,8 +270,30 @@ function DebateRoom({ viaDoor }) {
             transition={{ duration: 0.25 }}
             aria-hidden="true"
           >
-            <p className={styles.rebuttalsRound}>Round 2</p>
-            <p className={styles.rebuttalsTitle}>Rebuttals</p>
+            <m.p
+              className={styles.rebuttalsRound}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: DUR.small, delay: 0.1 }}
+            >
+              Round 2
+            </m.p>
+            <span className={styles.rebuttalsMask}>
+              <m.span
+                className={styles.rebuttalsTitle}
+                initial={{ y: '105%' }}
+                animate={{ y: 0 }}
+                transition={{ duration: DUR.big, ease: EASE_BIG }}
+              >
+                Rebuttals
+              </m.span>
+            </span>
+            <m.span
+              className={styles.rebuttalsRule}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: DUR.big, delay: 0.25, ease: EASE_SMALL }}
+            />
           </m.div>
         )}
       </AnimatePresence>
@@ -409,67 +395,6 @@ function DebateRoom({ viaDoor }) {
           parentScore={feed.verdict.totalScore}
         />
       )}
-    </main>
-  );
-}
-
-/** Calm error panel in the room: what happened and what to do next. Never a raw error. */
-function RoomError({ error, onRetry, onEdit }) {
-  const code = error?.code;
-  let title = 'The debate stopped';
-  let text = error?.message || 'Something went wrong. Please try again.';
-  let canRetry = error?.retryable !== false;
-
-  if (code === 'DAILY_LIMIT') {
-    title = "That's all for today";
-    text = `${error.message} The panel is back at ${formatResetTime(error.resetsAt)}.`;
-    canRetry = false;
-  } else if (code === 'DEBATE_RUNNING') {
-    title = 'Another debate is still running';
-    text = 'Let it finish, or cancel it in the other tab, then try again.';
-  } else if (code === 'CANCELLED') {
-    title = 'You stopped the debate';
-  } else if (code === 'NETWORK_ERROR' || code === 'CONNECTION_LOST') {
-    title = 'Connection lost';
-  } else if (code === 'VALIDATION_ERROR') {
-    title = 'The idea needs a fix';
-    text = 'Some answers are not valid. Edit the idea and try again.';
-    canRetry = false;
-  }
-
-  return (
-    <m.section
-      className={styles.error}
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: DUR.small }}
-      role="alert"
-    >
-      <h2 className={styles.errorTitle}>{title}</h2>
-      <p className={styles.errorText}>{text}</p>
-      <div className={styles.errorActions}>
-        {canRetry && <Button onClick={onRetry}>Try again</Button>}
-        <Button variant="secondary" onClick={onEdit}>Edit the idea</Button>
-        <Button variant="ghost" to="/history">View history</Button>
-      </div>
-    </m.section>
-  );
-}
-
-/** Reached by refreshing or opening /debate directly: an empty doorway and the way out. */
-function NoDebate() {
-  return (
-    <main id="main" tabIndex={-1} className={styles.empty}>
-      <Arch tone="empty" width={120} label="" />
-      <div className={styles.emptyText}>
-        <h1>No debate is running</h1>
-        <p>Refreshing the page stops a live debate. If one had started, it is in your history as interrupted.</p>
-        <div className={styles.emptyActions}>
-          <Button to="/new">Start a new debate</Button>
-          <Button to="/history" variant="secondary">View history</Button>
-        </div>
-      </div>
     </main>
   );
 }

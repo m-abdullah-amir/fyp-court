@@ -2,7 +2,8 @@
 // be explained in one place. Framer Motion takes seconds; timers take milliseconds (the *_MS names).
 //
 // Rules: animate only transform and opacity; draw large shapes at their final size and scale them
-// up from small, so edges stay sharp; no idle loops (a thinking indicator during real waiting is ok).
+// up from small, so edges stay sharp. After dark, slow ambient loops are allowed (lamps breathing,
+// dust in the light, the odd shooting star); they pause in hidden tabs and are off with reduced motion.
 // Reduced motion: crossfades only, no shake or confetti, the final score is shown at once.
 
 /** Big movements: doors, takeovers, rooms. */
@@ -48,6 +49,16 @@ export const VERDICT = {
   stamp: 0.18, // scale 1.6 -> 1, rotate -8deg -> -4deg
   shakePx: 4,
   rowStaggerMs: 120, // category rows fill like a marking sheet
+  barFill: 0.6, // one marking bar runs, an ember at its leading edge
+  impact: 0.6, // the ring pushed out by the stamp
+  relight: 1.4, // after the stamp, the lamps over the sheet warm up
+};
+
+/** Light: the speaker stepping into their own light, and a new asker's lamp catching. */
+export const LIGHT = {
+  halo: 1, // the glow behind a speaker's name
+  benchLight: 0.7, // the pool of light sliding along the bench to the next speaker
+  lampCatch: 0.8, // New debate: the asking doorway flickers when a new panelist asks
 };
 
 /** 5.4 New debate: one question per screen. */

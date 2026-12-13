@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
 import clsx from 'clsx';
 import Arch from '../courtyard/Arch.jsx';
+import Motes from './Motes.jsx';
 import { AGENTS, joinNames, providerLabel, turnFor } from '../../lib/agents.js';
 import { splitWords } from '../../hooks/useDebatePlayer.js';
 import { useFitText } from '../../hooks/useRoomControls.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
-import { DUR, EASE_BIG, EASE_SMALL, PACING, SPOTLIGHT, TAKEOVER } from '../../lib/motion.js';
+import { DUR, EASE_BIG, EASE_SMALL, LIGHT, PACING, SPOTLIGHT, TAKEOVER } from '../../lib/motion.js';
 import styles from './RoomViews.module.css';
 
 const leaveAnimation = {
@@ -63,13 +64,26 @@ export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
   const fullText = buffers.get(seq).text;
   const current = !leaving && view.seq === seq;
   const revealing = current && view.scene === 'speech' && view.phase !== 'holding';
-  const text = revealing ? splitWords(fullText).slice(0, view.words).join('') : fullText;
+  const allWords = splitWords(fullText);
+  const words = revealing ? allWords.slice(0, view.words) : allWords;
   const textRef = useRef(null);
-  const { scale, scrolls } = useFitText(textRef, seq, text.length);
+  const { scale, scrolls } = useFitText(textRef, seq, words.join('').length);
   const cut = current ? view.cut : message && !message.complete && !leaving;
 
   return (
-    <m.article className={styles.speech} {...(leaving ? leaveAnimation : {})} aria-hidden="true">
+    <m.article
+      className={styles.speech}
+      style={{ '--name': agent.nameColor }}
+      {...(leaving ? leaveAnimation : {})}
+      aria-hidden="true"
+    >
+      {/* The speaker steps into their own light. */}
+      <m.span
+        className={styles.halo}
+        initial={{ opacity: 0, scale: 0.7 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: TAKEOVER.nameIn, duration: LIGHT.halo, ease: EASE_BIG }}
+      />
       <div className={styles.nameMask}>
         <m.h2
           className={styles.name}
@@ -105,13 +119,17 @@ export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
         className={clsx(styles.text, scrolls && styles.scrolls)}
         style={{ '--scale': scale }}
       >
-        {thinking && !text ? (
+        {thinking && !words.length ? (
           <span className={styles.thinking}>
             {agent.thinking}
           </span>
         ) : (
           <>
-            {text}
+            {/* Each word is inked in as it is read out: a short fade, keyed by position so words
+                already on screen never replay it. */}
+            {words.map((word, i) => (
+              <span key={i} className={styles.word}>{word}</span>
+            ))}
             {cut && <span className={styles.cut}> (Cut off before finishing.)</span>}
           </>
         )}
@@ -152,7 +170,13 @@ export function DuskView({ judge, leaving }) {
 
   return (
     <m.div className={styles.dusk} {...(leaving ? leaveAnimation : {})}>
-      <div className={styles.titan}>
+      {/* Titan's doorway emerges from the dark as the old room fades, never on top of it. */}
+      <m.div
+        className={styles.titan}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: DUR.big, delay: reduced ? 0 : DUR.dusk * 0.4, ease: EASE_SMALL }}
+      >
         <m.span
           className={styles.beam}
           aria-hidden="true"
@@ -163,7 +187,10 @@ export function DuskView({ judge, leaving }) {
               ? { duration: 0.4, delay: found }
               : { duration: SPOTLIGHT.sweep, delay: SPOTLIGHT.start, times: [0, 0.15, 0.82, 1], ease: EASE_BIG }
           }
-        />
+        >
+          {/* Dust caught in the beam: only visible inside it (the beam clips its children). */}
+          {!reduced && <Motes count={22} rise={220} className={styles.beamMotes} />}
+        </m.span>
         <m.span
           className={styles.pool}
           aria-hidden="true"
@@ -180,7 +207,7 @@ export function DuskView({ judge, leaving }) {
         >
           <Arch agentKey="judge" tone="lit" className={styles.titanArch} label="" />
         </m.span>
-      </div>
+      </m.div>
       <m.div
         className={styles.duskText}
         initial={{ opacity: 0 }}

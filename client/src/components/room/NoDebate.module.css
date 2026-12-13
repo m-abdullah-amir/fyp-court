@@ -1,0 +1,20 @@
+/* ---------- /debate opened without a debate ---------- */
+.empty {
+  flex: 1;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 56px);
+  padding: var(--gutter);
+  background: radial-gradient(50% 40% at 35% 70%, var(--lamp-soft), transparent 70%), var(--bg);
+  color: var(--text);
+  outline: none;
+}
+.emptyText { max-width: 44ch; }
+.emptyText p { margin-top: 12px; color: var(--muted); font-size: var(--fs-20); }
+.emptyActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+@media (max-width: 719px) {
+  .empty { flex-direction: column; align-items: flex-start; }
+}

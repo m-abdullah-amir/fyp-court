@@ -109,6 +109,12 @@ The look is a courtyard at night lit by warm lamps: each panelist is an arched d
   - **"Start the debate":** the button grows into a doorway and the panel takes their seats while the request starts behind it.
   - **The room:** each speaker's colour rises from their seat with a burst of light. Speeches are paced at about 4.5 words per second; Space or Next shows the rest and moves on.
   - **The verdict:** the lamps go out, a spotlight finds Titan, the score counts up and the stamp lands with a shake.
+- **Light and motion** (all transform and opacity, timings in `client/src/lib/motion.js`):
+  - **In the room:** the lamplight breathes like a flame, and dust drifts up through it. The speaker stands in a soft glow of their own colour, and each word of the speech inks in as it is read. A pool of light slides along the bench to whoever has the floor. Seven small doorways in the top bar (six speeches, then Titan) light up as the debate moves on. "Rebuttals" rises from behind a mask over a lamp-lit rule.
+  - **At dusk:** Titan's doorway emerges from the dark as the room fades, and dust shows in the spotlight beam.
+  - **The verdict:** the stamp pushes out a ring of its colour. Each marking bar runs with an ember at its tip. After the stamp, the lamps over the sheet warm up in the colour of the result.
+  - **Elsewhere:** on the landing page the lanterns sway and a shooting star crosses the sky now and then. On New debate, the doorway flickers like a lamp catching when a new panelist asks.
+  - **Restraint:** the loops are slow and faint, they pause when the tab is hidden, and reduced motion turns them all off.
 - **Keyboard:** everything works with the keyboard. In the room: Space = next, F = full screen, M = sound (off by default).
 - **Reduced motion:** with "reduce motion" switched on in the operating system, animations become simple crossfades: no shake, no confetti, and the final score appears at once.
 - **Print / Download PDF:** the verdict prints on a white page with the stamp kept and no row split across pages.
@@ -148,7 +154,7 @@ The brief left these open; this is what we chose and why.
 
 ## Checks we ran
 
-All on the `ui-redesign` branch, in practice mode unless stated.
+All on the `ui-redesign` branch (and again after the `ui-polish` pass), in practice mode unless stated.
 
 - **Build:** `npm run build` (client) passes.
 - **Debates:** several practice debates back to back, including "Improve and re-run" (score shown as "+9 since your last run"), and one real debate with real providers.
@@ -164,7 +170,7 @@ All on the `ui-redesign` branch, in practice mode unless stated.
 |---|---|---|---|---|
 | Desktop | 100 | 100 | 100 | 100 |
 | Mobile, CPU slowdown matched to this laptop (2×) | 98 to 100 | 100 | 100 | 100 |
-| Mobile, Lighthouse default (4×) | 80 to 87 | 100 | 100 | 100 |
+| Mobile, Lighthouse default (4×) | 80 to 89 | 100 | 100 | 100 |
 
   The test laptop is an Intel i7-6600U from 2016 (Lighthouse benchmark index about 730). Lighthouse's default 4× mobile slowdown assumes a much faster machine, so on this laptop it simulates a phone slower than intended, and runs also vary a lot from one to the next. Run Lighthouse again on the deployed site from a recent computer for the numbers to report.
 

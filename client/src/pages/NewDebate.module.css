@@ -75,7 +75,15 @@
   transition: background-color 600ms var(--ease-small), box-shadow 600ms var(--ease-small);
   overflow: hidden;
 }
+/* The new panelist's lamp catching: a warm flash from the top of the doorway. */
+.doorFlicker {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 60% at 50% 8%, rgba(255, 226, 176, .6), rgba(255, 196, 120, .12) 60%, transparent 85%);
+  pointer-events: none;
+}
 .doorInitial {
+  grid-area: 1 / 1;
   padding-bottom: 10%;
   font-family: var(--font-display);
   font-synthesis: none;

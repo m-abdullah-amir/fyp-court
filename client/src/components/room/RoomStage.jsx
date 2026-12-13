@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { m } from 'framer-motion';
 import SunShadow from '../courtyard/SunShadow.jsx';
+import Motes from './Motes.jsx';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { BURST, DUR, EASE_BIG, EASE_SMALL } from '../../lib/motion.js';
 import styles from './RoomStage.module.css';
@@ -61,7 +62,9 @@ export default function RoomStage({ room, renderContent, shadow, children }) {
         ))}
       </div>
 
-      <div className={clsx(styles.lamplight, room.key === 'dusk' && styles.lampsOut)} aria-hidden="true" />
+      <div className={clsx(styles.lamplight, room.key === 'dusk' && styles.lampsOut)} aria-hidden="true">
+        {!reduced && <Motes />}
+      </div>
       <SunShadow {...shadow} />
 
       <div className={styles.contents}>

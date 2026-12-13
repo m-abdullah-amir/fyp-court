@@ -1,0 +1,34 @@
+/* Seven tiny doorways (arches) that light up as the debate moves on. */
+.lamps { display: inline-flex; align-items: flex-end; gap: 5px; }
+
+.lamp {
+  position: relative;
+  width: 9px;
+  height: 12px;
+  border-radius: 999px 999px 0 0;
+  box-shadow: inset 0 0 0 1px var(--line-mid);
+}
+.judge { width: 11px; height: 15px; }
+.gap { margin-left: 7px; }
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--c);
+  opacity: 0;
+  transform: scale(.4);
+  transform-origin: 50% 100%;
+  transition: opacity 450ms var(--ease-small), transform 450ms var(--ease-small);
+}
+.done .fill { opacity: .95; transform: scale(1); }
+.now .fill {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--c) 60%, transparent);
+  animation: lamp-now 1.6s ease-in-out infinite;
+}
+@keyframes lamp-now {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}

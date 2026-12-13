@@ -110,6 +110,16 @@ export default function VerdictSheet({
 
   return (
     <m.article className={styles.sheet} animate={sheet} aria-labelledby="verdict-title">
+      {/* After the stamp, the lamps over the sheet warm up in the colour of the result. */}
+      {play && (
+        <m.span
+          className={clsx(styles.relight, styles[`band_${band}`])}
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: stamped ? 1 : 0 }}
+          transition={{ duration: VERDICT.relight, delay: stamped ? VERDICT.stamp : 0, ease: COUNT_EASE }}
+        />
+      )}
       <header className={styles.head}>
         <span className={styles.titanArch} aria-hidden="true">T</span>
         <div>
@@ -149,6 +159,16 @@ export default function VerdictSheet({
               >
                 {verdict.fypLabel}
               </m.p>
+              {play && stamped && (
+                // The stamp's impact: a ring of its colour pushed out from where it lands.
+                <m.span
+                  className={clsx(styles.impact, styles[`band_${band}`])}
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 1, rotate: -4 }}
+                  animate={{ opacity: [0, 0.9, 0], scale: [1, 1, 1.35] }}
+                  transition={{ duration: VERDICT.impact, delay: VERDICT.stamp, times: [0, 0.05, 1], ease: COUNT_EASE }}
+                />
+              )}
               {play && stamped && (
                 <span className={styles.sparks} aria-hidden="true">
                   {SPARK_LIST.map((s, i) => (
@@ -199,12 +219,23 @@ export default function VerdictSheet({
                     </span>
                   </div>
                   <span className={styles.track} aria-hidden="true">
+                    {/* The fill slides in from the left (not stretched), so the ember at its
+                        leading edge keeps its shape while the bar runs. */}
                     <m.span
                       className={styles.fill}
-                      initial={{ scaleX: play ? 0 : row.score / row.max }}
-                      animate={{ scaleX: stamped ? row.score / row.max : 0 }}
-                      transition={{ duration: play ? 0.6 : 0, delay: rowDelay(i), ease: [0.22, 1, 0.36, 1] }}
-                    />
+                      initial={{ x: play ? '-100%' : `${(row.score / row.max - 1) * 100}%` }}
+                      animate={{ x: stamped ? `${(row.score / row.max - 1) * 100}%` : '-100%' }}
+                      transition={{ duration: play ? VERDICT.barFill : 0, delay: rowDelay(i), ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {play && (
+                        <m.span
+                          className={styles.ember}
+                          initial={{ opacity: 0 }}
+                          animate={stamped ? { opacity: [0, 1, 1, 0] } : { opacity: 0 }}
+                          transition={{ duration: VERDICT.barFill + 0.5, delay: rowDelay(i), times: [0, 0.1, 0.6, 1] }}
+                        />
+                      )}
+                    </m.span>
                   </span>
                   {row.reason && <p className={styles.reason}>{row.reason}</p>}
                 </li>

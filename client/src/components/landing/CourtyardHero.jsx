@@ -142,6 +142,9 @@ export default function CourtyardHero() {
       <div className={styles.sky} aria-hidden="true">
         <div className={styles.skyLayer}>
           <span className={styles.moon} />
+          {/* Now and then a shooting star crosses the sky (two on different cycles, so it never feels timed). */}
+          <span className={clsx(styles.shooting, styles.shootingA)} />
+          <span className={clsx(styles.shooting, styles.shootingB)} />
           {STARS.map((s, i) => (
             <span
               key={i}

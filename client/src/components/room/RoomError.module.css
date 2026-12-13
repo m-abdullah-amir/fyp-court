@@ -1,0 +1,19 @@
+/* ---------- Error panel ---------- */
+.error {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  width: min(560px, calc(100% - 2 * var(--room-side)));
+  translate: -50% -50%;
+  padding: clamp(20px, 4vw, 32px);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-mid);
+  border-top: 3px solid var(--error);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8);
+}
+.errorTitle { font-size: var(--fs-28); }
+.errorText { margin-top: 8px; color: var(--muted); }
+.errorActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }

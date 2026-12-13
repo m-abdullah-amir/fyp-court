@@ -18,7 +18,7 @@ import { enterDebate, preloadDoor } from '../lib/door.js';
 import { formatResetTime } from '../lib/format.js';
 import { AGENTS } from '../lib/agents.js';
 import { PRIVACY_LINE } from '../lib/site.js';
-import { EASE_SMALL, QUESTION } from '../lib/motion.js';
+import { EASE_SMALL, LIGHT, QUESTION } from '../lib/motion.js';
 import styles from './NewDebate.module.css';
 
 const DRAFT_KEY = 'fyp.draft';
@@ -272,9 +272,16 @@ export default function NewDebate() {
   );
 }
 
-/** The doorway of the panelist asking the question; its room colour changes with each question. */
+/**
+ * The doorway of the panelist asking the question; its room colour changes with each question.
+ * When a new panelist takes over, their lamp catches (a short flicker) and their initial rises.
+ */
 function Doorway({ agentKey, review }) {
   const agent = AGENTS[agentKey];
+  const reduced = useReducedMotion();
+  // Has the asker changed since the page opened? (No flicker on the first question.)
+  const [seen, setSeen] = useState({ key: agentKey, changed: false });
+  if (seen.key !== agentKey) setSeen({ key: agentKey, changed: true });
   return (
     <div
       className={styles.doorway}
@@ -283,14 +290,23 @@ function Doorway({ agentKey, review }) {
     >
       <span className={styles.doorGlow} />
       <span className={styles.door}>
+        {!reduced && seen.changed && (
+          <m.span
+            key={`flicker-${agentKey}`}
+            className={styles.doorFlicker}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0.9, 0.15, 0.7, 0] }}
+            transition={{ duration: LIGHT.lampCatch, times: [0, 0.12, 0.24, 0.4, 1] }}
+          />
+        )}
         <AnimatePresence mode="wait" initial={false}>
           <m.span
             key={agentKey}
             className={styles.doorInitial}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.26, ease: EASE_SMALL }}
           >
             {agent.initial}
           </m.span>
