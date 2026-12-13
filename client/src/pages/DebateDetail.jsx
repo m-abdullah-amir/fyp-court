@@ -105,7 +105,14 @@ export default function DebateDetail() {
   }
 
   const { debate, verdict, parent } = data;
-  const idea = { title: debate.title, problem: debate.problem, targetUsers: debate.targetUsers, techStack: debate.techStack, domain: debate.domain };
+  const idea = {
+    title: debate.title,
+    problem: debate.problem,
+    targetUsers: debate.targetUsers,
+    techStack: debate.techStack,
+    domain: debate.domain,
+    document: debate.document ?? null,
+  };
 
   function toggle(title) {
     setChecked((prev) => {
@@ -141,7 +148,10 @@ export default function DebateDetail() {
             />
           }
         >
-          <p className={styles.when}>Debated on {formatDate(debate.createdAt)}, {debate.domain}.</p>
+          <p className={styles.when}>
+            Debated on {formatDate(debate.createdAt)}, {debate.domain}
+            {debate.document ? `, from ${debate.document.name}` : ''}.
+          </p>
           <FullDebate entries={entries} />
         </VerdictSheet>
       ) : (

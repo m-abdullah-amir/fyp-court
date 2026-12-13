@@ -6,6 +6,7 @@ import Modal from '../ui/Modal.jsx';
 import Button from '../ui/Button.jsx';
 import IdeaFields from './IdeaFields.jsx';
 import { useIdeaForm } from '../../hooks/useIdeaForm.js';
+import { useDocumentUpload } from '../../hooks/useDocumentUpload.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { useUsage } from '../../context/UsageContext.jsx';
 import { IDEA_RULES, cleanIdea } from '../../lib/validators.js';
@@ -15,8 +16,14 @@ import { IMPACT_LABELS } from '../../lib/verdict.js';
 import { PRIVACY_LINE } from '../../lib/site.js';
 import styles from './RerunModal.module.css';
 
-// "Add" appends an improvement's short title to the problem, as its own line.
+// "Add" appends an improvement's short title to the problem, as its own line. (With a PDF the
+// problem can be empty: then the first one starts the text, with no blank line before it.)
 const lineFor = (title) => `\n${title.replace(/[.\s]+$/, '')}.`;
+const addLine = (text, title) => (text.trimEnd() ? text.trimEnd() + lineFor(title) : lineFor(title).trimStart());
+const removeLine = (text, title) => {
+  const line = lineFor(title);
+  return text.includes(line) ? text.replace(line, '') : text.replace(line.trimStart(), '').replace(/^\n/, '');
+};
 const MAX = IDEA_RULES.problem.max;
 
 /**
@@ -33,6 +40,7 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
   const [launching, setLaunching] = useState(false);
   const [error, setError] = useState(null);
   const submitRef = useRef(null);
+  const upload = useDocumentUpload((doc) => form.setField('document', doc));
 
   // Each time it opens: the original idea plus the improvements ticked on the verdict sheet.
   // Fetch the door's code while the form is open, so it opens the moment "Start" is pressed.
@@ -43,11 +51,12 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
   useEffect(() => {
     if (!open || !idea) return;
     const picked = new Set();
+    upload.cancel();
     let problem = idea.problem.trimEnd();
     (initialApplied ?? []).forEach((title) => {
       const line = lineFor(title);
       if (problem.length + line.length <= MAX) {
-        problem += line;
+        problem = addLine(problem, title);
         picked.add(title);
       }
     });
@@ -58,14 +67,13 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
   }, [open]);
 
   function toggle(title) {
-    const line = lineFor(title);
     const next = new Set(applied);
     if (next.has(title)) {
       next.delete(title);
-      form.setField('problem', form.values.problem.replace(line, ''));
+      form.setField('problem', removeLine(form.values.problem, title));
     } else {
       next.add(title);
-      form.setField('problem', form.values.problem.trimEnd() + line);
+      form.setField('problem', addLine(form.values.problem, title));
     }
     form.touch('problem');
     setApplied(next);
@@ -73,7 +81,7 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
 
   async function submit(e) {
     e?.preventDefault();
-    if (launching || !form.attemptSubmit() || limitReached) return;
+    if (launching || upload.reading || !form.attemptSubmit() || limitReached) return;
     setLaunching(true);
     setError(null);
     try {
@@ -100,7 +108,7 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={launching}>Cancel</Button>
-          <Button ref={submitRef} type="submit" form="rerun-form" disabled={limitReached} loading={launching}>
+          <Button ref={submitRef} type="submit" form="rerun-form" disabled={limitReached || upload.reading} loading={launching}>
             Start the new debate
           </Button>
         </>
@@ -141,7 +149,19 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
           </section>
         )}
 
-        <IdeaFields idPrefix="rerun" values={form.values} errors={form.errors} onChange={form.setField} onBlur={form.touch} disabled={launching} />
+        <IdeaFields
+          idPrefix="rerun"
+          values={form.values}
+          errors={form.errors}
+          onChange={form.setField}
+          onBlur={form.touch}
+          disabled={launching}
+          upload={upload}
+          onRemoveDocument={() => {
+            upload.cancel();
+            form.setField('document', null);
+          }}
+        />
 
         {error && (
           <p className={styles.error} role="alert">

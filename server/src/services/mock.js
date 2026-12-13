@@ -26,7 +26,7 @@ export function fill(template, idea) {
   return template
     .replaceAll('{title}', idea.title)
     .replaceAll('{users}', lowerFirst(idea.targetUsers))
-    .replaceAll('{tech}', idea.techStack)
+    .replaceAll('{tech}', idea.techStack || 'a standard stack such as React, Node.js and PostgreSQL')
     .replaceAll('{domain}', idea.domain);
 }
 

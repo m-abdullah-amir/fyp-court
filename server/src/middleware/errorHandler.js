@@ -26,7 +26,10 @@ export function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     status = 400; code = 'INVALID_JSON'; message = 'The request body is not valid JSON.'; extra = {};
   } else if (err.type === 'entity.too.large') {
-    status = 413; code = 'PAYLOAD_TOO_LARGE'; message = 'The request body is too large.'; extra = {};
+    status = 413; code = 'PAYLOAD_TOO_LARGE'; extra = {};
+    message = req.originalUrl.startsWith('/api/documents')
+      ? 'This PDF is over 4 MB. Export a smaller copy (without large images), or describe your project instead.'
+      : 'The request body is too large.';
   } else if (!(err instanceof AppError)) {
     // Unknown error: log it (with the request id, without secrets) and hide the details.
     console.error(`[error] ${req.id} ${req.method} ${req.originalUrl}: ${err.code ?? ''} ${err.message}`);

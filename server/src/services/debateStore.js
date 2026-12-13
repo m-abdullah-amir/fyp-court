@@ -25,9 +25,13 @@ export async function expireAllRunningDebates() {
 /** Throws pg error 23505 if the user already has a running debate (partial unique index). */
 export async function insertDebate(userId, idea, parentDebateId) {
   const { rows } = await query(
-    `INSERT INTO debates (user_id, parent_debate_id, title, problem, target_users, tech_stack, domain)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-    [userId, parentDebateId, idea.title, idea.problem, idea.targetUsers, idea.techStack, idea.domain],
+    `INSERT INTO debates (user_id, parent_debate_id, title, problem, target_users, tech_stack, domain,
+                          document_name, document_brief)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    [
+      userId, parentDebateId, idea.title, idea.problem, idea.targetUsers, idea.techStack, idea.domain,
+      idea.document?.name ?? null, idea.document?.brief ?? null,
+    ],
   );
   return rows[0].id;
 }
@@ -109,8 +113,8 @@ export async function listDebates(userId, { q, status, sort, limit, after }) {
 /** Full debate for the detail page, or null if it does not exist or is not the user's. */
 export async function getDebate(userId, debateId) {
   const { rows } = await query(
-    `SELECT id, title, problem, target_users, tech_stack, domain, status, total_score,
-            created_at, completed_at, parent_debate_id
+    `SELECT id, title, problem, target_users, tech_stack, domain, document_name, document_brief,
+            status, total_score, created_at, completed_at, parent_debate_id
      FROM debates WHERE id = $1 AND user_id = $2`,
     [debateId, userId],
   );
@@ -135,6 +139,7 @@ export async function getDebate(userId, debateId) {
       targetUsers: d.target_users,
       techStack: d.tech_stack,
       domain: d.domain,
+      document: d.document_name ? { name: d.document_name, brief: d.document_brief ?? '' } : null,
       status: d.status,
       totalScore: d.total_score,
       createdAt: d.created_at,

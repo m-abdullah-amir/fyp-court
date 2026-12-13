@@ -10,4 +10,4 @@ export const DISCLAIMER =
   'This is an AI opinion to help you think, not an official evaluation. Always confirm with your supervisor.';
 
 export const PRIVACY_LINE =
-  'Do not enter confidential information. Idea text is sent to third-party AI providers.';
+  'Do not enter or upload confidential information. Your idea, and the text of any PDF you attach, is sent to third-party AI providers.';

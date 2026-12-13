@@ -33,7 +33,7 @@ You need Node.js 20 or newer and the Supabase database from the project brief.
 cd server
 npm install
 cp .env.example .env        # then fill in the values (never commit .env)
-npm run db:init             # creates the tables (safe to run again)
+npm run db:init             # creates the tables (safe to run again; adds new columns to an older database)
 npm run db:seed             # demo account + sample debates
 npm run dev                 # http://localhost:4000
 
@@ -80,6 +80,7 @@ Two Vercel projects (Hobby plan, free) from one GitHub repository on your person
 Browser (React + Vite)                Express API (one Vercel Function)            Free AI providers
   Landing, sign up / log in  ──JSON──▶  /api/auth, /api/usage, /api/examples
   New debate (5 questions)   ──POST──▶  /api/debates ── stream of events (SSE) ──▶  Gemini, Groq, OpenRouter
+  Project PDF (optional)     ──POST──▶  /api/documents ── one summary call ──────▶  (long PDFs only)
   Debate room  ◀── agent_token, agent_message_complete, verdict, ... ───┘           (OpenAI-compatible SDK)
   History, saved verdicts    ──JSON──▶  /api/debates, /api/debates/:id                     │
                                               │                                            │
@@ -91,7 +92,8 @@ Browser (React + Vite)                Express API (one Vercel Function)         
 - **Streaming.** `POST /api/debates` validates the idea, checks the daily limit and that no other debate is running, then keeps the response open and writes server-sent events: `debate_created`, `round_start`, `agent_start`, `agent_token`, `provider_fallback`, `agent_reset`, `agent_message_complete`, `judge_start`, `verdict`, `done`, `error`. Errors before the stream starts (400, 401, 409, 429) come back as ordinary JSON.
 - **Provider chain.** Each panelist has an ordered list of providers. If a provider fails, times out (45 s), returns an empty answer or has used its daily cap, the server announces a fallback and the same speech restarts on the next provider. If all three fail, the debate is marked failed and does not count towards the limit.
 - **The judge** must return JSON. It is validated with zod; an invalid answer gets one retry with "Return valid JSON only". The total is always the sum of the five category scores.
-- **Prompt-injection hardening.** The idea is wrapped in delimiters and every prompt tells the model to ignore instructions inside it. All idea text and model output is rendered as plain text (React escapes it). Nothing uses `dangerouslySetInnerHTML`.
+- **Project PDFs.** `POST /api/documents` (signed in, 12 uploads an hour per account) takes the PDF as the raw request body, at most 4 MB, and reads the text of its first 60 pages with [unpdf](https://github.com/unjs/unpdf) (pdf.js, text only: nothing is rendered or run). Page numbers, contents-page lines and the reference list are dropped. The panel gets a brief of at most 4,000 characters: the text itself when it is that short, otherwise a factual summary of about 350 words from one AI call (Groq first, so Gemini's small daily cap stays with the debates). If every provider is busy, and always in practice mode, the brief is built without AI from the opening and the passages about users, method, data and evaluation. The file itself is never stored: only its name and the brief are saved with the debate (`document_name`, `document_brief`).
+- **Prompt-injection hardening.** The idea is wrapped in delimiters and every prompt tells the model to ignore instructions inside it. The PDF brief gets its own `<project_document>` block under the same rule, and student text can't open or close those tags. All idea text and model output is rendered as plain text (React escapes it). Nothing uses `dangerouslySetInnerHTML`.
 - **Security.** API keys exist only in `server/.env` (git-ignored) and in the Vercel server project. The browser never talks to an AI provider. Passwords are hashed with bcryptjs, sessions are JWTs, every SQL query is parameterised, and auth routes are rate-limited.
 
 **Client structure.** `client/src/pages` holds one file per screen, each loaded on demand (React.lazy), except the landing page, which ships in the main bundle so first visits paint at once. The Debate Room code is not in the landing bundle. `components/room` holds the room (stage, bench, takeover layers, door), `components/verdict` the verdict sheet, `lib/motion.js` every duration and easing, and `styles/tokens.css` every colour as a CSS variable.
@@ -139,6 +141,13 @@ The brief left these open; this is what we chose and why.
 - **Gemini authentication** is sent as a Bearer token through the OpenAI-compatible endpoint (`GEMINI_AUTH_MODE=bearer`); `header` sends `x-goog-api-key` instead. `check:providers` tries both.
 - **Seeded and older debates keep the old panel names.** The panel was renamed during the redesign (Nova, Rex, Atlas became Valeria, Fox, Jude, with Titan as the judge). New debates use the new names; we did not rewrite rows already in the database.
 
+**New debate**
+- **The project PDF comes first, writing it out second.** Fox's question ("Can you explain the project?") offers the PDF upload first, with "PDF preferred" in small print under it. Students without a PDF describe the problem in the box below instead. One of the two is needed; with a PDF attached, the box becomes an optional note for the panel.
+- **The technologies are optional.** Most students have not chosen a stack when they first test an idea. Jude's question has a "Not decided yet" choice (an empty answer means the same). The panel is told not to count it against the idea, and Jude suggests a stack instead.
+- **Students see what the panel took from their PDF** ("What the panel took from it"), so they can check the summary before the debate.
+- **The upload keeps going if you move on** to the next question. "Start the debate" waits until the PDF has been read.
+- **Scanned PDFs are refused with a clear message.** Reading pictures of pages needs OCR, which is either paid or too heavy for a free serverless function.
+
 **Debate room and verdict**
 - **The door hands the debate to the room.** The debate request starts while the door animation plays, and the room picks up the same stream, so no time is wasted. On a 400, 409 or 429 the door shrinks back and the error shows on the review screen.
 - **After the verdict, the address becomes `/debates/<id>`**, so refreshing or sharing the page opens the saved verdict instead of a blank room.
@@ -172,6 +181,7 @@ All on the `ui-redesign` branch (and again after the `ui-polish` pass), in pract
 - **Speech fit:** a 96-word speech fits at 1280×720 (24 px), 1366×768 and 1920×1080 without shrinking; on phones the text steps down in size and then scrolls.
 - **Keyboard:** the whole flow, including the room shortcuts. Reduced motion checked on the room and the verdict.
 - **Errors:** a second debate while one is running (409) closes the door and shows the message.
+- **Project PDFs:** a 1-page and a 20-page proposal, a scanned PDF (refused: no text), a renamed text file (refused: not a PDF), a corrupt PDF, a file over 4 MB, an upload without logging in, and a dropped text file. A practice debate with a PDF and no stack, then "Improve and re-run" with the PDF removed and another uploaded. One real summary call (Groq, about 4 seconds for the 20-page PDF). Desktop, a 390 px phone and reduced motion.
 - **Print:** checked as a PDF.
 - **Secrets:** the client bundle and the git diff are searched for key prefixes before each commit.
 - **Lighthouse on the landing page** (production build, `vite preview`):
@@ -190,7 +200,7 @@ About three minutes.
 
 1. **Landing page.** Let the doorways light up, hover one so the panelist speaks, and scroll through "How it works". Each panelist runs on a different free AI.
 2. **Log in.** Use the demo account (or sign up live) and land on New debate.
-3. **Start a debate.** Pick "Or start from an example" and press "Start the debate". The door opens and the panel takes their seats.
+3. **Start a debate.** Pick "Or start from an example" and press "Start the debate". The door opens and the panel takes their seats. (Or answer the questions yourself and upload a proposal PDF at Fox's question: open "What the panel took from it" to show what the panel will read.)
 4. **Narrate the room.** Valeria argues for the idea, Fox attacks it, Jude checks it can be built, then they reply to each other. "Answered by …" shows which AI spoke. Space moves on, F is full screen.
 5. **The verdict.** The lamps go out, the spotlight finds Titan, the score counts up and the stamp lands. Show the marking sheet, the two columns and "How to improve".
 6. **Improve and re-run.** Tick two improvements, press "Improve and re-run", add them, run again, and show "+N since your last run".
@@ -201,6 +211,7 @@ About three minutes.
 
 - **Daily limits.** Five real debates per user per UTC day. The free provider quotas are small too: Gemini allows about 18 calls a day here, so Valeria often falls back to Groq later in the day.
 - **One at a time.** A user can run one debate at a time.
+- **PDFs.** Only PDFs with selectable text can be read (not scans), up to 4 MB, and only the first 60 pages. A long PDF is condensed into a brief of about 350 words, so small details deep inside it can be left out.
 - **Refreshing loses the live view.** Refreshing during a debate stops it; it shows as "Interrupted" in History.
 - **Supabase sleeps.** Free projects pause after a week without activity (see [Deploy on Vercel](#deploy-on-vercel)).
 - **Sound** is synthesised in the browser (no audio files) and is off by default.

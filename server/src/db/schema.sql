@@ -25,6 +25,12 @@ CREATE TABLE IF NOT EXISTS debates (
 );
 CREATE INDEX IF NOT EXISTS debates_user_created_idx ON debates (user_id, created_at DESC);
 
+-- Added later (safe to re-run). The project PDF a student attached: only its file name and the
+-- brief the panel read are kept, never the file. tech_stack and problem may be '' since then:
+-- "not decided yet", and "the PDF explains it".
+ALTER TABLE debates ADD COLUMN IF NOT EXISTS document_name  TEXT;
+ALTER TABLE debates ADD COLUMN IF NOT EXISTS document_brief TEXT;
+
 -- At most one running debate per user, enforced by the database itself
 -- (a second simultaneous POST fails with a unique violation, which the API turns into 409).
 CREATE UNIQUE INDEX IF NOT EXISTS debates_one_running_per_user

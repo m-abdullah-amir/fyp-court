@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { validateIdea } from '../lib/validators.js';
 
-export const EMPTY_IDEA = { title: '', problem: '', targetUsers: '', techStack: '', domain: '' };
+// `document`: the project PDF the panel will read ({ name, pages, brief, summarized }), or null.
+export const EMPTY_IDEA = { title: '', problem: '', targetUsers: '', techStack: '', domain: '', document: null };
 const FIELD_COUNT = 5;
 
 /**

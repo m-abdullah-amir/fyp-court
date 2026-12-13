@@ -78,3 +78,29 @@ export async function api(path, { method = 'GET', body, signal, auth = true } = 
   }
   return res.json();
 }
+
+/**
+ * Sends the student's project PDF as the raw request body. Resolves with what the panel will
+ * read: { name, pages, readPages, chars, brief, summarized }.
+ */
+export async function uploadDocument(file, { signal } = {}) {
+  const token = tokenStore.get();
+  let res;
+  try {
+    res = await fetch(`${API_URL}/api/documents?name=${encodeURIComponent(file.name)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/pdf', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: file,
+      signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    throw new ApiError({ code: 'NETWORK_ERROR', message: NETWORK_ERROR_MESSAGE });
+  }
+  if (!res.ok) {
+    const error = await toApiError(res);
+    if (res.status === 401 && token) notifyAuthExpired();
+    throw error;
+  }
+  return res.json();
+}

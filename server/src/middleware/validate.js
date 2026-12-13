@@ -42,14 +42,41 @@ export const loginSchema = z.object({
   password: z.string({ message: 'Password is required.' }).min(1, 'Password is required.').max(200),
 });
 
-export const debateInputSchema = z.object({
-  title: text('Project title', 3, 100),
-  problem: text('Problem', 30, 600, true),
-  targetUsers: text('Target users', 3, 200),
-  techStack: text('Planned technologies', 3, 200),
-  domain: z.enum(DOMAINS, { message: 'Pick a domain from the list.' }),
-  parentDebateId: z.string().uuid('Invalid parent debate.').optional().nullable(),
+// What the panel reads from an uploaded PDF (see services/documents.js). Students can send this
+// text themselves, so it is checked like any other answer.
+const documentSchema = z.object({
+  name: text('File name', 1, 200),
+  brief: text('Project document', 50, 4000, true),
 });
+
+// Optional answers: empty, or within the limits.
+const optionalText = (label, min, max, multiline = false) =>
+  z.preprocess(
+    (v) => cleanText(v, multiline),
+    z.string()
+      .max(max, `${label} must be at most ${max} characters.`)
+      .refine((v) => v === '' || v.length >= min, `${label} must be at least ${min} characters.`),
+  );
+
+export const debateInputSchema = z
+  .object({
+    title: text('Project title', 3, 100),
+    // Required (at least 30 characters) unless a project PDF is attached: checked below.
+    problem: z.preprocess((v) => cleanText(v, true), z.string().max(600, 'Problem must be at most 600 characters.')),
+    targetUsers: text('Target users', 3, 200),
+    techStack: optionalText('Planned technologies', 3, 200), // empty: not decided yet
+    domain: z.enum(DOMAINS, { message: 'Pick a domain from the list.' }),
+    document: documentSchema.optional().nullable(),
+    parentDebateId: z.string().uuid('Invalid parent debate.').optional().nullable(),
+  })
+  .superRefine((idea, ctx) => {
+    if (idea.document) return;
+    if (!idea.problem) {
+      ctx.addIssue({ code: 'custom', path: ['problem'], message: 'Upload your project PDF, or describe the problem it solves.' });
+    } else if (idea.problem.length < 30) {
+      ctx.addIssue({ code: 'custom', path: ['problem'], message: 'Problem must be at least 30 characters.' });
+    }
+  });
 
 /** Express middleware: replaces req.body with the parsed, cleaned value or responds 400. */
 export const validate = (schema) => (req, res, next) => {

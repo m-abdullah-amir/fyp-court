@@ -12,6 +12,7 @@ import healthRoutes from './routes/health.js';
 import exampleRoutes from './routes/examples.js';
 import usageRoutes from './routes/usage.js';
 import debateRoutes from './routes/debates.js';
+import documentRoutes from './routes/documents.js';
 import { expireAllRunningDebates } from './services/debateStore.js';
 
 const app = express();
@@ -42,13 +43,14 @@ app.use(
   }),
 );
 
-app.use(express.json({ limit: '20kb' }));
+app.use(express.json({ limit: '32kb' })); // an idea plus its PDF brief (at most 4,000 characters)
 
 app.get('/', (req, res) => res.json({ name: 'FYP Debate Panel API', health: '/api/health' }));
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/examples', exampleRoutes);
 app.use('/api/usage', usageRoutes);
+app.use('/api/documents', documentRoutes);
 app.use('/api/debates', debateRoutes); // no compression anywhere: the POST route streams
 
 app.use(notFound);

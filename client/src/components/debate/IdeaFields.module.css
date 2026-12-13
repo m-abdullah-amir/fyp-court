@@ -11,3 +11,9 @@
 @media (max-width: 720px) {
   .row { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* The project PDF, above the problem. */
+/* No message row under it like the other fields have, so it keeps that space itself. */
+.doc { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin-bottom: 22px; }
+.docLabel { font-size: var(--fs-16); font-weight: 600; color: var(--text); }
+.docHint { font-weight: 400; color: var(--muted); }

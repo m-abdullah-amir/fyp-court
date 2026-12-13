@@ -16,21 +16,35 @@ export function cleanText(value, { multiline = false } = {}) {
 
 export const IDEA_RULES = {
   title: { label: 'Project title', min: 3, max: 100 },
+  // Required unless a project PDF is attached; then it is an optional note (no minimum).
   problem: { label: 'Problem', min: 30, max: 600, multiline: true },
   targetUsers: { label: 'Target users', min: 3, max: 200 },
-  techStack: { label: 'Planned technologies', min: 3, max: 200 },
+  // Optional: many students have not chosen their stack yet. Empty means "not decided yet".
+  techStack: { label: 'Planned technologies', min: 3, max: 200, optional: true },
 };
 
-function checkLength(value, { label, min, max, multiline }) {
+/** Project PDFs: checked here first, then again by the server. */
+export const PDF_RULES = { maxBytes: 4 * 1024 * 1024, maxMb: 4, maxPages: 60 };
+export const NOT_DECIDED = 'Not decided yet';
+export const PROBLEM_OR_PDF = 'Upload your project PDF, or describe the problem it solves.';
+
+function checkLength(value, { label, min, max, multiline, optional }) {
   const v = cleanText(value, { multiline });
-  if (!v) return `${label} is required.`;
+  if (!v) return optional ? null : `${label} is required.`;
   if (v.length < min) return `${label} must be at least ${min} characters.`;
   if (v.length > max) return `${label} must be at most ${max} characters.`;
   return null;
 }
 
-export function validateIdeaField(name, value) {
+/** `idea` is the whole form: the problem depends on whether a PDF is attached. */
+export function validateIdeaField(name, value, idea = {}) {
   if (name === 'domain') return DOMAINS.includes(value) ? null : 'Pick a domain.';
+  if (name === 'problem') {
+    const v = cleanText(value, { multiline: true });
+    if (v.length > IDEA_RULES.problem.max) return `Problem must be at most ${IDEA_RULES.problem.max} characters.`;
+    if (idea.document) return null;
+    if (!v) return PROBLEM_OR_PDF;
+  }
   const rule = IDEA_RULES[name];
   return rule ? checkLength(value, rule) : null;
 }
@@ -38,7 +52,7 @@ export function validateIdeaField(name, value) {
 export function validateIdea(idea) {
   const errors = {};
   for (const name of [...Object.keys(IDEA_RULES), 'domain']) {
-    const err = validateIdeaField(name, idea[name]);
+    const err = validateIdeaField(name, idea[name], idea);
     if (err) errors[name] = err;
   }
   return errors;
@@ -51,7 +65,18 @@ export function cleanIdea(idea) {
     targetUsers: cleanText(idea.targetUsers),
     techStack: cleanText(idea.techStack),
     domain: idea.domain,
+    document: idea.document ? { name: idea.document.name, brief: idea.document.brief } : null,
   };
+}
+
+/** A file the student picked: null if it can be sent, or the reason it can't. */
+export function checkPdfFile(file) {
+  if (!file) return 'Choose a PDF to upload.';
+  const looksPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+  if (!looksPdf) return 'That file is not a PDF. Export your proposal as a PDF and try again.';
+  if (file.size > PDF_RULES.maxBytes) return `This PDF is over ${PDF_RULES.maxMb} MB. Export a smaller copy (without large images), or describe your project instead.`;
+  if (file.size === 0) return 'That file is empty.';
+  return null;
 }
 
 // ---- Auth ----

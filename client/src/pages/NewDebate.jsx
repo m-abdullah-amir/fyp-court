@@ -8,13 +8,15 @@ import Motes from '../components/courtyard/Motes.jsx';
 import Skeleton from '../components/ui/Skeleton.jsx';
 import FieldMessage from '../components/ui/FieldMessage.jsx';
 import IdeaFields from '../components/debate/IdeaFields.jsx';
+import PdfDrop, { PdfNote } from '../components/debate/PdfDrop.jsx';
 import { EMPTY_IDEA, useIdeaForm } from '../hooks/useIdeaForm.js';
+import { useDocumentUpload } from '../hooks/useDocumentUpload.js';
 import { useReducedMotion } from '../hooks/useReducedMotion.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useUsage } from '../context/UsageContext.jsx';
 import { api } from '../lib/api.js';
-import { DOMAINS, IDEA_RULES, cleanIdea, validateIdeaField } from '../lib/validators.js';
+import { DOMAINS, IDEA_RULES, NOT_DECIDED, cleanIdea, validateIdeaField } from '../lib/validators.js';
 import { enterDebate, preloadDoor } from '../lib/door.js';
 import { formatResetTime } from '../lib/format.js';
 import { AGENTS } from '../lib/agents.js';
@@ -35,10 +37,11 @@ const STEPS = [
     placeholder: 'e.g. Smart campus attendance',
   },
   {
+    // The project PDF comes first (the panel reads all of it); writing it out is the fallback.
     field: 'problem',
     agent: 'skeptic',
-    question: 'What problem does it solve?',
-    hint: 'Who has the problem, how often, and what it costs them.',
+    question: 'Can you explain the project?',
+    hint: 'Upload your proposal if you have one. If not, describe the problem it solves.',
     placeholder: 'Manual attendance wastes ten minutes of every lecture and is easy to fake...',
   },
   {
@@ -52,8 +55,9 @@ const STEPS = [
     field: 'techStack',
     agent: 'engineer',
     question: 'Which technologies will you use?',
-    hint: 'The stack you plan to build it with. Jude will check it.',
+    hint: 'Optional. Most teams haven\u2019t chosen yet at this stage, and Jude can suggest a stack.',
     placeholder: 'React, Node.js, Python, OpenCV, PostgreSQL',
+    optional: true,
   },
   {
     field: 'domain',
@@ -75,7 +79,7 @@ function loadDraft() {
 
 /** Open on the first question that still needs an answer (a title from the landing page counts). */
 function firstOpenStep(values) {
-  const i = STEPS.findIndex((s) => validateIdeaField(s.field, values[s.field]));
+  const i = STEPS.findIndex((s) => validateIdeaField(s.field, values[s.field], values));
   return i === -1 ? REVIEW : i;
 }
 
@@ -99,6 +103,11 @@ export default function NewDebate() {
   const [launchError, setLaunchError] = useState(null);
   const fillFrame = useRef(0);
   const startRef = useRef(null);
+  // The PDF upload lives here, not in the question, so it keeps going if the student moves on.
+  const upload = useDocumentUpload((doc) => {
+    onChange('document', doc);
+    form.setServerErrors(({ problem: _fixed, ...rest }) => rest); // a PDF answers "describe the problem"
+  });
 
   // The door's code is its own chunk; fetch it while the student fills in the form.
   useEffect(() => {
@@ -126,15 +135,21 @@ export default function NewDebate() {
     setLaunchError(null);
   }
 
+  function removeDocument() {
+    upload.cancel();
+    onChange('document', null);
+  }
+
   function go(to) {
     setDir(to > step ? 1 : -1);
     setStep(to);
   }
 
-  /** Next: check this one answer first. */
+  /** Next: check this one answer first. (A PDF still being read counts: it lands when it's done.) */
   function next() {
     const { field } = STEPS[step];
-    if (validateIdeaField(field, form.values[field])) {
+    const reading = field === 'problem' && upload.reading;
+    if (!reading && validateIdeaField(field, form.values[field], form.values)) {
       form.touch(field);
       document.getElementById(`ask-${field}`)?.focus();
       return;
@@ -146,7 +161,8 @@ export default function NewDebate() {
   function fillExample(example) {
     cancelAnimationFrame(fillFrame.current);
     setLaunchError(null);
-    const target = { title: example.title, problem: example.problem, targetUsers: example.targetUsers, techStack: example.techStack, domain: example.domain };
+    upload.cancel();
+    const target = { title: example.title, problem: example.problem, targetUsers: example.targetUsers, techStack: example.techStack, domain: example.domain, document: null };
     form.reset({ ...EMPTY_IDEA, domain: target.domain });
     go(REVIEW);
     if (reduced) {
@@ -161,7 +177,7 @@ export default function NewDebate() {
     const ease = (p) => 1 - (1 - p) ** 3;
     const tick = (now) => {
       const t = now - startAt;
-      const nextValues = { domain: target.domain };
+      const nextValues = { domain: target.domain, document: null };
       FILL_FIELDS.forEach((f, i) => {
         const p = Math.min(1, Math.max(0, (t - DELAY - i * STAGGER) / DURATION));
         nextValues[f] = target[f].slice(0, Math.round(target[f].length * ease(p)));
@@ -175,7 +191,7 @@ export default function NewDebate() {
 
   async function startDebate(e) {
     e.preventDefault();
-    if (launching) return;
+    if (launching || upload.reading) return;
     if (!form.attemptSubmit()) {
       const first = STEPS.find((s) => form.allErrors[s.field])?.field;
       document.getElementById(`idea-${first}`)?.focus();
@@ -235,7 +251,22 @@ export default function NewDebate() {
               exit="exit"
               transition={{ duration: QUESTION.duration, ease: EASE_SMALL }}
             >
-              {step < REVIEW ? (
+              {current?.field === 'problem' ? (
+                <ExplainStep
+                  step={current}
+                  value={form.values.problem}
+                  error={form.errors.problem}
+                  document={form.values.document}
+                  documentError={form.errors.document}
+                  upload={upload}
+                  onRemoveDocument={removeDocument}
+                  onChange={(v) => onChange('problem', v)}
+                  onBlur={() => form.touch('problem')}
+                  onNext={next}
+                  onBack={() => go(step - 1)}
+                  touch={touch}
+                />
+              ) : step < REVIEW ? (
                 <QuestionStep
                   step={current}
                   index={step}
@@ -244,6 +275,10 @@ export default function NewDebate() {
                   onChange={(v) => onChange(current.field, v)}
                   onBlur={() => form.touch(current.field)}
                   onNext={next}
+                  onUndecided={() => {
+                    onChange(current.field, '');
+                    go(step + 1);
+                  }}
                   onBack={step > 0 ? () => go(step - 1) : null}
                   touch={touch}
                   examples={step === 0 ? examples : undefined}
@@ -253,6 +288,8 @@ export default function NewDebate() {
                 <Review
                   form={form}
                   onChange={onChange}
+                  upload={upload}
+                  onRemoveDocument={removeDocument}
                   onBack={() => go(REVIEW - 1)}
                   onSubmit={startDebate}
                   startRef={startRef}
@@ -320,7 +357,7 @@ function Doorway({ agentKey, review }) {
   );
 }
 
-function QuestionStep({ step, index, value, error, onChange, onBlur, onNext, onBack, touch, examples, onExample }) {
+function QuestionStep({ step, index, value, error, onChange, onBlur, onNext, onUndecided, onBack, touch, examples, onExample }) {
   const hintId = useId();
   const msgId = useId();
   const agent = AGENTS[step.agent];
@@ -428,6 +465,16 @@ function QuestionStep({ step, index, value, error, onChange, onBlur, onNext, onB
         }
       />
 
+      {step.optional && (
+        <button type="button" className={styles.undecided} onClick={onUndecided}>
+          <span className={styles.undecidedText}>
+            <span className={styles.undecidedTitle}>{NOT_DECIDED}</span>
+            <span className={styles.undecidedSub}>Skip this. Jude will suggest a stack in the debate.</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </button>
+      )}
+
       <div className={styles.actions}>
         {onBack && (
           <Button variant="ghost" iconLeft={ArrowLeft} onClick={onBack}>
@@ -446,6 +493,103 @@ function QuestionStep({ step, index, value, error, onChange, onBlur, onNext, onB
       </div>
 
       {examples !== undefined && <Examples examples={examples} onExample={onExample} label="No idea yet? Try an example:" />}
+    </form>
+  );
+}
+
+/**
+ * Fox's question: the project PDF first (the panel reads all of it), then, for students without
+ * one, the problem in their own words. With a PDF attached the text box becomes an optional note.
+ */
+function ExplainStep({ step, value, error: fieldError, document: doc, documentError, upload, onRemoveDocument, onChange, onBlur, onNext, onBack, touch }) {
+  const error = upload.reading ? undefined : fieldError; // a PDF on its way answers the question
+  const hintId = useId();
+  const noteId = useId();
+  const msgId = useId();
+  const fieldHintId = useId();
+  const agent = AGENTS[step.agent];
+  const rule = IDEA_RULES.problem;
+  const id = `ask-${step.field}`;
+
+  function onSubmit(e) {
+    e.preventDefault();
+    onNext();
+  }
+
+  function onKey(e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || touch) return;
+    e.preventDefault();
+    onNext();
+  }
+
+  return (
+    <form className={styles.question} onSubmit={onSubmit} noValidate aria-labelledby={`${id}-q`} aria-describedby={hintId}>
+      <p className={styles.asker} style={{ '--name': agent.nameColor }}>
+        <span className={styles.askerArch} aria-hidden="true" style={{ '--room': `var(--room-${step.agent})` }} />
+        {agent.name} asks
+      </p>
+      <h1 id={`${id}-q`} className={styles.q}>{step.question}</h1>
+      <p id={hintId} className={styles.hint}>{step.hint}</p>
+
+      <div className={styles.pdfBlock}>
+        <PdfDrop
+          id="ask-document"
+          document={doc}
+          upload={upload}
+          onRemove={onRemoveDocument}
+          error={documentError}
+          autoFocus={!doc && !upload.reading}
+          noteId={noteId}
+        />
+        {!doc && <PdfNote id={noteId} />}
+      </div>
+
+      <p className={styles.orRule} aria-hidden="true"><span>{doc ? 'and if you like' : 'no PDF?'}</span></p>
+
+      <label htmlFor={id} className={styles.subLabel}>
+        {doc ? 'Add a note for the panel' : 'Describe the problem it solves'}
+        {doc && <span className={styles.subLabelHint}> (optional)</span>}
+      </label>
+      <p id={fieldHintId} className={styles.subHint}>
+        {doc ? 'Anything the PDF leaves out, or what you want the panel to focus on.' : 'Who has the problem, how often, and what it costs them.'}
+      </p>
+      <textarea
+        id={id}
+        className={clsx(styles.answer, styles.answerArea, styles.answerUnder, doc && styles.answerNote, error && styles.answerBad)}
+        value={value}
+        rows={doc ? 3 : 5}
+        placeholder={doc ? 'e.g. We are most unsure about the data we can get from hospitals.' : step.placeholder}
+        maxLength={rule.max + 50}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        onKeyDown={onKey}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${fieldHintId} ${error ? msgId : ''}`.trim()}
+        autoFocus={Boolean(doc)}
+      />
+      <FieldMessage
+        id={msgId}
+        error={error}
+        counter={
+          <span className={clsx(styles.counter, value.length > rule.max && styles.counterOver)}>
+            {value.length} / {rule.max}
+          </span>
+        }
+      />
+
+      <div className={styles.actions}>
+        <Button variant="ghost" iconLeft={ArrowLeft} onClick={onBack}>
+          Back
+        </Button>
+        <Button type="submit" iconRight={ArrowRight}>
+          Next
+        </Button>
+        {!touch && (
+          <span className={styles.enterHint}>
+            or press Enter in the text box <CornerDownLeft size={16} aria-hidden="true" />
+          </span>
+        )}
+      </div>
     </form>
   );
 }
@@ -472,7 +616,7 @@ function Examples({ examples, onExample, label }) {
 }
 
 /** Every answer, editable, then the door. */
-function Review({ form, onChange, onBack, onSubmit, startRef, launching, launchError, usage, left, limitReached, examples, onExample }) {
+function Review({ form, onChange, upload, onRemoveDocument, onBack, onSubmit, startRef, launching, launchError, usage, left, limitReached, examples, onExample }) {
   const headingRef = useRef(null);
   const errorRef = useRef(null);
   useEffect(() => {
@@ -498,6 +642,8 @@ function Review({ form, onChange, onBack, onSubmit, startRef, launching, launchE
         onChange={onChange}
         onBlur={form.touch}
         disabled={launching}
+        upload={upload}
+        onRemoveDocument={onRemoveDocument}
       />
 
       <div className={styles.launch}>
@@ -532,6 +678,10 @@ function Review({ form, onChange, onBack, onSubmit, startRef, launching, launchE
           )}
         </AnimatePresence>
 
+        {upload.reading && (
+          <p className={styles.limit} role="status">The panel is still reading your PDF. Start opens when it&apos;s done.</p>
+        )}
+
         {limitReached && !launchError && (
           <p className={styles.limit} role="status">
             You have used today&apos;s {usage.limit} debates. The panel is back at {formatResetTime(usage.resetsAt)}.
@@ -542,7 +692,7 @@ function Review({ form, onChange, onBack, onSubmit, startRef, launching, launchE
           <Button variant="ghost" iconLeft={ArrowLeft} onClick={onBack} disabled={launching}>
             Back
           </Button>
-          <Button ref={startRef} type="submit" size="lg" disabled={limitReached} loading={launching}>
+          <Button ref={startRef} type="submit" size="lg" disabled={limitReached || upload.reading} loading={launching}>
             Start the debate
           </Button>
         </div>

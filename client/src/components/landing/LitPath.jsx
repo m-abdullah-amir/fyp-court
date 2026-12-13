@@ -11,7 +11,7 @@ import styles from './LitPath.module.css';
 const STEPS = [
   {
     title: 'Tell the panel your idea',
-    text: 'Five short answers: the title, the problem, who it is for, the technologies and the domain. Stuck? Start from an example.',
+    text: 'A few short answers and, if you have one, your proposal PDF. No stack chosen yet? Jude will suggest one. Stuck? Start from an example.',
     scene: 'idea',
   },
   {
