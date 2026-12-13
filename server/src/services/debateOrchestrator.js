@@ -4,8 +4,9 @@
 import { query } from '../db/pool.js';
 import { env } from '../config/env.js';
 import { ROUND_LABELS, TURNS } from '../prompts/agents.js';
-import { MOCK_MODEL, MOCK_PROVIDER, mockAgentText, mockStream, mockVerdict } from './mock.js';
+import { MOCK_MODEL, MOCK_PROVIDER, mockAgentText, mockEvidence, mockStream, mockVerdict } from './mock.js';
 import { saveVerdict } from './verdict.js';
+import { buildRulings, exhibitsFrom } from './evidence.js';
 import { PanelError } from './panelError.js';
 import { aiEngine } from './aiEngine.js';
 
@@ -17,12 +18,15 @@ export { PanelError };
 const mockEngine = {
   async speak({ turn, idea, send, signal }) {
     send('agent_start', { seq: turn.seq, round: turn.round, agentKey: turn.agentKey, provider: MOCK_PROVIDER, model: MOCK_MODEL });
+    // Like a real panelist's tag line: the evidence arrives before the speech.
+    const evidence = mockEvidence(idea, turn);
+    send('agent_evidence', { seq: turn.seq, evidence });
     let content = '';
     for await (const piece of mockStream(mockAgentText(idea, turn.seq), signal)) {
       content += piece;
       send('agent_token', { seq: turn.seq, text: piece });
     }
-    return { content: content.trim(), provider: MOCK_PROVIDER, model: MOCK_MODEL };
+    return { content: content.trim(), provider: MOCK_PROVIDER, model: MOCK_MODEL, evidence };
   },
 
   async judge({ idea, parentScore, send, signal }) {
@@ -38,9 +42,9 @@ const getEngine = () => (env.MOCK_AI ? mockEngine : aiEngine);
 
 async function saveMessage(debateId, m) {
   await query(
-    `INSERT INTO messages (debate_id, round, seq, agent_key, provider, model, content)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [debateId, m.round, m.seq, m.agentKey, m.provider, m.model, m.content],
+    `INSERT INTO messages (debate_id, round, seq, agent_key, provider, model, content, evidence)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [debateId, m.round, m.seq, m.agentKey, m.provider, m.model, m.content, m.evidence ? JSON.stringify(m.evidence) : null],
   );
 }
 
@@ -66,13 +70,16 @@ export async function runDebate({ debateId, idea, parent, send, signal }) {
         content: message.content,
         provider: message.provider,
         model: message.model,
+        evidence: message.evidence,
       });
     }
   }
 
   signal.throwIfAborted();
+  const exhibits = exhibitsFrom(transcript);
   const { verdict, provider, model } = await engine.judge({ idea, transcript, parentScore: parent?.totalScore ?? null, send, signal });
   signal.throwIfAborted();
+  verdict.rulings = buildRulings(exhibits, verdict.rulings); // one per exhibit, whatever the model gave
   const payload = await saveVerdict(debateId, verdict, { provider, model });
   send('verdict', { ...payload, parent });
   send('done', { debateId, totalScore: payload.totalScore });

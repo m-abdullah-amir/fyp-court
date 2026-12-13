@@ -56,9 +56,10 @@ export function SeatingView({ title, leaving, instant = false }) {
 /**
  * One speech in its room. Takeover timing: the name rises from below a mask at 450 ms, the role
  * and the speech start at 850 ms. The speech is aria-hidden while it is revealed; the finished
- * text is announced once by the room's log.
+ * text is announced once by the room's log. `evidenceNote` (small screens, where the evidence wall
+ * has no room) says what this speech pinned, conceded or challenged once that has landed.
  */
-export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
+export function SpeechView({ seq, message, buffers, view, leaving, thinking, evidenceNote }) {
   const turn = turnFor(seq);
   const agent = AGENTS[turn.agentKey];
   const fullText = buffers.get(seq).text;
@@ -87,6 +88,7 @@ export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
       <div className={styles.nameMask}>
         <m.h2
           className={styles.name}
+          data-speaker-name={turn.agentKey}
           initial={{ y: '105%' }}
           animate={{ y: 0 }}
           transition={{ delay: TAKEOVER.nameIn, duration: DUR.big, ease: EASE_BIG }}
@@ -135,6 +137,19 @@ export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
         )}
       </div>
 
+      <AnimatePresence>
+        {evidenceNote && (
+          <m.p
+            key={evidenceNote}
+            className={styles.evidenceNote}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DUR.small, ease: EASE_SMALL }}
+          >
+            {evidenceNote}
+          </m.p>
+        )}
+      </AnimatePresence>
       <p className={styles.provider}>{providerLine(message)}</p>
     </m.article>
   );
@@ -149,22 +164,28 @@ const STATUS_LINES = [
 
 /**
  * Dusk: the lamps go out, then a spotlight swings across the dark room and finds Titan.
- * His doorway lights up where it lands; status lines change while he deliberates.
+ * His doorway lights up where it lands; status lines change while he deliberates, and he weighs
+ * each exhibit on the evidence wall.
  */
-export function DuskView({ judge, leaving }) {
+export function DuskView({ judge, leaving, exhibits = [] }) {
   const reduced = useReducedMotion();
   const [line, setLine] = useState(0);
+  const [lines] = useState(() => [
+    STATUS_LINES[0],
+    ...exhibits.map((e) => `Weighing Exhibit ${e.letter}...`),
+    ...STATUS_LINES.slice(1),
+  ]);
   // Start rotating once the text has faded in, so the first line is actually read.
   useEffect(() => {
     let timer;
     const begin = setTimeout(() => {
-      timer = setInterval(() => setLine((i) => (i + 1) % STATUS_LINES.length), PACING.statusLineMs);
+      timer = setInterval(() => setLine((i) => (i + 1) % lines.length), PACING.statusLineMs);
     }, reduced ? 0 : DUR.dusk * 1000);
     return () => {
       clearTimeout(begin);
       clearInterval(timer);
     };
-  }, [reduced]);
+  }, [reduced, lines.length]);
   const provider = judge?.provider ? providerLabel(judge.provider) : null;
   const found = reduced ? 0.3 : SPOTLIGHT.findAt;
 
@@ -226,7 +247,7 @@ export function DuskView({ judge, leaving }) {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: DUR.small, ease: EASE_SMALL }}
             >
-              {STATUS_LINES[line]}
+              {lines[line % lines.length]}
             </m.p>
           </AnimatePresence>
         </div>

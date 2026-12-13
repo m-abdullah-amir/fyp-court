@@ -8,6 +8,8 @@ import Bench from '../components/courtyard/Bench.jsx';
 import RoomStage from '../components/room/RoomStage.jsx';
 import { DuskView, SeatingView, SpeechView } from '../components/room/RoomViews.jsx';
 import TranscriptDrawer from '../components/room/TranscriptDrawer.jsx';
+import TitanWatch from '../components/room/TitanWatch.jsx';
+import EvidenceWall, { ThreadLayer } from '../components/room/EvidenceWall.jsx';
 import RoomTopBar from '../components/room/RoomTopBar.jsx';
 import RoomError from '../components/room/RoomError.jsx';
 import NoDebate from '../components/room/NoDebate.jsx';
@@ -20,6 +22,10 @@ import { useDebateFeed } from '../hooks/useDebateFeed.js';
 import { useDebatePlayer } from '../hooks/useDebatePlayer.js';
 import { useFullscreen, useRoomKeys, useSoundToggle } from '../hooks/useRoomControls.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { useEvidence } from '../hooks/useEvidence.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
+import { useReducedMotion } from '../hooks/useReducedMotion.js';
+import { evidenceLine, speechNote } from '../lib/evidence.js';
 import { useUsage } from '../context/UsageContext.jsx';
 import { pendingDebate } from '../lib/debateSession.js';
 import { door } from '../lib/door.js';
@@ -33,6 +39,8 @@ import styles from './DebateRoom.module.css';
 const SEATING_ROOM = { key: 'seating', color: 'var(--seating-bg)', enter: 'none' };
 const SHADOW_STEP_PX = 44; // how far the pergola shadow slides over one speech
 const EXPECTED_WORDS = 90; // a full speech; the slide stops early if the speech is shorter
+const TITAN_SCENES = ['seating', 'speech', 'rebuttals']; // Titan listens from above while the three argue
+const WALL_SCENES = ['seating', 'speech', 'rebuttals', 'dusk', 'error'];
 
 // A new navigation to /debate (for example "Improve and re-run") gets a fresh room.
 export default function DebateRoomPage() {
@@ -50,6 +58,12 @@ function DebateRoom({ viaDoor }) {
     if (scene === 'speech') sound.whoosh();
   }, []);
   const { view, begin, next, skipToVerdict, setSpeed } = useDebatePlayer({ feed, buffers, onCue });
+  const reduced = useReducedMotion();
+  // Desktop: Titan and the evidence wall get a column on the right. Smaller screens: Titan sits in the
+  // top corner with the wall as three small slips, and each speech says what it put on the wall.
+  const wideRoom = useMediaQuery('(min-width: 1100px) and (min-height: 620px)');
+  const lateScene = view.scene === 'dusk' || view.scene === 'verdict';
+  const { exhibits, flights, lastLanded } = useEvidence({ feed, view, buffers, threads: wideRoom && !reduced && !lateScene });
   const soundToggle = useSoundToggle();
   const fullscreen = useFullscreen();
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -157,6 +171,7 @@ function DebateRoom({ viaDoor }) {
         provider: m?.provider,
         model: m?.model,
         fallback: m?.fallback,
+        evidence: m?.evidence ?? null,
         cut: Boolean(m && !m.complete),
       };
     });
@@ -164,7 +179,7 @@ function DebateRoom({ viaDoor }) {
 
   const renderContent = (key, { leaving }) => {
     if (key === 'seating') return <SeatingView title={idea?.title} leaving={leaving} instant={viaDoor} />;
-    if (key === 'dusk') return <DuskView judge={feed.judge} leaving={leaving} />;
+    if (key === 'dusk') return <DuskView judge={feed.judge} leaving={leaving} exhibits={exhibits.filter((e) => e.landed)} />;
     const seq = Number(key.slice(1));
     return (
       <SpeechView
@@ -174,6 +189,7 @@ function DebateRoom({ viaDoor }) {
         view={view}
         leaving={leaving}
         thinking={view.scene === 'speech' && view.seq === seq && view.phase === 'waiting'}
+        evidenceNote={wideRoom ? null : speechNote(seq, exhibits)}
       />
     );
   };
@@ -189,6 +205,9 @@ function DebateRoom({ viaDoor }) {
   useRoomKeys(keyHandlers, Boolean(launch));
 
   if (!launch) return <NoDebate />;
+
+  const showTitan = TITAN_SCENES.includes(view.scene);
+  const showWall = wideRoom && WALL_SCENES.includes(view.scene);
 
   let speakerStatus = '';
   if (activeKey) {
@@ -219,8 +238,36 @@ function DebateRoom({ viaDoor }) {
   const elapsed = feed.startedAt ? (feed.finishedAt && !playing ? feed.finishedAt : now) - feed.startedAt : 0;
 
   return (
-    <main id="main" tabIndex={-1} className={styles.room} data-scene={view.scene} data-print="page">
+    <main
+      id="main"
+      tabIndex={-1}
+      className={styles.room}
+      data-scene={view.scene}
+      data-wall={showWall ? 'full' : undefined}
+      data-print="page"
+    >
       <RoomStage room={room} renderContent={renderContent} shadow={shadow}>
+        {(showWall || showTitan) && (
+          <div className={clsx(styles.side, wideRoom ? styles.sideFull : styles.sideCompact)}>
+            <div className={styles.titanSlot}>
+              <AnimatePresence>
+                {showTitan && (
+                  <TitanWatch
+                    key="titan"
+                    scene={view.scene}
+                    active={view.scene === 'speech' && view.phase === 'revealing'}
+                    lastLanded={lastLanded}
+                    compact={!wideRoom}
+                    exhibits={exhibits}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
+            {showWall && <EvidenceWall exhibits={exhibits} dim={view.scene === 'dusk'} />}
+          </div>
+        )}
+        {wideRoom && <ThreadLayer flights={flights} />}
+
         <RoomTopBar
           title={idea.title}
           view={view}
@@ -351,6 +398,7 @@ function DebateRoom({ viaDoor }) {
         {finished.map((e) => (
           <p key={e.seq}>
             {AGENTS[e.agentKey].name}, {AGENTS[e.agentKey].title.toLowerCase()}: {e.text}
+            {e.evidence ? ` ${evidenceLine(e.evidence)}.` : ''}
           </p>
         ))}
       </div>

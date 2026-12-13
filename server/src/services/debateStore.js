@@ -123,7 +123,7 @@ export async function getDebate(userId, debateId) {
 
   const [messages, verdict, parent] = await Promise.all([
     query(
-      `SELECT round, seq, agent_key, provider, model, content, created_at
+      `SELECT round, seq, agent_key, provider, model, content, evidence, created_at
        FROM messages WHERE debate_id = $1 ORDER BY seq`,
       [debateId],
     ),
@@ -153,6 +153,7 @@ export async function getDebate(userId, debateId) {
       provider: m.provider,
       model: m.model,
       content: m.content,
+      evidence: m.evidence ?? null,
       createdAt: m.created_at,
     })),
     verdict: verdictFromRow(verdict.rows[0]),

@@ -2,6 +2,7 @@
 // and no provider usage counting. Used for UI development and as the live-demo backup.
 import { MOCK_DEBATES } from '../data/mockDebates.js';
 import { CATEGORY_KEYS, CATEGORY_MAX, normaliseVerdict } from './verdict.js';
+import { EXHIBIT_OF, fallbackEvidence } from './evidence.js';
 
 export const MOCK_PROVIDER = 'mock';
 export const MOCK_MODEL = 'mock-panel';
@@ -51,6 +52,20 @@ const jitter = (min, max) => min + Math.random() * (max - min);
 /** The canned text for one turn (seq 1-6). */
 export function mockAgentText(idea, seq) {
   return fill(pickTemplate(idea).messages[seq - 1], idea);
+}
+
+/**
+ * The canned evidence for one turn: round 1 pins an exhibit, round 2 concedes and/or challenges.
+ * Template entries: { exhibit: 'text' } or { concede: 'B', challenge: 'A' }.
+ */
+export function mockEvidence(idea, turn) {
+  const entry = pickTemplate(idea).evidence?.[turn.seq - 1];
+  if (!entry) return fallbackEvidence(turn);
+  if (turn.round === 1) return { kind: 'exhibit', letter: EXHIBIT_OF[turn.agentKey], text: fill(entry.exhibit, idea) };
+  const moves = [];
+  if (entry.concede) moves.push({ type: 'concede', target: entry.concede });
+  if (entry.challenge) moves.push({ type: 'challenge', target: entry.challenge });
+  return { kind: 'moves', moves };
 }
 
 /** Streams text word by word with 25-60 ms jitter, like a fast real model. */
@@ -105,5 +120,6 @@ export async function mockVerdict(idea, { parentScore = null, signal, instant = 
     improvements: template.improvements.map((imp) => ({ ...imp, detail: fill(imp.detail, idea) })),
     categoryScores,
     summary: fill(template.summary, idea),
+    rulings: (template.rulings ?? []).map((r) => ({ ...r, reason: fill(r.reason, idea) })),
   });
 }

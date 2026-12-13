@@ -20,3 +20,10 @@
 .name { font-family: var(--font-display); font-synthesis: none; font-size: var(--fs-20); }
 .text { margin-top: 6px; line-height: 1.6; white-space: pre-line; }
 .provider { margin-top: 6px; color: var(--muted); }
+/* What the speech put on the evidence wall. */
+.evidence {
+  margin-top: 8px;
+  padding-left: 10px;
+  border-left: 3px solid var(--name-judge);
+  font-weight: 500;
+}

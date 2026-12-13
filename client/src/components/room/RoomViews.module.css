@@ -1,11 +1,12 @@
 /* Content inside a room. Text on rooms is the warm white (6.5:1 or more on every room colour). */
 
-/* Every view fills the room between the top bar and the controls row. */
+/* Every view fills the room between the top bar and the controls row (and, on desktop, leaves
+   the right-hand column to Titan and the evidence wall: --speech-right). */
 .seating,
 .speech,
 .dusk {
   position: absolute;
-  inset: var(--room-top) var(--room-side) var(--room-bottom);
+  inset: var(--room-top) var(--speech-right, var(--room-side)) var(--room-bottom) var(--room-side);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -92,6 +93,17 @@
 }
 .thinking { color: var(--text); opacity: .9; }
 .cut { font-size: var(--fs-16); font-weight: 400; }
+
+/* Small screens: what this speech put on the evidence wall. */
+.evidenceNote {
+  flex: none;
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 3px solid var(--name-judge);
+  font-size: var(--fs-16);
+  font-weight: 500;
+  color: var(--text);
+}
 
 .provider {
   flex: none;

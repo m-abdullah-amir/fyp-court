@@ -13,6 +13,15 @@ export const MOCK_DEBATES = [
       "Jude, I agree the core feature is the real risk, which is exactly why I want it proven before anyone draws a dashboard. Valeria, a comparison table helps, but it does not fix a vague problem statement. The team should commit to two or three measurable success criteria now, like time saved or error rate, and test them with real {users}. Without that, the evaluation chapter will be opinions. My position: promising, but only with hard numbers and a frozen scope.",
       "Valeria and Fox are pointing at the same fix. Three changes would make {title} a strong FYP. First, build the core feature as an MVP by month three and cut everything that is not on the main user journey. Second, define measurable success criteria and test with at least fifteen real {users}. Third, document a short comparison with existing tools so the originality argument is explicit. Do that, and this is a solid, defensible project.",
     ],
+    // The evidence wall, per turn: round 1 pins an exhibit, round 2 concedes and/or challenges one.
+    evidence: [
+      { exhibit: 'Solves a pain {users} feel today' },
+      { exhibit: 'Close alternatives probably exist already' },
+      { exhibit: 'Doable if the core is prototyped first' },
+      { concede: 'B', challenge: 'B' },
+      { concede: 'C', challenge: 'A' },
+      { concede: 'B' },
+    ],
     verdict: {
       advantages: [
         'It targets a real, recurring problem for {users}, which makes the motivation easy to explain to examiners.',
@@ -52,6 +61,12 @@ export const MOCK_DEBATES = [
       },
       summary:
         '{title} is a practical, buildable idea with clear users and a good demo. To score well it needs a sharper statement of what makes it different, measurable success criteria, and an MVP-first plan that keeps the scope under control.',
+      // Titan's ruling on each exhibit of the evidence wall.
+      rulings: [
+        { exhibit: 'A', ruling: 'partly', reason: 'The need is real, but it has to be measured before it counts.' },
+        { exhibit: 'B', ruling: 'upheld', reason: 'Similar tools exist, so the comparison must be written early.' },
+        { exhibit: 'C', ruling: 'upheld', reason: 'A month-one prototype of the core feature is the right plan.' },
+      ],
     },
   },
 
@@ -64,6 +79,15 @@ export const MOCK_DEBATES = [
       "Fox is right that data is the hard part, and I will concede that collecting it properly is real work. But that is a strength for an FYP, not a weakness. A clear data pipeline, consent forms and a measured baseline give the team a meaty methodology chapter that most projects lack, and {users} are reachable, so collection is realistic. My position: the data challenge makes this project more impressive, as long as the team plans it from week one.",
       "Jude, a research spike in month one is exactly the right instinct, and I would make it a go or no-go gate. Valeria, I accept that a good data plan can become a strength, but only if it exists on paper before development starts. My remaining concern is evaluation: the team must compare against a simple baseline and report honest numbers, including failures. My position: a strong idea, and it earns a high score only if the evaluation is rigorous.",
       "Let me turn this into a plan. One: run a four-week proof of concept on the hardest component and set a clear go or no-go result. Two: write the data and consent plan with the supervisor before collecting anything, and keep a held-out test set. Three: define a baseline and two measurable targets so the evaluation chapter almost writes itself. With those three changes, {title} is a strong, well-scoped final year project.",
+    ],
+    // The evidence wall, per turn: round 1 pins an exhibit, round 2 concedes and/or challenges one.
+    evidence: [
+      { exhibit: 'Specific users and a visible problem' },
+      { exhibit: 'Realistic data will be hard to get' },
+      { exhibit: 'Feasible with a month-one research spike' },
+      { concede: 'B', challenge: 'B' },
+      { concede: 'C', challenge: 'A' },
+      { concede: 'B' },
     ],
     verdict: {
       advantages: [
@@ -106,6 +130,12 @@ export const MOCK_DEBATES = [
       },
       summary:
         '{title} is a technically substantial idea with a clear user group and good career value. Its risks are data collection and evaluation, so a month-one proof of concept, a written data plan and a proper baseline would turn it into a strong, defensible FYP.',
+      // Titan's ruling on each exhibit of the evidence wall.
+      rulings: [
+        { exhibit: 'A', ruling: 'upheld', reason: 'Clear users and a problem examiners can see for themselves.' },
+        { exhibit: 'B', ruling: 'partly', reason: 'Data is hard, but a week-one data plan makes it manageable.' },
+        { exhibit: 'C', ruling: 'upheld', reason: 'A four-week proof of concept removes the biggest risk early.' },
+      ],
     },
   },
 
@@ -118,6 +148,15 @@ export const MOCK_DEBATES = [
       "Fox, I concede the problem needs numbers, and the team should survey {users} before writing the proposal. But calling it a wishlist is harsh. A useful system that people adopt is a perfectly valid outcome, and real adoption is something many flashier projects never achieve. Add one demanding feature, as Jude suggests, and the technical depth question goes away. My position: this is worth pursuing once it has a sharper core.",
       "Jude named the real fix: one hard component that the whole project is built around. Valeria, adoption is valuable, but you cannot measure it inside one academic year, so it cannot be the main success criterion. I want the team to choose the hard component now, explain why it is hard, and show how they will evaluate it. Until then, this is a solid app idea rather than a final year project. My position: not ready yet, but fixable.",
       "Here is how to make {title} FYP-worthy. First, pick one technically demanding feature and make it the centre of the project, with its own evaluation. Second, survey at least twenty {users} to measure the problem and turn the results into success criteria. Third, freeze a must-have scope of four or five features and push everything else to future work. That gives you depth, evidence and a finish line, which is what examiners reward.",
+    ],
+    // The evidence wall, per turn: round 1 pins an exhibit, round 2 concedes and/or challenges one.
+    evidence: [
+      { exhibit: 'Familiar tools and an easy demo' },
+      { exhibit: 'A CRUD app with no hard problem' },
+      { exhibit: 'Needs one technically demanding feature' },
+      { concede: 'B', challenge: 'B' },
+      { concede: 'C', challenge: 'A' },
+      { concede: 'B' },
     ],
     verdict: {
       advantages: [
@@ -160,6 +199,12 @@ export const MOCK_DEBATES = [
       },
       summary:
         '{title} is useful and easy to build, but as described it lacks a hard engineering problem and a measurable goal. Adding one demanding feature, measuring the problem with real users and freezing the scope would make it a credible FYP.',
+      // Titan's ruling on each exhibit of the evidence wall.
+      rulings: [
+        { exhibit: 'A', ruling: 'partly', reason: 'Easy to demo, but familiar tools alone earn few marks.' },
+        { exhibit: 'B', ruling: 'upheld', reason: 'As described, the project has no hard engineering core yet.' },
+        { exhibit: 'C', ruling: 'upheld', reason: 'One demanding feature, properly evaluated, would fix the depth.' },
+      ],
     },
   },
 ];

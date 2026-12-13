@@ -19,7 +19,7 @@ const initialFeed = {
   debateId: null,
   idea: null,
   parent: null,
-  messages: {}, // seq -> { seq, round, agentKey, provider, model, fallback, complete }
+  messages: {}, // seq -> { seq, round, agentKey, provider, model, fallback, complete, evidence }
   judge: null, // { provider, model, fallback }
   verdict: null,
   error: null,
@@ -51,8 +51,18 @@ function reducer(state, action) {
     case 'provider_fallback':
       if (data.seq === JUDGE_SEQ) return { ...state, judge: { ...state.judge, provider: data.to, fallback: data } };
       return patchMessage(state, data.seq, { provider: data.to, fallback: data });
+    case 'agent_evidence':
+      return patchMessage(state, data.seq, { evidence: data.evidence });
+    case 'agent_reset':
+      // A provider fallback restarts the answer, and its evidence with it.
+      return patchMessage(state, data.seq, { evidence: null });
     case 'agent_message_complete':
-      return patchMessage(state, data.seq, { complete: true, provider: data.provider, model: data.model });
+      return patchMessage(state, data.seq, {
+        complete: true,
+        provider: data.provider,
+        model: data.model,
+        evidence: data.evidence ?? state.messages[data.seq]?.evidence ?? null,
+      });
     case 'judge_start':
       return { ...state, judge: { provider: data.provider, model: data.model, fallback: null } };
     case 'verdict':
@@ -77,7 +87,7 @@ export function useDebateFeed() {
     (runId, type, data) => {
       if (runId !== runRef.current) return;
       if (type === 'agent_token') return buffers.append(data.seq, data.text);
-      if (type === 'agent_reset') return buffers.reset(data.seq);
+      if (type === 'agent_reset') buffers.reset(data.seq);
       if (type === 'agent_message_complete') buffers.complete(data.seq, data.content);
       if (type === 'done' || type === 'error') {
         terminalRef.current = true;

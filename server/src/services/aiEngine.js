@@ -9,6 +9,7 @@ import { buildJudgeMessages } from '../prompts/judge.js';
 import { PROVIDERS, completeChat, describeError, isConfigured, streamChat } from './providers.js';
 import { reserveProviderCall } from './usage.js';
 import { parseVerdict } from './verdict.js';
+import { evidenceFor, holdBackIndex, parseEvidence, splitLeadTag, splitTrailTag } from './evidence.js';
 import { PanelError } from './panelError.js';
 
 const CALL_TIMEOUT_MS = 45_000; // per provider call
@@ -65,21 +66,35 @@ const closeSentence = (text) => {
 };
 
 /**
- * Streams one agent answer. Tokens are forwarded as they arrive, except the first few characters,
- * which are held back briefly so a leading "Valeria:" label can be removed before anyone sees it.
+ * Streams one agent answer: { content, tag }. Tokens are forwarded as they arrive, except:
+ *   - the evidence tag line at the start ("[[EXHIBIT: ...]]"), held back until it closes and never
+ *     shown; `onTag` gets it as soon as it is complete,
+ *   - the first few characters, held back briefly so a leading "Valeria:" label can be removed,
+ *   - anything from a "[" on, in case the model put its tag at the end instead.
+ * `chat` is the provider stream (replaceable in checks).
  */
-async function streamAnswer(provider, messages, { seq, maxWords, send, signal }) {
+export async function streamAnswer(provider, messages, { seq, maxWords, send, signal, onTag, chat = streamChat }) {
   let raw = '';
   let sent = 0; // characters of the cleaned text already sent
+  let lead = null; // { tag, start } once the start of the answer is known
   let labelChecked = false;
 
-  for await (const piece of streamChat(provider, { messages, maxTokens: 400, temperature: 0.8, signal: callSignal(signal) })) {
+  for await (const piece of chat(provider, { messages, maxTokens: 400, temperature: 0.8, signal: callSignal(signal) })) {
     raw += piece;
+    if (!lead) {
+      const found = splitLeadTag(raw);
+      if (found.pending) continue;
+      lead = found;
+      if (lead.tag) onTag?.(lead.tag);
+    }
+    const body = raw.slice(lead.start).replace(/^\s+/, ''); // the newline after a tag line
     if (!labelChecked) {
-      if (raw.length < LABEL_WINDOW && !/[.!?\n]/.test(raw)) continue;
+      if (body.length < LABEL_WINDOW && !/[.!?\n]/.test(body)) continue;
       labelChecked = true;
     }
-    let clean = stripLeadingLabel(raw);
+    let clean = stripLeadingLabel(body);
+    const hold = holdBackIndex(clean);
+    if (hold >= 0) clean = clean.slice(0, Math.max(hold, sent));
     const cut = softLimitCut(clean, maxWords);
     if (cut >= 0) clean = clean.slice(0, Math.max(cut, sent)); // never take back text already shown
     // Forward only the new tail; the label is stripped once, so the start never changes after that.
@@ -88,10 +103,12 @@ async function streamAnswer(provider, messages, { seq, maxWords, send, signal })
       sent = clean.length;
     }
     // Leaving the loop closes the provider stream, so the rest of a long answer is never generated.
-    if (cut >= 0) return tidy(closeSentence(clean));
+    if (cut >= 0) return { content: tidy(closeSentence(clean)), tag: lead.tag };
   }
   // The final text (sent in agent_message_complete) replaces the streamed one in the browser.
-  return tidy(raw);
+  lead ??= splitLeadTag(raw, { final: true });
+  const end = splitTrailTag(stripLeadingLabel(raw.slice(lead.start)));
+  return { content: tidy(end.text), tag: lead.tag ?? end.tag };
 }
 
 export const aiEngine = {
@@ -99,6 +116,11 @@ export const aiEngine = {
     const agent = AGENTS[turn.agentKey];
     const messages = buildAgentMessages(turn, idea, transcript);
     const tried = new Set();
+    // The evidence goes to the browser as soon as the tag line is complete, before the speech.
+    const onTag = (tag) => {
+      const evidence = parseEvidence(turn, tag);
+      if (evidence) send('agent_evidence', { seq: turn.seq, evidence });
+    };
 
     let provider = await nextProvider(agent.chain, tried);
     if (!provider) throw new PanelError('ALL_PROVIDERS_FAILED', BUSY_MESSAGE);
@@ -107,8 +129,10 @@ export const aiEngine = {
     for (;;) {
       let reason;
       try {
-        const content = await streamAnswer(provider, messages, { seq: turn.seq, maxWords: turn.maxWords, send, signal });
-        if (content.length >= MIN_ANSWER_CHARS) return { content, provider, model: PROVIDERS[provider].model };
+        const { content, tag } = await streamAnswer(provider, messages, { seq: turn.seq, maxWords: turn.maxWords, send, signal, onTag });
+        if (content.length >= MIN_ANSWER_CHARS) {
+          return { content, provider, model: PROVIDERS[provider].model, evidence: evidenceFor(turn, tag) };
+        }
         reason = 'empty';
       } catch (err) {
         reason = failureReason(err, signal);
@@ -138,7 +162,7 @@ export const aiEngine = {
         try {
           raw = await completeChat(provider, {
             messages: buildJudgeMessages(idea, transcript, { retry: attempt === 1 }),
-            maxTokens: 1400,
+            maxTokens: 1700, // the verdict plus a ruling on each exhibit
             temperature: 0.3,
             json: true,
             signal: callSignal(signal),

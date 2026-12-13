@@ -1,0 +1,162 @@
+/* The evidence wall: paper slips pinned in the room, in a column on the right (desktop).
+   Paper is the warm white with dark ink (13:1); the status words are dark enough for 6:1 on it. */
+.wall {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: opacity 900ms var(--ease-small);
+}
+.dim { opacity: .72; }
+
+.heading {
+  font-family: var(--font-body);
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.forTitan { margin-left: 4px; font-weight: 500; letter-spacing: .06em; text-transform: none; opacity: .85; }
+.empty {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(241, 233, 220, .45);
+  border-radius: var(--radius);
+  font-size: .9375rem;
+  color: var(--text);
+}
+
+.slips {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+  min-height: 0;
+}
+
+/* The slot keeps the slip's place and holds the pin, which never moves. */
+.slot { position: relative; padding-top: 6px; }
+.pin {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .7), transparent 45%), var(--pin);
+  box-shadow: 0 0 0 1.5px rgba(20, 18, 28, .55), 0 3px 6px rgba(0, 0, 0, .45);
+}
+
+/* The slip hangs from its pin. */
+.pose { transform-origin: 50% 0; }
+.slip {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 14px 12px;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .35), transparent 40%),
+    var(--text);
+  color: var(--bg);
+  box-shadow: 0 14px 26px -12px rgba(0, 0, 0, .65), 0 2px 4px rgba(0, 0, 0, .25);
+  transform-origin: 50% 0;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #4A4262;
+}
+.owner { font-weight: 500; letter-spacing: .04em; text-transform: none; }
+.status { white-space: nowrap; }
+.st_standing .status { color: #155C45; }
+.st_contested .status { color: #7A4A00; }
+.st_shaken .status { color: #8F321C; }
+
+.point {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  color: var(--bg);
+}
+
+.marks { list-style: none; margin-top: 8px; display: grid; gap: 2px; }
+.marks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .8125rem;
+  font-weight: 500;
+  color: #3A3450;
+}
+.marks li::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 5px;
+  background: var(--by);
+  box-shadow: 0 0 0 1px rgba(20, 18, 28, .35);
+}
+
+/* Each challenge scores a line across the slip. */
+.strike {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--by);
+  opacity: .75;
+  transform-origin: 0 50%;
+  rotate: -5deg;
+  pointer-events: none;
+}
+/* A concession: the slip catches the light for a moment. */
+.glow {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--lamp), inset 0 0 26px rgba(255, 179, 71, .55);
+  pointer-events: none;
+}
+
+/* Short screens: two lines of text per slip. */
+@media (max-height: 820px) {
+  .slips { gap: 10px; margin-top: 12px; }
+  .slip { padding: 9px 12px 10px; }
+  .point { -webkit-line-clamp: 2; line-clamp: 2; font-size: 1.0625rem; }
+  .marks { margin-top: 5px; }
+}
+
+/* ---- Threads: the speaker's light, from their name to the slip ---- */
+.threads {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.thread {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px var(--c));
+}
+.thread_concede .thread { stroke-width: 1.75; }
+.spark { fill: var(--c); }

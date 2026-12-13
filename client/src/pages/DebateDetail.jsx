@@ -16,7 +16,15 @@ import { panelLanded } from '../lib/verdict.js';
 import styles from './DebateDetail.module.css';
 
 const toEntries = (messages = []) =>
-  messages.map((m) => ({ seq: m.seq, round: m.round, agentKey: m.agentKey, text: m.content, provider: m.provider, model: m.model }));
+  messages.map((m) => ({
+    seq: m.seq,
+    round: m.round,
+    agentKey: m.agentKey,
+    text: m.content,
+    provider: m.provider,
+    model: m.model,
+    evidence: m.evidence ?? null,
+  }));
 
 /**
  * A saved debate (from History, or the address the Debate Room leaves behind): the same verdict

@@ -38,6 +38,8 @@ const verdictSchema = z.object({
     .min(2),
   categoryScores: z.object(Object.fromEntries(CATEGORY_KEYS.map((k) => [k, category]))),
   summary: text(10, 900),
+  // Titan's rulings on the evidence wall. Optional: services/evidence.js fills in any that are missing.
+  rulings: z.unknown().optional(),
 });
 
 /** Models sometimes wrap JSON in prose or ```json fences: take the outermost { ... }. */
@@ -82,6 +84,7 @@ export function normaliseVerdict(v) {
     improvements,
     categoryScores,
     summary: v.summary,
+    rulings: v.rulings ?? [], // raw here; the orchestrator matches them to the exhibits (buildRulings)
     totalScore, // computed here, never taken from the model
     fypLabel: fypLabel(totalScore),
   };
@@ -92,8 +95,8 @@ export async function saveVerdict(debateId, v, { provider, model }) {
   const { rows } = await query(
     `WITH saved AS (
        INSERT INTO verdicts (debate_id, advantages, disadvantages, why_consider, why_not, improvements,
-                             category_scores, summary, fyp_label, total_score, provider, model)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                             category_scores, summary, fyp_label, total_score, provider, model, rulings)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
        RETURNING created_at
      ), done AS (
        UPDATE debates SET status = 'completed', total_score = $10, completed_at = now() WHERE id = $1
@@ -112,6 +115,7 @@ export async function saveVerdict(debateId, v, { provider, model }) {
       v.totalScore,
       provider,
       model,
+      JSON.stringify(v.rulings ?? []),
     ],
   );
   return { debateId, ...v, provider, model, createdAt: rows[0].created_at };
@@ -129,6 +133,7 @@ export function verdictFromRow(row) {
     improvements: row.improvements,
     categoryScores: row.category_scores,
     summary: row.summary,
+    rulings: row.rulings ?? [],
     totalScore: row.total_score,
     fypLabel: row.fyp_label,
     provider: row.provider,

@@ -168,6 +168,42 @@
 }
 .reason { margin-top: 6px; color: var(--muted); }
 
+/* ---------- Titan's rulings on the evidence wall ---------- */
+.rulingsSection { margin-top: 36px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.rulings { list-style: none; display: grid; gap: 16px; margin-top: 14px; }
+.ruling {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+  padding-left: 14px;
+  border-left: 4px solid var(--name);
+  break-inside: avoid;
+}
+.rulingWho { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rulingPoint { margin-top: 2px; font-family: var(--font-display); font-synthesis: none; font-size: 1.1875rem; line-height: 1.3; }
+.rulingReason { margin-top: 4px; color: var(--muted); }
+.rulingStamp {
+  --stamp: var(--lamp);
+  padding: 3px 12px;
+  border: 2px solid var(--stamp);
+  border-radius: var(--radius);
+  color: var(--stamp);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+.ruling_upheld { --stamp: var(--lamp); }
+.ruling_partly { --stamp: var(--name-judge); border-style: dashed; }
+.ruling_overruled { --stamp: var(--muted); }
+@media (max-width: 480px) {
+  .ruling { grid-template-columns: minmax(0, 1fr); }
+  .rulingStamp { justify-self: start; }
+}
+
 /* ---------- Advantages | Disadvantages, Why consider it | Why not ---------- */
 .pairs {
   display: grid;

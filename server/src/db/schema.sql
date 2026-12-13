@@ -65,6 +65,11 @@ CREATE TABLE IF NOT EXISTS verdicts (
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Added later (safe to re-run). The evidence wall: what each speech pinned, conceded or
+-- challenged ({kind, ...}, see services/evidence.js), and Titan's ruling on each exhibit.
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS evidence JSONB;
+ALTER TABLE verdicts ADD COLUMN IF NOT EXISTS rulings  JSONB;  -- [{letter, agentKey, text, status, ruling, reason}]
+
 CREATE TABLE IF NOT EXISTS provider_usage (
   day      DATE NOT NULL,
   provider TEXT NOT NULL,

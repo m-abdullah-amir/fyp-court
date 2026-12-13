@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { AGENTS, providerLabel } from '../../lib/agents.js';
 import { scoreBand, scoreHex } from '../../lib/format.js';
 import { CATEGORIES, IMPACT_LABELS, deltaLine } from '../../lib/verdict.js';
+import { RULING_LABELS } from '../../lib/evidence.js';
 import { DISCLAIMER, SITE } from '../../lib/site.js';
 import Logo from '../ui/Logo.jsx';
 import { sound } from '../../lib/sound.js';
@@ -24,7 +25,8 @@ const STAMP_EASE = [0.55, 0, 1, 0.45]; // falls fast and lands hard
 
 /**
  * Titan's verdict on one sheet (Courtyard 6.5), in reading order: title; score, stamp and the change
- * since the last run; summary; where the panel landed; the marking sheet; advantages and
+ * since the last run; summary; where the panel landed; the marking sheet; his rulings on the evidence
+ * wall (each panelist's main point: upheld, partly upheld or overruled); advantages and
  * disadvantages; why consider it and why not; how to improve (a checklist); actions; disclaimer.
  *
  * `live` plays the verdict at dusk (5.3): the score counts up over 1.6 s in fixed digit slots,
@@ -250,6 +252,40 @@ export default function VerdictSheet({
           </ol>
         </section>
       </div>
+
+      {verdict.rulings?.length > 0 && (
+        <section className={styles.rulingsSection} aria-labelledby="rulings-title">
+          <h2 id="rulings-title" className={styles.subhead}>Titan&apos;s rulings on the evidence</h2>
+          <ol className={styles.rulings}>
+            {verdict.rulings.map((r, i) => {
+              const agent = AGENTS[r.agentKey];
+              const label = RULING_LABELS[r.ruling] ?? RULING_LABELS.partly;
+              return (
+                <li key={r.letter} className={styles.ruling} style={{ '--name': agent?.nameColor }}>
+                  <div>
+                    <p className={styles.rulingWho}>
+                      Exhibit {r.letter}
+                      {agent && ` · ${agent.name}`}
+                    </p>
+                    <p className={styles.rulingPoint}>{r.text}</p>
+                    {r.reason && <p className={styles.rulingReason}>{capitalise(r.reason)}</p>}
+                  </div>
+                  {/* Each ruling is stamped after the score's stamp, one by one. */}
+                  <m.p
+                    className={clsx(styles.rulingStamp, styles[`ruling_${r.ruling}`])}
+                    initial={false}
+                    animate={stamped ? { opacity: 1, scale: 1, rotate: -3 } : { opacity: 0, scale: 1.5, rotate: -8 }}
+                    transition={{ duration: play ? VERDICT.stamp : 0, delay: play ? rowDelay(CATEGORIES.length) + i * 0.28 : 0, ease: STAMP_EASE }}
+                  >
+                    <span className="sr-only">Titan&apos;s ruling: </span>
+                    {label}
+                  </m.p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
       <div className={styles.pairs}>
         <Points title="Advantages" items={verdict.advantages} tone="good" />

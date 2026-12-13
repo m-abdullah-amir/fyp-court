@@ -5,6 +5,7 @@
   --room-side: max(var(--gutter), 5vw);
   --room-bottom: 20px;
   --controls-w: 330px;
+  --wall-w: clamp(250px, 21vw, 310px); /* Titan and the evidence wall (desktop) */
   position: fixed;
   inset: 0;
   height: 100dvh;
@@ -15,6 +16,28 @@
   color: var(--text);
   outline: none;
 }
+
+/* While the wall is up, the speech keeps clear of its column. */
+.room[data-wall='full'] { --speech-right: calc(var(--room-side) + var(--wall-w) + 44px); }
+
+/* ---------- Titan and the evidence wall ---------- */
+.side {
+  position: absolute;
+  z-index: 4;
+  top: var(--room-top);
+  right: var(--room-side);
+}
+/* Desktop: a column down the right, above the speech controls. */
+.sideFull {
+  bottom: calc(var(--room-bottom) + 44px + 28px);
+  width: var(--wall-w);
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.sideFull .titanSlot { min-height: 52px; } /* keeps the wall in place when Titan leaves at dusk */
+/* Smaller screens: Titan in the top corner, level with the speaker's name. */
+.sideCompact { max-width: 52%; }
 
 /* ---------- Speech controls (bottom right of the room) ---------- */
 .controls {

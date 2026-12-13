@@ -110,5 +110,20 @@ export const SPARKS = { count: 14, duration: 0.7, distance: [40, 110] };
 /** Dusk: after the lamps go out (900 ms), a spotlight swings in from the left and finds Titan. */
 export const SPOTLIGHT = { start: 0.7, sweep: 1.1, findAt: 1.6, fromDeg: 30 };
 
+/**
+ * The evidence wall. A thread of the speaker's light runs from their name to the exhibit (thread),
+ * then the slip reacts: a new one drops onto its pin, a challenged one swings and slips, a conceded
+ * one glows. Cues that land together (Space shows a whole speech at once) go `staggerMs` apart.
+ * Titan notes each one for noteMs; swing is the slip's spring on its pin.
+ */
+export const EVIDENCE = {
+  thread: 0.6,
+  threadMs: 600,
+  flightMs: 1900, // the thread fades once the slip has reacted
+  staggerMs: 320,
+  noteMs: 2600,
+  swing: { type: 'spring', stiffness: 170, damping: 7, mass: 0.9 },
+};
+
 /** Takeover burst: the speaker's colour flares from their seat as their room rises. */
 export const BURST = { duration: 0.9, sparks: 12, distance: [60, 180] };
