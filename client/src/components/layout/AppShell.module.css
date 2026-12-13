@@ -118,3 +118,14 @@
   .underline { left: 8px; right: 8px; }
   .usageLamps { display: none; }
 }
+/* Phones: "FYP Court", both links and the avatar fit on one row ("New debate" on one line from
+   390 px up; on a 360 px phone it wraps onto two). */
+@media (max-width: 430px) {
+  .bar { gap: 4px; }
+  .link { padding: 0 6px; }
+  .underline { left: 6px; right: 6px; }
+  .right { gap: 8px; }
+}
+@media (max-width: 380px) {
+  .bar { gap: 2px; }
+}

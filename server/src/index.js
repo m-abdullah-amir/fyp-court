@@ -45,7 +45,7 @@ app.use(
 
 app.use(express.json({ limit: '32kb' })); // an idea plus its PDF brief (at most 4,000 characters)
 
-app.get('/', (req, res) => res.json({ name: 'FYP Debate Panel API', health: '/api/health' }));
+app.get('/', (req, res) => res.json({ name: 'FYP Court API', health: '/api/health' }));
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/examples', exampleRoutes);

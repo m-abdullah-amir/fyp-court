@@ -32,7 +32,7 @@ export const PROVIDERS = {
     model: env.OPENROUTER_MODEL,
     cap: env.OPENROUTER_DAILY_CAP,
     jsonMode: false, // openrouter/free picks a random model; not all of them support JSON mode
-    headers: { 'HTTP-Referer': env.CLIENT_ORIGINS[0] ?? 'http://localhost:5173', 'X-Title': 'FYP Debate Panel' },
+    headers: { 'HTTP-Referer': env.CLIENT_ORIGINS[0] ?? 'http://localhost:5173', 'X-Title': 'FYP Court' },
     // Almost every free model on OpenRouter is a reasoning model. Left on, they spend the whole
     // token budget "thinking" and return an empty answer (tested). OpenRouter's unified
     // `reasoning` parameter turns that off, so the answer itself comes back.

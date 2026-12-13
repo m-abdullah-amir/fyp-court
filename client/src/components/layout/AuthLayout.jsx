@@ -85,7 +85,7 @@ export default function AuthLayout({ children }) {
 
       <div className={styles.formSide}>
         <header className={styles.top}>
-          <Link to="/" aria-label="FYP Debate Panel home" className={styles.home}><Logo /></Link>
+          <Link to="/" aria-label="FYP Court home" className={styles.home}><Logo /></Link>
         </header>
         <main id="main" tabIndex={-1} className={styles.main}>
           {children}

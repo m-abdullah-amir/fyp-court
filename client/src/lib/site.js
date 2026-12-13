@@ -1,6 +1,7 @@
 // Edit these to put your team and university in the footer.
 export const SITE = {
-  name: 'FYP Debate Panel',
+  name: 'FYP Court',
+  tagline: 'Your FYP idea, on trial.',
   course: 'Web Development Semester Project',
   university: '', // e.g. 'COMSATS University Islamabad'. Left empty, it is simply not shown.
   year: 2026,

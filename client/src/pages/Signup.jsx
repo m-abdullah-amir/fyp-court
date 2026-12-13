@@ -68,7 +68,7 @@ export default function Signup() {
     submittingRef.current = true;
     try {
       await signup(cleanText(values.name), cleanText(values.email), values.password);
-      toast.success('Welcome to the panel', 'Your account is ready. Let’s debate your first idea.');
+      toast.success('Welcome to FYP Court', 'Your account is ready. Let’s debate your first idea.');
       setLeaving(true);
       setTimeout(() => navigate(target, { replace: true }), 240);
     } catch (err) {
@@ -91,7 +91,7 @@ export default function Signup() {
       >
         <div className={styles.head}>
           <span className={styles.kicker}>Free, no card needed</span>
-          <h1 className={styles.title}>Create your account</h1>
+          <h1 className={styles.title}>Join FYP Court</h1>
           <p className={styles.lede}>Your debates and verdicts are saved so you can come back to them.</p>
         </div>
 

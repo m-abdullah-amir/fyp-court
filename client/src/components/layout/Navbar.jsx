@@ -35,7 +35,7 @@ export default function Navbar({ showLinks = true, overlay = false }) {
   return (
     <header className={clsx(styles.header, overlay && styles.overlay, scrolled && styles.scrolled)}>
       <nav className={clsx('container', styles.nav)} aria-label="Main">
-        <Link to="/" className={styles.brand} aria-label="FYP Debate Panel home">
+        <Link to="/" className={styles.brand} aria-label="FYP Court home">
           <Logo />
         </Link>
 

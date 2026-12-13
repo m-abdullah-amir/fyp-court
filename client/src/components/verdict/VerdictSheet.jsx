@@ -5,7 +5,8 @@ import clsx from 'clsx';
 import { AGENTS, providerLabel } from '../../lib/agents.js';
 import { scoreBand, scoreHex } from '../../lib/format.js';
 import { CATEGORIES, IMPACT_LABELS, deltaLine } from '../../lib/verdict.js';
-import { DISCLAIMER } from '../../lib/site.js';
+import { DISCLAIMER, SITE } from '../../lib/site.js';
+import Logo from '../ui/Logo.jsx';
 import { sound } from '../../lib/sound.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { SPARKS, VERDICT } from '../../lib/motion.js';
@@ -120,6 +121,11 @@ export default function VerdictSheet({
           transition={{ duration: VERDICT.relight, delay: stamped ? VERDICT.stamp : 0, ease: COUNT_EASE }}
         />
       )}
+      {/* Printed ("Download PDF") only: on screen the site header carries the name. */}
+      <div className={`print-only ${styles.printBrand}`}>
+        <Logo />
+        <span className={styles.printTagline}>{SITE.tagline}</span>
+      </div>
       <header className={styles.head}>
         <span className={styles.titanArch} aria-hidden="true">T</span>
         <div>

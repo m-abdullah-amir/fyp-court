@@ -11,12 +11,13 @@ import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { AGENTS, DEBATERS, providerLabel } from '../../lib/agents.js';
 import { IDEA_RULES } from '../../lib/validators.js';
+import { SITE } from '../../lib/site.js';
 import { EASE_SMALL, NIGHT } from '../../lib/motion.js';
 import styles from './CourtyardHero.module.css';
 
 const DRAFT_KEY = 'fyp.draft'; // the New debate form reads its draft from here
-const HEADLINE = 'Defend your FYP before the real viva.';
-const LAMP_WORDS = 2; // the last two words ("real viva.") are lit in lamp amber
+const HEADLINE = SITE.tagline; // "Your FYP idea, on trial."
+const LAMP_WORDS = 2; // the last two words ("on trial.") are lit in lamp amber
 
 // Fixed pseudo-random scenery, so the sky is the same on every visit (and in screenshots).
 function seeded(seed) {

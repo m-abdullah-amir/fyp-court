@@ -1,4 +1,6 @@
-# FYP Debate Panel
+# FYP Court
+
+*Your FYP idea, on trial.*
 
 Three AI panelists debate a student's Final Year Project idea live, then a judge scores it out of 100 and says how to improve it. A web development semester project: React + Vite on the client, Node.js + Express on the server, PostgreSQL on Supabase, hosted for free on Vercel.
 
@@ -105,6 +107,7 @@ The look is a courtyard at night lit by warm lamps: each panelist is an arched d
 - **Colours** (all CSS variables in `client/src/styles/tokens.css`): background `#14121C`, panels `#211D2E`, text `#F1E9DC`, muted text `#BDB3C4`, lamp amber `#FFB347` with `#1C1204` text on buttons. Rooms: Valeria emerald `#155C45`, Fox ember `#8F321C`, Jude blue `#1F4A85`, Titan wine `#5A1E36`. Names on dark: `#5FD9A8`, `#FF8A5C`, `#7DB8FF`, gold `#F0C75E`.
 - **Type:** Marcellus for headlines, names, the score and the stamp; Instrument Sans for everything else (speeches at weight 500). Both are self-hosted, Latin subset only.
 - **Shapes:** the arch and the 4 px rectangle; only the primary button is a pill.
+- **Name and logo:** "FYP Court", tagline "Your FYP idea, on trial." The logo is a small lit arch, then "FYP" in bold and "Court" in lamp amber; the favicon is the same arch. The tagline is the landing headline, the browser tab title on the landing, log-in and sign-up pages ("FYP Court: Your FYP idea, on trial."), and the footer; other pages use "History · FYP Court" and so on. The printed verdict starts with the logo and tagline. The project folder, package names, database and environment variables keep their original "fyp-debate" names, and so does the seeded demo account (`demo@fypdebate.dev`).
 - **The flow:**
   - **Landing:** three doorways switch on one by one and spill light on the floor; hovering or tapping a doorway makes that panelist type a line; a lit path draws itself as you scroll "How it works".
   - **New debate:** one question per screen, then a review screen.

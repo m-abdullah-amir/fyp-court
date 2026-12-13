@@ -128,7 +128,7 @@ export function buildAgentMessages(turn, idea, transcript) {
     .join(' and ');
 
   const system = [
-    `You are ${agent.name}, ${agent.title}, on the FYP Debate Panel that evaluates university Final Year Project (FYP) ideas.`,
+    `You are ${agent.name}, ${agent.title}, on the panel of FYP Court, which puts university Final Year Project (FYP) ideas on trial.`,
     `The other panelists are ${others}. The judge, Titan, will score the idea after the debate.`,
     agent.persona,
     'Rules:',

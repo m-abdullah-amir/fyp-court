@@ -25,6 +25,14 @@
 }
 
 .head { display: flex; align-items: center; gap: 14px; }
+/* Printed only: the app's name above the sheet (.print-only makes it a block; logo and tagline sit inline). */
+.printBrand {
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.printBrand > * { vertical-align: middle; }
+.printTagline { margin-left: 14px; color: var(--muted); font-size: .95rem; }
 .titanArch {
   display: grid;
   place-items: center;

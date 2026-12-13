@@ -13,6 +13,7 @@ export default function Footer() {
       <div className={`container ${styles.inner}`}>
         <div className={styles.brand}>
           <Logo />
+          <p className={styles.tagline}>{SITE.tagline}</p>
           <p className={styles.meta}>
             {SITE.course}
             {SITE.university ? `, ${SITE.university}` : ''}, {SITE.year}

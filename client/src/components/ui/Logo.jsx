@@ -1,13 +1,13 @@
 import clsx from 'clsx';
 import styles from './Logo.module.css';
 
-/** A small lit doorway, plus the wordmark. */
+/** The logo: a small lit arch, then the wordmark, "FYP" in bold and "Court" in lamp amber. */
 export default function Logo({ compact = false, className }) {
   return (
-    <span className={clsx(styles.logo, className)}>
+    <span className={clsx(styles.logo, compact && styles.compact, className)}>
       <span className={styles.mark} aria-hidden="true" />
-      <span className={clsx(styles.word, compact && styles.compact)}>
-        FYP <span className={styles.light}>Debate Panel</span>
+      <span className={styles.word}>
+        <span className={styles.fyp}>FYP</span> <span className={styles.court}>Court</span>
       </span>
     </span>
   );

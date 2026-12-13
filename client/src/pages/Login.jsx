@@ -88,7 +88,7 @@ export default function Login() {
       >
         <div className={styles.head}>
           <span className={styles.kicker}>Welcome back</span>
-          <h1 className={styles.title}>Log in to the panel</h1>
+          <h1 className={styles.title}>Log in to FYP Court</h1>
           <p className={styles.lede}>Start a new debate or pick up where you left off.</p>
         </div>
 

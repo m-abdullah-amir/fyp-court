@@ -60,7 +60,7 @@ function TopBar({ pathname }) {
   return (
     <header className={clsx(styles.header, scrolled && styles.scrolled, 'no-print')}>
       <div className={clsx('container', styles.bar)}>
-        <Link to="/" className={styles.brand} aria-label="FYP Debate Panel, home">
+        <Link to="/" className={styles.brand} aria-label="FYP Court, home">
           <Logo compact />
         </Link>
 

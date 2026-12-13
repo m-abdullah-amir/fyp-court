@@ -1,5 +1,5 @@
 .logo { display: inline-flex; align-items: center; gap: 10px; }
-/* A doorway: an arch in the mark colour with a dark opening. At night it glows like a lamp. */
+/* The mark: a small arch in lamp amber with a dark doorway. At night it glows like a lamp. */
 .mark {
   position: relative;
   width: 22px;
@@ -20,14 +20,27 @@
 }
 .mark { box-shadow: 0 0 16px 2px rgba(255, 179, 71, .45); }
 .word {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-synthesis: none;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  line-height: 1;
   color: var(--text);
   white-space: nowrap;
 }
-.light { color: var(--muted); }
-@media (max-width: 479px) {
-  .compact .light { display: none; }
+/* "FYP" in bold; "Court" in the display serif, lit in lamp amber. */
+.fyp {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.court {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  color: var(--lamp);
+}
+/* The app header on phones: a little tighter, so the whole name and both links fit. */
+@media (max-width: 430px) {
+  .compact { gap: 7px; }
+  .compact .mark { width: 19px; height: 25px; }
+  .compact .mark::after { left: 5px; right: 5px; height: 11px; }
+  .compact .word { font-size: 1.05rem; }
 }

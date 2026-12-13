@@ -1,4 +1,4 @@
-import { DISCLAIMER } from './site.js';
+import { DISCLAIMER, SITE } from './site.js';
 import { CATEGORIES } from './verdict.js';
 
 /** Plain-text summary of a verdict for "Copy summary" (paste into chat, email or a report). */
@@ -13,7 +13,7 @@ export function buildSummary(idea, verdict) {
     .join('\n');
 
   return [
-    `FYP Debate Panel verdict: ${idea.title}`,
+    `${SITE.name} verdict: ${idea.title}`,
     `Score: ${verdict.totalScore}/100 (${verdict.fypLabel})`,
     scores,
     '',
