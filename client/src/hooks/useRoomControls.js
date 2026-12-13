@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { sound } from '../lib/sound.js';
+import { voice } from '../lib/voices.js';
 
 /** Sound toggle (off by default). Turning it on creates or resumes the audio context. */
 export function useSoundToggle() {
@@ -13,6 +14,25 @@ export function useSoundToggle() {
     }
   }, []);
   return { on, toggle, supported: sound.supported() };
+}
+
+/**
+ * Panelist voices (off by default, remembered). `supported` is false where the browser cannot speak
+ * or has no voices; it can turn true a moment after load, when the browser lists its voices.
+ * Turning voices on is a click or key press, so the browser lets the panel speak from then on.
+ */
+export function useVoiceToggle() {
+  const read = () => ({ on: voice.isOn(), supported: voice.supported() });
+  const [state, setState] = useState(read);
+  useEffect(() => {
+    setState(read());
+    return voice.subscribe(() => setState(read()));
+  }, []);
+  const toggle = useCallback(() => {
+    voice.setOn(!voice.isOn());
+    if (voice.isOn()) voice.warmUp();
+  }, []);
+  return { ...state, toggle };
 }
 
 /** Full screen for the projector. `supported` is false where the browser has no Fullscreen API. */
@@ -36,7 +56,7 @@ export function useFullscreen() {
 }
 
 /**
- * Room keys: Space (next speaker), F (full screen), M (sound). Ignored while a field, button or
+ * Room keys: Space (next speaker), F (full screen), M (sound), V (voices). Ignored while a field, button or
  * link has focus, while a dialog is open, and with modifier keys.
  */
 export function useRoomKeys(handlers, enabled = true) {
@@ -55,6 +75,8 @@ export function useRoomKeys(handlers, enabled = true) {
         handlers.fullscreen();
       } else if (key === 'm' && handlers.sound) {
         handlers.sound();
+      } else if (key === 'v' && handlers.voice) {
+        handlers.voice();
       }
     };
     window.addEventListener('keydown', onKeyDown);

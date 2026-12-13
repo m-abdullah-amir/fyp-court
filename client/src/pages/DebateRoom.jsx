@@ -20,7 +20,7 @@ import VerdictActions from '../components/verdict/VerdictActions.jsx';
 import Logo from '../components/ui/Logo.jsx';
 import { useDebateFeed } from '../hooks/useDebateFeed.js';
 import { useDebatePlayer } from '../hooks/useDebatePlayer.js';
-import { useFullscreen, useRoomKeys, useSoundToggle } from '../hooks/useRoomControls.js';
+import { useFullscreen, useRoomKeys, useSoundToggle, useVoiceToggle } from '../hooks/useRoomControls.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useEvidence } from '../hooks/useEvidence.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
@@ -65,6 +65,7 @@ function DebateRoom({ viaDoor }) {
   const lateScene = view.scene === 'dusk' || view.scene === 'verdict';
   const { exhibits, flights, lastLanded } = useEvidence({ feed, view, buffers, threads: wideRoom && !reduced && !lateScene });
   const soundToggle = useSoundToggle();
+  const voiceToggle = useVoiceToggle();
   const fullscreen = useFullscreen();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
@@ -213,8 +214,13 @@ function DebateRoom({ viaDoor }) {
   const canCancel = serverRunning && playing;
   const canSkip = feed.status === 'done' && ['seating', 'speech', 'rebuttals'].includes(view.scene);
   const keyHandlers = useMemo(
-    () => ({ next: canNext ? next : undefined, fullscreen: fullscreen.toggle, sound: soundToggle.toggle }),
-    [canNext, next, fullscreen.toggle, soundToggle.toggle],
+    () => ({
+      next: canNext ? next : undefined,
+      fullscreen: fullscreen.toggle,
+      sound: soundToggle.toggle,
+      voice: voiceToggle.supported ? voiceToggle.toggle : undefined,
+    }),
+    [canNext, next, fullscreen.toggle, soundToggle.toggle, voiceToggle.supported, voiceToggle.toggle],
   );
   useRoomKeys(keyHandlers, Boolean(launch));
 
@@ -286,6 +292,7 @@ function DebateRoom({ viaDoor }) {
         <RoomTopBar
           title={idea.title}
           view={view}
+          voiceToggle={voiceToggle}
           soundToggle={soundToggle}
           fullscreen={fullscreen}
           onSkip={canSkip ? skipToVerdict : undefined}

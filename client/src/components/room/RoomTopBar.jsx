@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
+import { AudioLines, AudioLinesOff, Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import ProgressLamps from './ProgressLamps.jsx';
 import { ROUND_LABELS, TURN_COUNT, turnFor } from '../../lib/agents.js';
@@ -16,10 +16,10 @@ const SCENE_LABELS = {
 
 /**
  * The debate room's top bar: the idea's nameplate, where the debate is (in lamps and in words),
- * sound and full screen, and Skip or Cancel. It is hidden once the verdict sheet is up.
+ * voices, sound and full screen, and Skip or Cancel. It is hidden once the verdict sheet is up.
  * `onSkip` / `onCancel` are passed only while that action is possible.
  */
-export default function RoomTopBar({ title, view, soundToggle, fullscreen, onSkip, onCancel }) {
+export default function RoomTopBar({ title, view, voiceToggle, soundToggle, fullscreen, onSkip, onCancel }) {
   const turn = view.seq ? turnFor(view.seq) : null;
   const progress =
     view.scene === 'speech' ? (turn ? `${ROUND_LABELS[turn.round]}, ${view.seq} of ${TURN_COUNT}` : '') : SCENE_LABELS[view.scene];
@@ -32,6 +32,18 @@ export default function RoomTopBar({ title, view, soundToggle, fullscreen, onSki
         <p className={styles.progress}>{progress}</p>
       </div>
       <div className={styles.tools}>
+        {voiceToggle?.supported && (
+          <button
+            type="button"
+            className={styles.tool}
+            aria-pressed={voiceToggle.on}
+            aria-label="Voices"
+            title={voiceToggle.on ? 'Voices are on: the panel reads aloud (V)' : 'Voices are off (V)'}
+            onClick={voiceToggle.toggle}
+          >
+            {voiceToggle.on ? <AudioLines size={20} aria-hidden="true" /> : <AudioLinesOff size={20} aria-hidden="true" />}
+          </button>
+        )}
         {soundToggle.supported && (
           <button
             type="button"
