@@ -35,18 +35,18 @@ function loadDraft() {
 /** What the preview panel says, based on the field the user last touched. */
 function previewLine(form, lastField) {
   const ok = (f) => !form.allErrors[f];
-  if (form.isValid) return { agent: 'judge', text: 'Sage is ready to chair. Press start when you are.' };
+  if (form.isValid) return { agent: 'judge', text: 'Titan is ready to chair. Press start when you are.' };
   switch (lastField) {
     case 'title':
-      return { agent: 'advocate', text: ok('title') ? 'Nova is already warming up...' : 'Nova is waiting for a title worth championing...' };
+      return { agent: 'advocate', text: ok('title') ? 'Valeria is already warming up...' : 'Valeria is waiting for a title worth championing...' };
     case 'problem':
-      return { agent: 'skeptic', text: ok('problem') ? 'Rex is reading your problem statement very closely...' : 'Rex wants a problem with real detail. Who loses what, and how often?' };
+      return { agent: 'skeptic', text: ok('problem') ? 'Fox is reading your problem statement very closely...' : 'Fox wants a problem with real detail. Who loses what, and how often?' };
     case 'targetUsers':
-      return { agent: 'advocate', text: 'Nova likes that you named your users.' };
+      return { agent: 'advocate', text: 'Valeria likes that you named your users.' };
     case 'techStack':
-      return { agent: 'engineer', text: 'Atlas is checking your stack...' };
+      return { agent: 'engineer', text: 'Jude is checking your stack...' };
     case 'domain':
-      return { agent: 'judge', text: form.values.domain ? `Sage notes the domain: ${form.values.domain}.` : 'Sage needs a domain to file this under.' };
+      return { agent: 'judge', text: form.values.domain ? `Titan notes the domain: ${form.values.domain}.` : 'Titan needs a domain to file this under.' };
     default:
       return { agent: null, text: 'The panel is waiting for your idea...' };
   }
@@ -144,7 +144,7 @@ export default function NewDebate() {
             {firstName ? `${firstName}, pitch your idea to the panel` : 'Pitch your idea to the panel'}
           </motion.h1>
           <motion.p variants={fadeUp} className={styles.sub}>
-            Five short fields. Three AIs argue about it live, then Sage scores it out of 100.
+            Five short fields. Three AIs argue about it live, then Titan scores it out of 100.
           </motion.p>
         </div>
         {usage && (
@@ -284,7 +284,7 @@ export default function NewDebate() {
               </li>
               <li>
                 <Gavel size={16} aria-hidden="true" />
-                <span><b>Sage</b> scores it out of 100 with fixes that matter</span>
+                <span><b>Titan</b> scores it out of 100 with fixes that matter</span>
               </li>
               <li>
                 <Clock size={16} aria-hidden="true" />

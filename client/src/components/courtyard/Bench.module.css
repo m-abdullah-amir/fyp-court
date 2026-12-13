@@ -1,0 +1,105 @@
+.bench {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 104px;
+  padding: 18px var(--gutter) 14px;
+  background: var(--limewash);
+  color: var(--ink);
+  /* The ledge: a thick skintone lip with a wood line under it. */
+  border-top: 10px solid var(--skintone);
+  overflow: hidden;
+}
+.bench::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--wood);
+}
+
+/* Dusk: the bench darkens with the room. */
+.nightVeil {
+  position: absolute;
+  inset: -10px 0 0;
+  background: var(--night);
+  opacity: 0;
+  transition: opacity 900ms var(--ease-big);
+  pointer-events: none;
+}
+.dusk .nightVeil { opacity: .92; }
+.dusk { color: var(--paper); }
+
+.seats {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: space-around;
+  gap: var(--space-4);
+  list-style: none;
+  min-width: 0;
+}
+
+.seat {
+  min-width: 0;
+  transition: opacity var(--dur) var(--ease-small);
+}
+.dimmed { opacity: .45; }
+
+.lift {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  transition: transform 450ms var(--ease-big);
+}
+.active .lift { transform: translateY(-12px); }
+
+.seat .arch { --w: 44px; }
+
+.label { display: flex; flex-direction: column; min-width: 0; padding-bottom: 2px; }
+.name {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-20);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.role {
+  font-size: var(--fs-16);
+  color: var(--dark-wood);
+  white-space: nowrap;
+}
+.dusk .role { color: var(--skintone); }
+
+.thinking { display: inline-flex; align-items: baseline; gap: 2px; }
+.dots { display: inline-flex; gap: 3px; margin-left: 2px; }
+.dots i {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  animation: think 1.2s var(--ease-small) infinite;
+}
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes think {
+  0%, 60%, 100% { opacity: .25; }
+  30% { opacity: 1; }
+}
+
+.end { position: relative; flex: none; }
+
+@media (max-width: 767px) {
+  .bench { min-height: 84px; gap: var(--space-3); padding: 14px 12px 10px; }
+  .seats { justify-content: space-between; gap: 8px; }
+  .lift { flex-direction: column; align-items: center; gap: 4px; }
+  .active .lift { transform: translateY(-8px); }
+  .label { align-items: center; }
+  .name { font-size: var(--fs-16); }
+  .role { display: none; }
+  .role:has(.thinking) { display: block; }
+  .seat .arch { --w: 34px; }
+}

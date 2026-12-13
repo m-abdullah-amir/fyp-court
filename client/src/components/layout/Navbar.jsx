@@ -10,12 +10,14 @@ import styles from './Navbar.module.css';
 
 const LINKS = [
   { href: '#how', label: 'How it works' },
-  { href: '#panel', label: 'The panel' },
-  { href: '#results', label: 'What you get' },
+  { href: '#verdict', label: 'The verdict' },
 ];
 
-/** Public sticky glass navbar. Gets more opaque after 8px of scroll; hamburger drawer on mobile. */
-export default function Navbar({ showLinks = true }) {
+/**
+ * Public sticky top bar. Transparent at the top, solid after 8px of scroll; menu drawer on mobile.
+ * `overlay` lets the page run up behind it (the landing sky).
+ */
+export default function Navbar({ showLinks = true, overlay = false }) {
   const { status } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -31,7 +33,7 @@ export default function Navbar({ showLinks = true }) {
   const authed = status === 'authed';
 
   return (
-    <header className={clsx(styles.header, scrolled && styles.scrolled)}>
+    <header className={clsx(styles.header, overlay && styles.overlay, scrolled && styles.scrolled)}>
       <nav className={clsx('container', styles.nav)} aria-label="Main">
         <Link to="/" className={styles.brand} aria-label="FYP Debate Panel home">
           <Logo />
@@ -62,7 +64,7 @@ export default function Navbar({ showLinks = true }) {
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
-            <Menu size={20} />
+            <Menu size={20} aria-hidden="true" />
           </button>
         </div>
       </nav>
@@ -120,7 +122,7 @@ function MobileDrawer({ open, onClose, authed, showLinks }) {
             <div className={styles.drawerHead}>
               <Logo />
               <button type="button" className={styles.menuButton} onClick={onClose} aria-label="Close menu">
-                <X size={20} />
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
             {showLinks && (

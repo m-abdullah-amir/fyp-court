@@ -6,7 +6,7 @@ import AgentAvatar from './AgentAvatar.jsx';
 import { AGENTS } from '../../lib/agents.js';
 import styles from './Stage.module.css';
 
-// Seat positions (percent of the stage box). Sage chairs from the top, behind the bench.
+// Seat positions (percent of the stage box). Titan chairs from the top, behind the bench.
 const SEATS = {
   judge: { x: 50, y: 13, size: 64 },
   advocate: { x: 13, y: 52, size: 72 },
@@ -27,7 +27,7 @@ function seatState(key, { status, activeKey, activePhase }) {
 
 /**
  * The round table (desktop). The active speaker's orb scales up with pulse rings and a light beam
- * runs from it toward the live transcript. During deliberation the debaters dim and Sage moves to
+ * runs from it toward the live transcript. During deliberation the debaters dim and Titan moves to
  * the centre of the table with orbiting sparks.
  */
 export default function Stage({ title, status, activeKey, activePhase }) {

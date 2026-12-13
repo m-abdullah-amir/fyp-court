@@ -17,7 +17,7 @@ import styles from './RerunModal.module.css';
 const lineFor = (title) => `\n${title.replace(/[.\s]+$/, '')}.`;
 
 /**
- * "Improve and re-run": the idea prefilled, Sage's improvements as chips that add themselves to the
+ * "Improve and re-run": the idea prefilled, Titan's improvements as chips that add themselves to the
  * problem text, then a fresh debate linked to this one (so the new verdict shows the score change).
  */
 export default function RerunModal({ open, onClose, idea, improvements = [], initialApplied, parentDebateId, parentScore }) {
@@ -68,7 +68,7 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
       size="lg"
       icon={RotateCcw}
       title="Improve and re-run"
-      description="Apply Sage's suggestions or edit the idea yourself, then run a fresh debate. The new verdict shows how the score changed."
+      description="Apply Titan's suggestions or edit the idea yourself, then run a fresh debate. The new verdict shows how the score changed."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>

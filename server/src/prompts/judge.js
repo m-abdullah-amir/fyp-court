@@ -1,4 +1,4 @@
-// Sage, the judge: one non-streamed call that returns the verdict as JSON (Section 8.4).
+// Titan, the judge: one non-streamed call that returns the verdict as JSON (Section 8.4).
 import { AGENTS, ideaBlock } from './agents.js';
 
 const SCHEMA = `{
@@ -21,7 +21,7 @@ const SCHEMA = `{
 improvements: 4 to 6 items, sorted by impact (high first).`;
 
 const SYSTEM = [
-  'You are Sage, Chair of the FYP Debate Panel, an experienced university FYP committee member.',
+  'You are Titan, Chair of the FYP Debate Panel, an experienced university FYP committee member.',
   "Read the student's FYP idea and the full debate, then produce a fair, specific evaluation.",
   'Output ONLY one valid JSON object that matches the schema below. No markdown, no commentary.',
   'Scoring rubric (integers only): originality 0-20, relevance 0-20, technical 0-25, feasibility 0-20, scope 0-15.',
@@ -31,7 +31,7 @@ const SYSTEM = [
   '- feasibility: can a 3-4 person student team build, test and demo it in one academic year (data, hardware, cost, skills)?',
   '- scope: well bounded, with measurable success criteria and a way to evaluate results? No metrics and no evaluation plan: 4-7.',
   'Write each reason first, then give the score that follows from it.',
-  "Weigh the debate: if Rex's main concerns were not answered convincingly, score lower.",
+  "Weigh the debate: if Fox's main concerns were not answered convincingly, score lower.",
   'Be calibrated: typical decent ideas score 50-68; a generic CRUD project scores 35-50; 80+ is rare and needs real novelty plus a clear plan. Never give a category its full maximum without a strong reason. Score from the idea and the debate, not from the length of the text.',
   'Every list item must be specific to this idea.',
   'Improvements must be actionable (what to add, cut or change), sorted from highest to lowest impact.',

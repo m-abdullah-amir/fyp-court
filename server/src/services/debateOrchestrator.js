@@ -1,5 +1,5 @@
 // Runs one whole debate inside a single streaming request:
-//   Round 1 (Nova, Rex, Atlas) -> Round 2 (Nova, Rex, Atlas) -> Sage's verdict.
+//   Round 1 (Valeria, Fox, Jude) -> Round 2 (Valeria, Fox, Jude) -> Titan's verdict.
 // Every step is written to the client as an SSE event and every message is saved as it completes.
 import { query } from '../db/pool.js';
 import { env } from '../config/env.js';

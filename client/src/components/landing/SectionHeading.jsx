@@ -1,20 +1,12 @@
-import { motion } from 'framer-motion';
-import { fadeUp, stagger } from '../../lib/motion.js';
-import styles from './Landing.module.css';
+import styles from './SectionHeading.module.css';
 
-/** Eyebrow + heading + one line of copy, fading up when scrolled into view. */
-export default function SectionHeading({ eyebrow, title, text, id }) {
+/** A short label, the section title and one line of copy. Static: sections never fade up on scroll. */
+export default function SectionHeading({ kicker, title, text, id }) {
   return (
-    <motion.div
-      className={styles.heading}
-      variants={stagger(0.08)}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.4 }}
-    >
-      <motion.span variants={fadeUp} className="eyebrow">{eyebrow}</motion.span>
-      <motion.h2 variants={fadeUp} id={id} className={styles.title}>{title}</motion.h2>
-      {text && <motion.p variants={fadeUp} className={styles.text}>{text}</motion.p>}
-    </motion.div>
+    <div className={styles.heading}>
+      {kicker && <p className={styles.kicker}>{kicker}</p>}
+      <h2 id={id} className={styles.title}>{title}</h2>
+      {text && <p className={styles.text}>{text}</p>}
+    </div>
   );
 }

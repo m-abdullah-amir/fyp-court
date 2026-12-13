@@ -1,21 +1,5 @@
 /* Shared keyframes. Everything animates transform/opacity only (never width, height, top or left). */
 
-@keyframes aurora-drift-a {
-  0%   { transform: translate3d(-10%, -6%, 0) scale(1); }
-  50%  { transform: translate3d(8%, 6%, 0) scale(1.12); }
-  100% { transform: translate3d(-4%, 10%, 0) scale(.95); }
-}
-@keyframes aurora-drift-b {
-  0%   { transform: translate3d(10%, 4%, 0) scale(1.05); }
-  50%  { transform: translate3d(-6%, -8%, 0) scale(.92); }
-  100% { transform: translate3d(4%, -2%, 0) scale(1.1); }
-}
-@keyframes aurora-drift-c {
-  0%   { transform: translate3d(0, 8%, 0) scale(.95); }
-  50%  { transform: translate3d(-10%, -4%, 0) scale(1.08); }
-  100% { transform: translate3d(8%, -10%, 0) scale(1); }
-}
-
 @keyframes shimmer {
   from { transform: translateX(-100%); }
   to   { transform: translateX(100%); }

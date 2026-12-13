@@ -24,7 +24,7 @@ export default function NotFound() {
             </div>
           </motion.div>
           <p className={styles.code}>404</p>
-          <h1 className={styles.title}>Even Rex couldn&apos;t find this page.</h1>
+          <h1 className={styles.title}>Even Fox couldn&apos;t find this page.</h1>
           <p className={styles.text}>
             He checked twice and asked who else already built it. The link may be old, or the page may have moved.
           </p>

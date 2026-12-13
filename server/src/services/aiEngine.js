@@ -13,7 +13,7 @@ import { PanelError } from './panelError.js';
 
 const CALL_TIMEOUT_MS = 45_000; // per provider call
 const MIN_ANSWER_CHARS = 20;
-const LABEL_WINDOW = 32; // hold back the first characters until a "Nova:" style label can be stripped
+const LABEL_WINDOW = 32; // hold back the first characters until a "Valeria:" style label can be stripped
 export const BUSY_MESSAGE = 'The AI panel is very busy right now. Please try again in a minute.';
 
 // Final clean-up of a finished answer: speaker label, markdown emphasis some models add anyway.
@@ -66,7 +66,7 @@ const closeSentence = (text) => {
 
 /**
  * Streams one agent answer. Tokens are forwarded as they arrive, except the first few characters,
- * which are held back briefly so a leading "Nova:" label can be removed before anyone sees it.
+ * which are held back briefly so a leading "Valeria:" label can be removed before anyone sees it.
  */
 async function streamAnswer(provider, messages, { seq, maxWords, send, signal }) {
   let raw = '';
@@ -150,14 +150,14 @@ export const aiEngine = {
             continue;
           }
           reason = failureReason(err, signal);
-          console.warn(`[ai] Sage: ${provider} failed (${reason})`);
+          console.warn(`[ai] Titan: ${provider} failed (${reason})`);
           break;
         }
         try {
           return { verdict: parseVerdict(raw), provider, model: PROVIDERS[provider].model };
         } catch (err) {
           reason = 'invalid_json';
-          console.warn(`[ai] Sage: ${provider} returned an unusable verdict (${err.message}), attempt ${attempt + 1}`);
+          console.warn(`[ai] Titan: ${provider} returned an unusable verdict (${err.message}), attempt ${attempt + 1}`);
         }
       }
 

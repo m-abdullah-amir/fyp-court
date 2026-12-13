@@ -1,65 +1,53 @@
-/* Design tokens: "Midnight Boardroom". Every colour, radius, shadow and timing lives here. */
+/* Design tokens: "The Courtyard". Every colour, size and timing lives here (motion also in lib/motion.js). */
 :root {
-  --bg-0: #070A14;
-  --bg-1: #0B1020;
-  --bg-2: #111833;
-  --surface: rgba(255, 255, 255, .04);
-  --surface-2: rgba(255, 255, 255, .07);
-  --surface-3: rgba(255, 255, 255, .10);
-  --border: rgba(255, 255, 255, .08);
-  --border-strong: rgba(255, 255, 255, .16);
-  --text: #E8ECF8;
-  --text-dim: #B4BDD9;
-  --muted: #8B93B0;
-  --primary: #7C5CFF;
-  --primary-2: #A78BFA;
-  --accent: #22D3EE;
-  --success: #34D399;
-  --warn: #FBBF24;
-  --danger: #F87171;
+  /* ---- Colour ---- */
+  --sky: #616F84;        /* sky on the landing page, Jude's room */
+  --skintone: #DCD1C7;   /* wall shade, bench, large text on rooms */
+  --wood: #917E71;       /* lines, shadows, disabled states. Never text */
+  --dark-wood: #685C54;  /* primary button, secondary text */
+  --limewash: #EEEAE4;   /* page background */
+  --paper: #FBF8F4;      /* inputs, verdict sheet, text on rooms */
+  --ink: #2A2421;        /* body text */
+  --olive: #56633F;      /* Valeria's room */
+  --terracotta: #9A4630; /* Fox's room */
+  --night: #232B3B;      /* Titan, dusk, deliberation */
 
-  /* Agents */
-  --nova: #34D399;
-  --rex: #FB7185;
-  --atlas: #FBBF24;
-  --sage: #A78BFA;
-  --sage-gold: #F5C76A;
+  /* Rooms by agent key (the server's colours are ignored on purpose). */
+  --advocate: var(--olive);
+  --skeptic: var(--terracotta);
+  --engineer: var(--sky);
+  --judge: var(--night);
 
-  /* Providers */
-  --gemini: #60A5FA;
-  --groq: #FB923C;
-  --openrouter: #F472B6;
-  --mock: #8B93B0;
+  /* ---- Type ---- */
+  --font-display: 'Marcellus', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Scale: 16, 20, 28, 44, 72, 128px */
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: clamp(1.375rem, 1rem + 1.2vw, 1.75rem);
+  --fs-44: clamp(1.875rem, 1.2rem + 2.6vw, 2.75rem);
+  --fs-72: clamp(2.75rem, 1.4rem + 5vw, 4.5rem);
+  --fs-128: clamp(4rem, 1.6rem + 9vw, 8rem);
 
-  --grad-brand: linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%);
-  --grad-sage: linear-gradient(135deg, #A78BFA 0%, #F5C76A 100%);
-
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 24px;
+  /* ---- Shape: the arch and the 4px rectangle (the primary button alone is a pill) ---- */
+  --arch: 999px 999px 0 0;
+  --radius: 4px;
   --radius-pill: 999px;
+  --line: 2px solid var(--ink);
+  --hairline: 1px solid var(--wood);
 
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 8px 30px -12px rgba(0, 0, 0, .6);
-  --shadow-2: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 60px -24px rgba(0, 0, 0, .75);
-  --shadow-glow: 0 0 0 1px rgba(124, 92, 255, .35), 0 10px 44px -10px rgba(124, 92, 255, .55);
-  --blur: saturate(140%) blur(18px);
-
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  /* ---- Motion (mirrors lib/motion.js) ---- */
+  --ease-big: cubic-bezier(.76, 0, .24, 1);   /* big movements, ~700 ms */
+  --ease-small: cubic-bezier(.22, 1, .36, 1); /* small responses, 150-250 ms */
   --dur-fast: 150ms;
-  --dur: 300ms;
-  --dur-slow: 600ms;
+  --dur: 220ms;
+  --dur-big: 700ms;
 
-  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
-  --font-body: 'Inter Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-
-  /* Layout */
+  /* ---- Layout ---- */
   --content-max: 1200px;
-  --gutter: clamp(16px, 4vw, 32px);
-  --header-h: 68px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-h: 64px;
 
-  /* Spacing scale (4px base) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -70,10 +58,138 @@
   --space-8: 64px;
   --space-9: 96px;
 
-  --z-bg: 0;
   --z-content: 1;
   --z-header: 50;
   --z-drawer: 80;
   --z-modal: 90;
   --z-toast: 100;
+  --z-door: 120;
+
+  /* ---- Theme roles: both themes define these, so shared parts (nav, buttons) work in either ---- */
+  --bg: var(--limewash);
+  --nav-bg: rgba(238, 234, 228, .97);
+  --nav-line: rgba(145, 126, 113, .45);
+  --btn-primary-bg: var(--dark-wood);
+  --btn-primary-fg: var(--paper);
+  --btn-primary-hover: var(--ink);
+  --btn-line: var(--ink);
+  --btn-line-fg: var(--ink);
+  --btn-line-hover-bg: var(--ink);
+  --btn-line-hover-fg: var(--paper);
+  --btn-disabled-bg: var(--wood);
+  --btn-disabled-fg: var(--paper);
+  --btn-glow: none;
+  --logo-mark: var(--dark-wood);
+  /* Page change: a lit arch rises over the old page (always drawn in night colours). */
+  --wipe: #211D2E;
+  --wipe-rim: #FFB347;
+
+  /* ---- Legacy aliases ----
+     Screens not yet redrawn in the Courtyard style still read these names. They map onto the
+     new palette (flat, no glow, no blur) and are deleted once every screen is migrated. */
+  --bg-0: var(--limewash);
+  --bg-1: var(--limewash);
+  --bg-2: var(--skintone);
+  --surface: var(--paper);
+  --surface-2: #F3EEE8;
+  --surface-3: var(--skintone);
+  --border: rgba(145, 126, 113, .45);
+  --border-strong: var(--wood);
+  --text: var(--ink);
+  --text-dim: var(--dark-wood);
+  --muted: var(--dark-wood);
+  --primary: var(--dark-wood);
+  --primary-2: var(--dark-wood);
+  --accent: var(--sky);
+  --success: var(--olive);
+  --warn: var(--dark-wood);
+  --danger: var(--terracotta);
+  --nova: var(--olive);
+  --rex: var(--terracotta);
+  --atlas: var(--sky);
+  --sage: var(--night);
+  --sage-gold: var(--skintone);
+  --gemini: var(--sky);
+  --groq: var(--terracotta);
+  --openrouter: var(--olive);
+  --mock: var(--wood);
+  --grad-brand: var(--dark-wood);
+  --grad-sage: var(--night);
+  --radius-sm: 4px;
+  --radius-lg: 4px;
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-glow: none;
+  --blur: none;
+  --ease-out: var(--ease-small);
+  --ease-in-out: var(--ease-big);
+  --dur-slow: 600ms;
+  --font-mono: var(--font-body);
+}
+
+/* ======================================================================================
+   "Courtyard after dark": a courtyard at night, lit by warm lamps. Set with
+   <html data-theme="night">. The landing page uses it now; the other screens move over next.
+   Contrast (WCAG AA) checked: text 15:1 and muted 9:1 on --bg; text on every room 6.5:1 or more;
+   every name colour 8:1 or more on --bg; --on-lamp on --lamp 10:1.
+   ====================================================================================== */
+:root[data-theme='night'] {
+  color-scheme: dark;
+
+  --bg: #14121C;
+  --panel: #211D2E;
+  --text: #F1E9DC;
+  --muted: #BDB3C4;
+  --lamp: #FFB347;       /* the main accent: lamp amber */
+  --on-lamp: #1C1204;    /* text on amber buttons */
+
+  /* Rooms (backgrounds) and names (text on dark), by agent key */
+  --room-advocate: #155C45; /* Valeria, emerald */
+  --room-skeptic: #8F321C;  /* Fox, ember */
+  --room-engineer: #1F4A85; /* Jude, blue */
+  --room-judge: #5A1E36;    /* Titan, wine */
+  --name-advocate: #5FD9A8;
+  --name-skeptic: #FF8A5C;
+  --name-engineer: #7DB8FF;
+  --name-judge: #F0C75E;
+
+  /* Score bands: 0-44, 45-64, 65-79, 80+ */
+  --band-low: var(--name-skeptic);
+  --band-mid: var(--lamp);
+  --band-good: var(--name-engineer);
+  --band-top: var(--name-advocate);
+
+  /* Scenery */
+  --sky-top: #09080F;
+  --sky-low: #1C1830;
+  --moon: #EFE6D6;
+  --star: #F1E9DC;
+  --wall: #1F1B2B;
+  --wall-deep: #17141F;
+  --wall-edge: #3A3350;
+  --stone: #2E2842;
+  --floor: #0E0C14;
+  --floor-top: #1A1624;
+  --doorway-dark: #0A090E;
+  --line-soft: rgba(241, 233, 220, .14);
+  --line-mid: rgba(241, 233, 220, .32);
+  --lamp-soft: rgba(255, 179, 71, .16);
+  --lamp-glow: rgba(255, 179, 71, .42);
+
+  /* Theme roles */
+  --nav-bg: rgba(20, 18, 28, .97);
+  --nav-line: var(--line-soft);
+  --btn-primary-bg: var(--lamp);
+  --btn-primary-fg: var(--on-lamp);
+  --btn-primary-hover: #FFC470;
+  --btn-line: var(--text);
+  --btn-line-fg: var(--text);
+  --btn-line-hover-bg: var(--text);
+  --btn-line-hover-fg: var(--bg);
+  --btn-disabled-bg: #3A3448;
+  --btn-disabled-fg: var(--muted);
+  --btn-glow: 0 12px 30px -10px rgba(255, 179, 71, .75);
+  --logo-mark: var(--lamp);
+  --hairline: 1px solid var(--line-soft);
+  --line: 2px solid var(--text);
 }

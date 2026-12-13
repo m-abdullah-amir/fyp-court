@@ -6,7 +6,7 @@ import styles from './RoundIndicator.module.css';
 const STATUS_TEXT = {
   idle: 'Getting ready',
   connecting: 'The panel is taking their seats...',
-  deliberating: 'Sage is deliberating',
+  deliberating: 'Titan is deliberating',
   verdict: 'Verdict',
   done: 'Verdict',
   error: 'Stopped',

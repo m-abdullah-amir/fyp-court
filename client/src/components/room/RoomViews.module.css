@@ -1,0 +1,111 @@
+/* Content inside a room. Text on rooms is paper; skintone only at 24px and above. */
+
+/* Every view fills the room between the top bar and the controls row. */
+.seating,
+.speech,
+.dusk {
+  position: absolute;
+  inset: var(--room-top) var(--room-side) var(--room-bottom);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---- Seating ---- */
+.seating { justify-content: center; gap: 14px; max-width: 1100px; }
+.plateLabel { font-size: var(--fs-20); color: var(--paper); }
+.nameplate {
+  font-size: var(--fs-72);
+  line-height: 1.05;
+  color: var(--skintone);
+  max-width: 22ch;
+  overflow-wrap: anywhere;
+}
+.caption { font-size: var(--fs-20); color: var(--paper); }
+
+/* ---- Speech ---- */
+.speech { max-width: 1100px; }
+
+.nameMask { overflow: hidden; padding-bottom: .04em; flex: none; }
+.name {
+  display: block;
+  font-size: clamp(2.75rem, min(10vh, 9vw), 8rem);
+  line-height: 1;
+  color: var(--skintone);
+}
+
+.role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: clamp(6px, 1.2vh, 12px);
+  font-size: var(--fs-20);
+  color: var(--paper);
+  flex: none;
+}
+.replies { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-16); }
+.strips { display: inline-flex; gap: 3px; }
+.strips i {
+  width: 22px;
+  height: 8px;
+  outline: 1px solid var(--paper);
+}
+
+.text {
+  --speech: clamp(24px, 14px + 1.1vw, 32px);
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: clamp(10px, 2.6vh, 28px);
+  max-width: 60ch;
+  overflow: hidden;
+  font-size: calc(var(--speech) * var(--scale, 1));
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--paper);
+  overflow-wrap: break-word;
+}
+.scrolls { overflow-y: auto; scrollbar-color: var(--skintone) transparent; }
+.thinking { color: var(--paper); }
+.cut { font-size: var(--fs-16); font-weight: 400; }
+
+.provider {
+  flex: none;
+  margin-top: 10px;
+  min-height: 1.5em;
+  font-size: var(--fs-16);
+  font-weight: 400;
+  color: var(--paper);
+  padding-right: var(--controls-w, 0px);
+}
+
+@media (max-height: 759px) and (min-width: 768px) {
+  .text { --speech: 24px; }
+}
+@media (max-width: 767px) {
+  .text { --speech: 19px; line-height: 1.5; }
+  .name { font-size: clamp(2.5rem, 12vw, 3.5rem); }
+  .role { font-size: var(--fs-16); }
+}
+
+/* ---- Dusk ---- */
+.dusk {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vw, 56px);
+}
+.titan { flex: none; }
+.titan .titanArch { --w: clamp(96px, 13vw, 170px); }
+.duskText { display: flex; flex-direction: column; min-width: 0; }
+.duskName { font-size: var(--fs-72); line-height: 1; color: var(--skintone); }
+.duskRole { margin-top: 6px; font-size: var(--fs-20); color: var(--paper); }
+.statusBox { min-height: 2.2em; margin-top: 18px; }
+.status { font-size: var(--fs-28); color: var(--paper); }
+.dusk .provider { padding-right: 0; }
+
+@media (max-width: 767px) {
+  .dusk { flex-direction: column; align-items: flex-start; justify-content: center; }
+  .titan .titanArch { --w: 88px; }
+  .status { font-size: var(--fs-20); }
+}

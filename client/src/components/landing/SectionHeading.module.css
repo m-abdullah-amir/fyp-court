@@ -1,0 +1,4 @@
+.heading { max-width: 760px; }
+.kicker { font-weight: 600; color: var(--lamp); margin-bottom: 12px; }
+.title { font-size: var(--fs-44); line-height: 1.1; }
+.text { margin-top: 16px; max-width: 58ch; font-size: var(--fs-20); line-height: 1.5; color: var(--muted); }

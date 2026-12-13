@@ -37,7 +37,7 @@ const group = (gap) => ({
 });
 
 /**
- * Sage's verdict: score gauge, category bars, four insight cards, improvements and the disclaimer.
+ * Titan's verdict: score gauge, category bars, four insight cards, improvements and the disclaimer.
  * `live` runs the full choreographed reveal (Debate Room); otherwise sections animate as they scroll
  * into view (detail page) without replaying the debate.
  */
@@ -74,7 +74,7 @@ export default function VerdictPanel({ verdict, parent, live = false, addedImpro
         <motion.div variants={rise} initial="hidden" animate="show">
           <Card className={styles.scoreCard} spotlight={false}>
             <span className="gradient-ring" aria-hidden="true" />
-            <p className="eyebrow">Sage&apos;s verdict</p>
+            <p className="eyebrow">Titan&apos;s verdict</p>
             <div className={styles.gaugeWrap}>
               <ScoreGauge
                 score={verdict.totalScore}
@@ -88,7 +88,7 @@ export default function VerdictPanel({ verdict, parent, live = false, addedImpro
             </div>
             <div className={styles.judgedBy}>
               <AgentAvatar agentKey="judge" size={26} state="active" />
-              <span>Judged by Sage</span>
+              <span>Judged by Titan</span>
               {verdict.provider && <ProviderBadge provider={verdict.provider} model={verdict.model} />}
             </div>
           </Card>

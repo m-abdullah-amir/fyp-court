@@ -1,0 +1,160 @@
+/* "How it works": three steps joined by a path of lamplight that draws itself as you scroll. */
+.section {
+  position: relative;
+  padding-block: clamp(72px, 9vw, 120px) clamp(32px, 4vw, 56px);
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(255, 179, 71, .06), transparent 70%),
+    var(--bg);
+}
+
+.walk { position: relative; margin-top: clamp(40px, 6vw, 72px); }
+.svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.ghostPath {
+  fill: none;
+  stroke: var(--line-mid);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 11;
+}
+.litPath {
+  fill: none;
+  stroke: var(--lamp);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(255, 179, 71, .8));
+}
+.probe { fill: none; stroke: none; }
+
+.steps {
+  position: relative;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 7vw, 96px);
+  padding-block: 40px;
+}
+
+/* Desktop: the lantern sways between two positions in a centre lane; text alternates sides. */
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(110px, 13%, 170px) minmax(0, 1fr);
+  align-items: start;
+}
+.lantern { grid-column: 2; grid-row: 1; justify-self: start; }
+.body { grid-column: 3; grid-row: 1; padding-left: clamp(8px, 2vw, 24px); }
+.flip .lantern { justify-self: end; }
+.flip .body { grid-column: 1; padding-left: 0; padding-right: clamp(8px, 2vw, 24px); justify-self: end; }
+
+/* The lantern: an arch that switches on when the light arrives. */
+.lantern {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 66px;
+  padding-top: 8px;
+  border-radius: var(--arch);
+  border: 2px solid var(--stone);
+  background: var(--doorway-dark);
+  transition: background-color 500ms var(--ease-small), border-color 500ms var(--ease-small), box-shadow 600ms var(--ease-small);
+}
+.num {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-28);
+  line-height: 1;
+  color: var(--muted);
+  transition: color 400ms var(--ease-small);
+}
+.step[data-lit] .lantern {
+  border-color: #FFD59A;
+  background: radial-gradient(80% 70% at 50% 35%, #FFD08A, var(--lamp) 55%, #E2892B);
+  box-shadow: 0 0 0 6px rgba(255, 179, 71, .12), 0 0 44px 10px rgba(255, 179, 71, .45);
+}
+.step[data-lit] .num { color: var(--on-lamp); }
+
+.body { max-width: 470px; }
+.title {
+  font-size: var(--fs-28);
+  color: var(--muted);
+  transition: color 500ms var(--ease-small);
+}
+.step[data-lit] .title { color: var(--text); }
+.text { margin-top: 10px; font-size: 1.0625rem; line-height: 1.6; color: var(--muted); }
+
+/* ---------- Step pictures ---------- */
+.ideaScene { display: grid; gap: 8px; margin-top: 22px; }
+.ideaLabel { font-weight: 600; font-size: var(--fs-16); }
+.ideaField {
+  display: block;
+  padding: 11px 14px;
+  line-height: 1.45;
+  border: 2px solid var(--line-mid);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+.ideaCaret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -.2em;
+  background: var(--lamp);
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.panelScene { list-style: none; display: flex; gap: 18px; margin-top: 22px; }
+.panelScene li { display: grid; justify-items: center; gap: 6px; }
+.miniArch {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 72px;
+  padding-top: 10px;
+  border-radius: var(--arch);
+  background: radial-gradient(100% 55% at 50% 12%, rgba(255, 204, 128, .38), transparent 75%), var(--room);
+  box-shadow: 0 0 26px -2px color-mix(in srgb, var(--name) 45%, transparent);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-28);
+  color: var(--text);
+}
+.miniName { font-family: var(--font-display); font-synthesis: none; color: var(--name); }
+
+.scoreScene { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-top: 18px; }
+.miniScore {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-72);
+  line-height: 1;
+  color: var(--text);
+}
+.miniOut { color: var(--muted); font-size: var(--fs-20); margin-left: -8px; }
+.miniStamp {
+  align-self: center;
+  padding: 4px 12px;
+  border: 3px solid var(--band-good);
+  border-radius: var(--radius);
+  color: var(--band-good);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-20);
+  transform: rotate(-4deg);
+}
+
+/* Phones and small tablets: lanterns on the left, the path runs straight down beside the text. */
+@media (max-width: 760px) {
+  .step,
+  .flip { grid-template-columns: 52px minmax(0, 1fr); column-gap: 20px; }
+  .lantern,
+  .flip .lantern { grid-column: 1; justify-self: start; }
+  .body,
+  .flip .body { grid-column: 2; padding: 0; justify-self: start; }
+}

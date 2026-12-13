@@ -1,0 +1,16 @@
+/* The arch that covers the screen during a page change: drawn at full size, scaled up from a
+   small doorway at the bottom centre. Width covers the screen; the round top clears the corners. */
+.wipe {
+  position: fixed;
+  left: -24px;
+  bottom: 0;
+  z-index: var(--z-door);
+  width: calc(100vw + 48px);
+  height: calc(100vh + 50vw + 48px);
+  border-radius: var(--arch);
+  background: var(--wipe);
+  box-shadow: 0 0 0 2px var(--wipe-rim), 0 0 70px 14px rgba(255, 179, 71, .35);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  pointer-events: none;
+}

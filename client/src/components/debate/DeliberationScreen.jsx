@@ -6,14 +6,14 @@ import { spring } from '../../lib/motion.js';
 import styles from './DeliberationScreen.module.css';
 
 const LINES = [
-  'Sage is weighing the arguments...',
+  'Titan is weighing the arguments...',
   'Scoring originality...',
   'Checking feasibility...',
-  'Comparing Nova and Rex...',
+  'Comparing Valeria and Fox...',
   'Writing improvements...',
 ];
 
-/** Sage "weighs the arguments": rotating status lines and a shimmering progress bar. */
+/** Titan "weighs the arguments": rotating status lines and a shimmering progress bar. */
 export default function DeliberationScreen({ judge }) {
   const [index, setIndex] = useState(0);
 
@@ -29,7 +29,7 @@ export default function DeliberationScreen({ judge }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8 }}
       transition={spring}
-      aria-label="Sage is deliberating"
+      aria-label="Titan is deliberating"
     >
       <div className={styles.orbWrap}>
         <span className={styles.orbits} aria-hidden="true">

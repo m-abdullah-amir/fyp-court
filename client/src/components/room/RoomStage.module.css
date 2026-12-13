@@ -1,0 +1,28 @@
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--paper);
+}
+
+.backgrounds,
+.contents,
+.layer,
+.content {
+  position: absolute;
+  inset: 0;
+}
+.layer { overflow: hidden; }
+
+/* Drawn at full size, scaled up from the seat (transform-origin at the bottom centre). */
+.arch {
+  position: absolute;
+  border-radius: 999px 999px 0 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.contents { z-index: 2; }
+.content { pointer-events: none; }
+.content > * { pointer-events: auto; }

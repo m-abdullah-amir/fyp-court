@@ -4,7 +4,7 @@
 export const AGENTS = {
   advocate: {
     key: 'advocate',
-    name: 'Nova',
+    name: 'Valeria',
     title: 'The Advocate',
     role: 'Advocate',
     color: '#34D399',
@@ -14,7 +14,7 @@ export const AGENTS = {
   },
   skeptic: {
     key: 'skeptic',
-    name: 'Rex',
+    name: 'Fox',
     title: 'The Skeptic',
     role: 'Skeptic',
     color: '#FB7185',
@@ -24,7 +24,7 @@ export const AGENTS = {
   },
   engineer: {
     key: 'engineer',
-    name: 'Atlas',
+    name: 'Jude',
     title: 'The Engineer',
     role: 'Engineer',
     color: '#FBBF24',
@@ -36,7 +36,7 @@ export const AGENTS = {
 
 export const JUDGE = {
   key: 'judge',
-  name: 'Sage',
+  name: 'Titan',
   title: 'Panel Chair',
   role: 'Judge',
   color: '#A78BFA',
@@ -50,8 +50,8 @@ export const TURNS = [
   { seq: 1, round: 1, agentKey: 'advocate', maxWords: 90, focus: 'the strongest reasons to consider this idea' },
   { seq: 2, round: 1, agentKey: 'skeptic', maxWords: 90, focus: 'the biggest risks and why it might not work' },
   { seq: 3, round: 1, agentKey: 'engineer', maxWords: 90, focus: 'feasibility for a student team in about 8 to 9 months' },
-  { seq: 4, round: 2, agentKey: 'advocate', maxWords: 80, replyTo: ['skeptic'], focus: 'reply to Rex, concede one fair point, then defend the idea' },
-  { seq: 5, round: 2, agentKey: 'skeptic', maxWords: 80, replyTo: ['engineer', 'advocate'], focus: 'reply to Atlas and Nova and sharpen your main concern' },
+  { seq: 4, round: 2, agentKey: 'advocate', maxWords: 80, replyTo: ['skeptic'], focus: 'reply to Fox, concede one fair point, then defend the idea' },
+  { seq: 5, round: 2, agentKey: 'skeptic', maxWords: 80, replyTo: ['engineer', 'advocate'], focus: 'reply to Jude and Valeria and sharpen your main concern' },
   { seq: 6, round: 2, agentKey: 'engineer', maxWords: 80, replyTo: ['advocate', 'skeptic'], focus: 'closing: name the 2 to 3 concrete changes that would make this a strong FYP' },
 ];
 
@@ -95,7 +95,7 @@ export function buildAgentMessages(turn, idea, transcript) {
 
   const system = [
     `You are ${agent.name}, ${agent.title}, on the FYP Debate Panel that evaluates university Final Year Project (FYP) ideas.`,
-    `The other panelists are ${others}. The judge, Sage, will score the idea after the debate.`,
+    `The other panelists are ${others}. The judge, Titan, will score the idea after the debate.`,
     agent.persona,
     'Rules:',
     '- Talk like a real person in a live panel discussion. Plain English. No markdown, no lists, no headings, no emojis.',
@@ -118,8 +118,8 @@ export function buildAgentMessages(turn, idea, transcript) {
   ];
 }
 
-// "Nova:", "**Rex (Skeptic):**", "Atlas -" ... at the very start of an answer.
-const LABEL_RE = /^\s*[*_"']*\s*(?:Nova|Rex|Atlas|Sage)(?:\s*\([^)]{0,30}\))?\s*[*_]*\s*[:\-–—]\s*[*_]*\s*/i;
+// "Valeria:", "**Fox (Skeptic):**", "Jude -" ... at the very start of an answer.
+const LABEL_RE = /^\s*[*_"']*\s*(?:Valeria|Fox|Jude|Titan)(?:\s*\([^)]{0,30}\))?\s*[*_]*\s*[:\-–—]\s*[*_]*\s*/i;
 
 /** Removes a leading speaker label that some models add, plus surrounding whitespace. */
 export function stripSpeakerLabel(text) {

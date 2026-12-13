@@ -1,0 +1,82 @@
+.section {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(64px, 8vw, 110px) 0;
+  background: linear-gradient(180deg, var(--bg), var(--sky-low));
+}
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(32px, 6vw, 96px);
+}
+.copy { padding-bottom: clamp(64px, 8vw, 110px); max-width: 680px; }
+.title { font-size: var(--fs-44); line-height: 1.1; }
+.text { margin-top: 16px; font-size: var(--fs-20); color: var(--muted); }
+.cta { margin-top: 28px; }
+
+/* Titan's doorway: wine room, gold initial, lamp glow. */
+.door {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: clamp(150px, 16vw, 210px);
+}
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 199, 94, .20), rgba(255, 179, 71, .06) 45%, transparent 68%);
+  animation: breathe 6s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { opacity: .85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.arch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding-top: 18%;
+  border: 8px solid var(--stone);
+  border-bottom: 0;
+  border-radius: var(--arch);
+  background:
+    radial-gradient(100% 55% at 50% 12%, rgba(255, 204, 128, .38), transparent 75%),
+    linear-gradient(180deg, var(--room-judge), color-mix(in srgb, var(--room-judge) 65%, #000));
+  box-shadow: 0 0 70px 6px rgba(240, 199, 94, .28);
+}
+.initial {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: clamp(64px, 7vw, 96px);
+  line-height: 1;
+  color: var(--name-judge);
+  text-shadow: 0 0 30px rgba(240, 199, 94, .45);
+}
+.spill {
+  width: 200%;
+  height: 70px;
+  clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(240, 199, 94, .22), transparent 90%);
+  border-top: 2px solid var(--wall-edge);
+}
+.plate {
+  position: absolute;
+  bottom: 18px;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  color: var(--name-judge);
+}
+
+@media (max-width: 760px) {
+  .inner { grid-template-columns: minmax(0, 1fr); }
+  .copy { padding-bottom: 0; }
+  .door { justify-self: start; width: 140px; }
+}

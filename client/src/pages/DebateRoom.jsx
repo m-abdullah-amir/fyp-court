@@ -1,240 +1,347 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, History as HistoryIcon, PenLine, RotateCcw, Square, Timer, Wifi } from 'lucide-react';
+import { Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
+import clsx from 'clsx';
 import Button from '../components/ui/Button.jsx';
-import Badge from '../components/ui/Badge.jsx';
 import Modal from '../components/ui/Modal.jsx';
-import EmptyState from '../components/ui/EmptyState.jsx';
-import Stage from '../components/debate/Stage.jsx';
-import OrbStrip from '../components/debate/OrbStrip.jsx';
-import Transcript from '../components/debate/Transcript.jsx';
-import RoundIndicator from '../components/debate/RoundIndicator.jsx';
-import DeliberationScreen from '../components/debate/DeliberationScreen.jsx';
+import Arch from '../components/courtyard/Arch.jsx';
+import Bench from '../components/courtyard/Bench.jsx';
+import RoomStage from '../components/room/RoomStage.jsx';
+import { DuskView, SeatingView, SpeechView } from '../components/room/RoomViews.jsx';
+import TranscriptDrawer from '../components/room/TranscriptDrawer.jsx';
 import RerunModal from '../components/debate/RerunModal.jsx';
 import FullDebate from '../components/debate/FullDebate.jsx';
 import VerdictPanel from '../components/verdict/VerdictPanel.jsx';
 import VerdictActions from '../components/verdict/VerdictActions.jsx';
-import { useDebateStream } from '../hooks/useDebateStream.js';
-import { useMediaQuery } from '../hooks/useMediaQuery.js';
+import { useDebateFeed } from '../hooks/useDebateFeed.js';
+import { useDebatePlayer } from '../hooks/useDebatePlayer.js';
+import { useFullscreen, useRoomKeys, useSoundToggle } from '../hooks/useRoomControls.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useUsage } from '../context/UsageContext.jsx';
 import { pendingDebate } from '../lib/debateSession.js';
+import { AGENTS, ROUND_LABELS, TURN_COUNT, turnFor } from '../lib/agents.js';
+import { sound } from '../lib/sound.js';
 import { formatElapsed, formatResetTime } from '../lib/format.js';
-import { EASE_OUT } from '../lib/motion.js';
+import { DUR, EASE_BIG, VERDICT } from '../lib/motion.js';
 import styles from './DebateRoom.module.css';
 
-const RUNNING = ['connecting', 'debating', 'deliberating'];
+const SHADOW_STEP_PX = 44; // how far the pergola shadow slides over one speech
+const EXPECTED_WORDS = 90; // a full speech; the slide stops early if the speech is shorter
 
-// A new navigation to /debate (e.g. "Improve and re-run" from this page) gets a fresh room.
+// A new navigation to /debate (for example "Improve and re-run") gets a fresh room.
 export default function DebateRoomPage() {
   const location = useLocation();
   return <DebateRoom key={location.key} />;
 }
 
 function DebateRoom() {
+  useDocumentTitle('Debate room');
   const navigate = useNavigate();
-  const isWide = useMediaQuery('(min-width: 1024px)');
   const { refresh: refreshUsage } = useUsage();
   const [launch] = useState(() => pendingDebate.peek());
-  const { state, buffers, start, cancel, onRevealStart, onRevealDone } = useDebateStream();
+  const { feed, buffers, start, cancel } = useDebateFeed();
+  const onCue = useCallback((scene) => {
+    if (scene === 'speech') sound.whoosh();
+  }, []);
+  const { view, begin, next, skipToVerdict, setSpeed } = useDebatePlayer({ feed, buffers, onCue });
+  const soundToggle = useSoundToggle();
+  const fullscreen = useFullscreen();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [rerunOpen, setRerunOpen] = useState(false);
   const [added, setAdded] = useState(() => new Set());
   const [now, setNow] = useState(Date.now());
+  const lastRoomRef = useRef(null);
 
-  const { status, idea, messages, rounds, round, verdict, parent, error } = state;
-  const running = RUNNING.includes(status);
-  const showVerdict = (status === 'verdict' || status === 'done') && verdict;
-  const active = messages.find((m) => m.seq === state.activeSeq);
+  const idea = feed.idea ?? launch?.idea;
+  const serverRunning = feed.status === 'connecting' || feed.status === 'streaming';
+  const playing = !['idle', 'verdict', 'error'].includes(view.scene);
 
-  // Start once. The short delay makes React StrictMode's mount/unmount/mount in development harmless.
+  // Start once. The short delay makes React StrictMode's mount/unmount/mount harmless.
   useEffect(() => {
     if (!launch) return undefined;
     const timer = setTimeout(() => {
       pendingDebate.take();
+      begin();
       start({ idea: launch.idea, parentDebateId: launch.parentDebateId ?? null });
     }, 50);
     return () => clearTimeout(timer);
-  }, [launch, start]);
+  }, [launch, begin, start]);
 
   // The daily allowance changes when a debate starts and when it ends.
   useEffect(() => {
-    if (status === 'debating' || status === 'done' || status === 'error') refreshUsage();
-  }, [status, refreshUsage]);
+    if (['streaming', 'done', 'error'].includes(feed.status)) refreshUsage();
+  }, [feed.status, refreshUsage]);
 
-  // Elapsed-time ticker.
+  // Elapsed time, shown in the transcript drawer.
   useEffect(() => {
-    if (!running) return undefined;
+    if (!playing) return undefined;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [running]);
+  }, [playing]);
 
-  // Closing or refreshing the tab mid-debate stops it: ask first.
+  // Closing or refreshing the tab while the panel is still writing stops the debate: ask first.
   useEffect(() => {
-    if (!running) return undefined;
+    if (!serverRunning) return undefined;
     const onBeforeUnload = (e) => {
       e.preventDefault();
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [running]);
+  }, [serverRunning]);
 
-  // When the verdict arrives, bring the top of the page into view for the reveal.
-  useEffect(() => {
-    if (showVerdict) window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [showVerdict]);
+  // ---- What the room shows ----
+  const room = useMemo(() => {
+    let nextRoom;
+    if (view.scene === 'dusk' || view.scene === 'verdict') nextRoom = { key: 'dusk', color: 'var(--night)', enter: 'fade' };
+    else if (view.scene === 'error') nextRoom = lastRoomRef.current ?? { key: 'seating', color: 'var(--dark-wood)', enter: 'none' };
+    else if (view.seq > 0 && view.scene !== 'seating') {
+      const { agentKey } = turnFor(view.seq);
+      nextRoom = { key: `s${view.seq}`, color: AGENTS[agentKey].color, enter: 'arch', from: agentKey };
+    } else nextRoom = { key: 'seating', color: 'var(--dark-wood)', enter: 'none' };
+    if (lastRoomRef.current?.key === nextRoom.key) return lastRoomRef.current;
+    lastRoomRef.current = nextRoom;
+    return nextRoom;
+  }, [view.scene, view.seq]);
 
-  // Once saved, the address becomes the debate's own page, so a refresh or a shared bookmark opens
-  // the saved verdict instead of an empty room. The router keeps showing this page until the next
-  // navigation (replaceState does not re-render), and history.state is kept for the router.
-  useEffect(() => {
-    if (status === 'done' && state.debateId) {
-      window.history.replaceState(window.history.state, '', `/debates/${state.debateId}`);
-    }
-  }, [status, state.debateId]);
+  const atDusk = room.key === 'dusk';
+  const turn = view.seq ? turnFor(view.seq) : null;
+  const round = view.scene === 'rebuttals' ? 2 : turn?.round ?? 1;
+  const activeKey = view.scene === 'speech' ? turn.agentKey : null;
+  const thinkingKey = view.scene === 'speech' && view.phase === 'waiting' ? activeKey : null;
 
-  if (!launch) {
+  const shownWords = view.phase === 'holding' ? EXPECTED_WORDS : Math.min(view.words, EXPECTED_WORDS);
+  const shadow = {
+    angle: round === 2 ? 55 : 35,
+    travel: view.scene === 'speech' ? (view.played.length + shownWords / EXPECTED_WORDS) * SHADOW_STEP_PX : view.played.length * SHADOW_STEP_PX,
+    visible: !atDusk,
+    instant: view.scene === 'rebuttals',
+  };
+
+  // Finished speeches: the transcript drawer and the screen-reader log.
+  const finished = useMemo(() => {
+    const seqs = [...view.played];
+    if (view.scene === 'speech' && view.phase === 'holding' && !seqs.includes(view.seq)) seqs.push(view.seq);
+    return seqs.map((seq) => {
+      const m = feed.messages[seq];
+      const t = turnFor(seq);
+      return {
+        seq,
+        round: t.round,
+        agentKey: t.agentKey,
+        text: buffers.get(seq).text.trim(),
+        provider: m?.provider,
+        model: m?.model,
+        fallback: m?.fallback,
+        cut: Boolean(m && !m.complete),
+      };
+    });
+  }, [view.played, view.scene, view.phase, view.seq, feed.messages, buffers]);
+
+  const renderContent = (key, { leaving }) => {
+    if (key === 'seating') return <SeatingView title={idea?.title} leaving={leaving} />;
+    if (key === 'dusk') return <DuskView judge={feed.judge} leaving={leaving} />;
+    const seq = Number(key.slice(1));
     return (
-      <div className="container page">
-        <EmptyState
-          title="No debate is running"
-          text="Refreshing the page stops a live debate. If one had started, it is in your history as Interrupted."
-          action={
-            <div className={styles.emptyActions}>
-              <Button to="/new" iconLeft={PenLine}>Start a new debate</Button>
-              <Button to="/history" variant="secondary" iconLeft={HistoryIcon}>View history</Button>
-            </div>
-          }
-        />
-      </div>
+      <SpeechView
+        seq={seq}
+        message={feed.messages[seq]}
+        buffers={buffers}
+        view={view}
+        leaving={leaving}
+        thinking={view.scene === 'speech' && view.seq === seq && view.phase === 'waiting'}
+      />
     );
-  }
+  };
 
-  const shownIdea = idea ?? launch.idea;
-  const elapsed = state.startedAt ? (state.finishedAt ?? now) - state.startedAt : 0;
+  // ---- Controls ----
+  const canNext = view.scene === 'speech' || view.scene === 'rebuttals';
+  const canCancel = serverRunning && playing;
+  const canSkip = feed.status === 'done' && ['seating', 'speech', 'rebuttals'].includes(view.scene);
+  const keyHandlers = useMemo(
+    () => ({ next: canNext ? next : undefined, fullscreen: fullscreen.toggle, sound: soundToggle.toggle }),
+    [canNext, next, fullscreen.toggle, soundToggle.toggle],
+  );
+  useRoomKeys(keyHandlers, Boolean(launch));
+
+  if (!launch) return <NoDebate />;
+
+  const progressLabel = {
+    seating: 'Taking their seats',
+    speech: turn ? `${ROUND_LABELS[turn.round]}, ${view.seq} of ${TURN_COUNT}` : '',
+    rebuttals: 'Rebuttals',
+    dusk: "Titan's verdict",
+    verdict: "Titan's verdict",
+    error: 'Debate stopped',
+    idle: '',
+  }[view.scene];
+
+  let speakerStatus = '';
+  if (activeKey) {
+    const a = AGENTS[activeKey];
+    speakerStatus = `${a.name}, ${a.title.toLowerCase()}, ${view.phase === 'waiting' ? 'is writing' : 'is speaking'}.`;
+  } else if (view.scene === 'dusk') speakerStatus = 'Titan is weighing the arguments.';
+  else if (view.scene === 'rebuttals') speakerStatus = 'Round 2: rebuttals.';
 
   function retry() {
-    start({ idea: shownIdea, parentDebateId: launch.parentDebateId ?? null });
+    begin();
+    start({ idea, parentDebateId: launch.parentDebateId ?? null });
   }
 
   function editIdea() {
-    sessionStorage.setItem('fyp.draft', JSON.stringify(shownIdea));
+    sessionStorage.setItem('fyp.draft', JSON.stringify(idea));
     navigate('/new');
   }
 
   function toggleImprovement(title) {
     setAdded((prev) => {
-      const next = new Set(prev);
-      if (next.has(title)) next.delete(title);
-      else next.add(title);
-      return next;
+      const nextSet = new Set(prev);
+      if (nextSet.has(title)) nextSet.delete(title);
+      else nextSet.add(title);
+      return nextSet;
     });
   }
 
-  return (
-    <div className={`container ${styles.page}`}>
-      <header className={styles.header}>
-        <div className={styles.headMain}>
-          <p className="eyebrow">{showVerdict ? 'Verdict' : 'Debate room'}</p>
-          <h1 className={styles.title}>{shownIdea.title}</h1>
-          <div className={styles.meta}>
-            <Badge size="sm" tone="primary">{shownIdea.domain}</Badge>
-            {launch.parentDebateId && <Badge size="sm" icon={RotateCcw}>Re-run</Badge>}
-          </div>
-        </div>
-        <div className={`${styles.headSide} no-print`}>
-          <RoundIndicator status={status} round={round} />
-          <span className={styles.elapsed} aria-label={`Elapsed time ${formatElapsed(elapsed)}`}>
-            <Timer size={14} aria-hidden="true" />
-            {formatElapsed(elapsed)}
-          </span>
-          {running && (
-            <Button variant="secondary" size="sm" iconLeft={Square} onClick={() => setConfirmCancel(true)}>
-              Cancel
-            </Button>
-          )}
-        </div>
-      </header>
+  const elapsed = feed.startedAt ? (feed.finishedAt && !playing ? feed.finishedAt : now) - feed.startedAt : 0;
 
-      <AnimatePresence mode="wait">
-        {showVerdict ? (
-          <motion.div
-            key="verdict"
-            className={styles.verdictView}
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: EASE_OUT }}
-          >
-            <div className="print-only">
-              <p>FYP Debate Panel verdict for "{shownIdea.title}" ({shownIdea.domain})</p>
+  return (
+    <main id="main" tabIndex={-1} className={styles.room} data-scene={view.scene}>
+      <RoomStage room={room} renderContent={renderContent} shadow={shadow}>
+        <header className={styles.topbar}>
+          <p className={clsx(styles.plate, view.scene === 'seating' && styles.plateHidden)}>{idea.title}</p>
+          <p className={styles.progress}>{progressLabel}</p>
+          <div className={styles.tools}>
+            {soundToggle.supported && (
+              <button
+                type="button"
+                className={styles.tool}
+                aria-pressed={soundToggle.on}
+                aria-label="Sound"
+                title={soundToggle.on ? 'Sound is on (M)' : 'Sound is off (M)'}
+                onClick={soundToggle.toggle}
+              >
+                {soundToggle.on ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
+              </button>
+            )}
+            {fullscreen.supported && (
+              <button
+                type="button"
+                className={styles.tool}
+                aria-pressed={fullscreen.active}
+                aria-label="Full screen"
+                title="Full screen (F)"
+                onClick={fullscreen.toggle}
+              >
+                {fullscreen.active ? <Minimize size={20} aria-hidden="true" /> : <Maximize size={20} aria-hidden="true" />}
+              </button>
+            )}
+            {canSkip ? (
+              <Button variant="room" size="sm" onClick={skipToVerdict}>Skip to verdict</Button>
+            ) : (
+              canCancel && <Button variant="room" size="sm" onClick={() => setConfirmCancel(true)}>Cancel</Button>
+            )}
+          </div>
+        </header>
+
+        {canNext && (
+          <div className={styles.controls}>
+            <div className={styles.speed} role="group" aria-label="Reading speed">
+              {[1, 2].map((n) => (
+                <button key={n} type="button" aria-pressed={view.speed === n} onClick={() => setSpeed(n)}>
+                  {n}x
+                </button>
+              ))}
             </div>
+            <button type="button" className={styles.next} onClick={next} aria-describedby="next-hint">
+              Next speaker <kbd className={styles.kbd}>Space</kbd>
+            </button>
+            <span id="next-hint" className="sr-only">
+              Press once to show the whole speech, again to move to the next speaker.
+            </span>
+          </div>
+        )}
+
+        <AnimatePresence>
+          {view.scene === 'error' && <RoomError key="error" error={feed.error} onRetry={retry} onEdit={editIdea} />}
+        </AnimatePresence>
+      </RoomStage>
+
+      <Bench activeKey={activeKey} thinkingKey={thinkingKey} dusk={atDusk}>
+        <button type="button" className={styles.transcriptBtn} onClick={() => setTranscriptOpen(true)}>
+          Transcript <span className={styles.count}>{finished.length}</span>
+        </button>
+      </Bench>
+
+      <AnimatePresence>
+        {view.scene === 'rebuttals' && (
+          <motion.div
+            key="rebuttals"
+            className={styles.rebuttals}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            aria-hidden="true"
+          >
+            <p className={styles.rebuttalsRound}>Round 2</p>
+            <p className={styles.rebuttalsTitle}>Rebuttals</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {view.scene === 'verdict' && feed.verdict && (
+        <motion.section
+          className={styles.sheetScroll}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: DUR.small }}
+          aria-label="Verdict"
+        >
+          <motion.div
+            className={styles.sheet}
+            initial={{ y: 80 }}
+            animate={{ y: 0 }}
+            transition={{ duration: VERDICT.sheetRise, ease: EASE_BIG }}
+          >
             <VerdictPanel
-              verdict={verdict}
-              parent={parent}
+              verdict={feed.verdict}
+              parent={feed.parent}
               live
               addedImprovements={added}
               onToggleImprovement={toggleImprovement}
             >
-              <VerdictActions
-                idea={shownIdea}
-                verdict={verdict}
-                addedCount={added.size}
-                ready={status === 'done'}
-                onRerun={() => setRerunOpen(true)}
-              />
+              <VerdictActions idea={idea} verdict={feed.verdict} addedCount={added.size} onRerun={() => setRerunOpen(true)} />
             </VerdictPanel>
+            <FullDebate messages={finished.map((e) => ({ ...e, content: e.text }))} />
+          </motion.div>
+        </motion.section>
+      )}
 
-            <FullDebate messages={messages} rounds={rounds} />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="room"
-            className={styles.room}
-            exit={{ opacity: 0, scale: 0.98, y: -12 }}
-            transition={{ duration: 0.45, ease: EASE_OUT }}
-          >
-            {isWide ? (
-              <div className={styles.stageCol}>
-                <Stage title={shownIdea.title} status={status} activeKey={active?.agentKey} activePhase={active?.phase} />
-              </div>
-            ) : (
-              <div className={styles.stripWrap}>
-                <OrbStrip status={status} activeKey={active?.agentKey} activePhase={active?.phase} />
-              </div>
-            )}
-            <div className={styles.transcriptCol}>
-              <Transcript
-                live
-                messages={messages}
-                rounds={rounds}
-                buffers={buffers}
-                onRevealStart={onRevealStart}
-                onRevealDone={onRevealDone}
-              >
-                {status === 'connecting' && (
-                  <motion.p key="connecting" className={styles.connecting} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    The panel is taking their seats...
-                  </motion.p>
-                )}
-                {status === 'deliberating' && <DeliberationScreen key="deliberation" judge={state.judge} />}
-                {status === 'error' && (
-                  <ErrorPanel key="error" error={error} onRetry={retry} onEdit={editIdea} />
-                )}
-              </Transcript>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Screen readers: who is speaking, and each speech once it has finished (not word by word). */}
+      <p className="sr-only" role="status">{speakerStatus}</p>
+      <div className="sr-only" role="log" aria-live="polite" aria-label="Finished speeches">
+        {finished.map((e) => (
+          <p key={e.seq}>
+            {AGENTS[e.agentKey].name}, {AGENTS[e.agentKey].title.toLowerCase()}: {e.text}
+          </p>
+        ))}
+      </div>
+
+      <TranscriptDrawer
+        open={transcriptOpen}
+        onClose={() => setTranscriptOpen(false)}
+        entries={finished}
+        meta={`${finished.length} of ${TURN_COUNT} speeches, ${formatElapsed(elapsed)} so far`}
+      />
 
       <Modal
         open={confirmCancel}
         onClose={() => setConfirmCancel(false)}
         size="sm"
-        icon={Square}
-        tone="danger"
         title="Stop this debate?"
-        description="The panel stops mid-sentence and the debate is saved as interrupted."
+        description="The panel stops where it is, and the debate is saved in your history as interrupted."
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmCancel(false)}>Keep going</Button>
@@ -251,68 +358,78 @@ function DebateRoom() {
         }
       />
 
-      {verdict && (
+      {feed.verdict && (
         <RerunModal
           open={rerunOpen}
           onClose={() => setRerunOpen(false)}
-          idea={shownIdea}
-          improvements={verdict.improvements}
+          idea={idea}
+          improvements={feed.verdict.improvements}
           initialApplied={added}
-          parentDebateId={state.debateId}
-          parentScore={verdict.totalScore}
+          parentDebateId={feed.debateId}
+          parentScore={feed.verdict.totalScore}
         />
       )}
-    </div>
+    </main>
   );
 }
 
-/** Calm, friendly error panel at the end of the (kept) partial transcript. Never shows raw errors. */
-function ErrorPanel({ error, onRetry, onEdit }) {
+/** Calm error panel in the room: what happened and what to do next. Never a raw error. */
+function RoomError({ error, onRetry, onEdit }) {
   const code = error?.code;
   let title = 'The debate stopped';
   let text = error?.message || 'Something went wrong. Please try again.';
   let canRetry = error?.retryable !== false;
-  let Icon = AlertTriangle;
 
   if (code === 'DAILY_LIMIT') {
-    title = 'That is all for today';
+    title = "That's all for today";
     text = `${error.message} The panel is back at ${formatResetTime(error.resetsAt)}.`;
     canRetry = false;
   } else if (code === 'DEBATE_RUNNING') {
     title = 'Another debate is still running';
-    text = 'Let it finish (or cancel it in the other tab), then try again.';
+    text = 'Let it finish, or cancel it in the other tab, then try again.';
   } else if (code === 'CANCELLED') {
     title = 'You stopped the debate';
   } else if (code === 'NETWORK_ERROR' || code === 'CONNECTION_LOST') {
-    Icon = Wifi;
     title = 'Connection lost';
   } else if (code === 'VALIDATION_ERROR') {
     title = 'The idea needs a fix';
-    text = 'Some fields are not valid. Edit the idea and try again.';
+    text = 'Some answers are not valid. Edit the idea and try again.';
     canRetry = false;
   }
 
   return (
     <motion.section
-      className={styles.errorPanel}
+      className={styles.error}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.35, ease: EASE_OUT }}
+      transition={{ duration: DUR.small }}
       role="alert"
     >
-      <span className={styles.errorIcon} aria-hidden="true">
-        <Icon size={22} />
-      </span>
-      <div className={styles.errorBody}>
-        <h2 className={styles.errorTitle}>{title}</h2>
-        <p className={styles.errorText}>{text}</p>
-        <div className={styles.errorActions}>
-          {canRetry && <Button iconLeft={RotateCcw} onClick={onRetry}>Try again</Button>}
-          <Button variant="secondary" iconLeft={PenLine} onClick={onEdit}>Edit the idea</Button>
-          <Button variant="ghost" iconLeft={HistoryIcon} to="/history">View history</Button>
-        </div>
+      <h2 className={styles.errorTitle}>{title}</h2>
+      <p className={styles.errorText}>{text}</p>
+      <div className={styles.errorActions}>
+        {canRetry && <Button onClick={onRetry}>Try again</Button>}
+        <Button variant="secondary" onClick={onEdit}>Edit the idea</Button>
+        <Button variant="ghost" to="/history">View history</Button>
       </div>
     </motion.section>
+  );
+}
+
+/** Reached by refreshing or opening /debate directly: an empty doorway and the way out. */
+function NoDebate() {
+  return (
+    <main id="main" tabIndex={-1} className={styles.empty}>
+      <Arch tone="empty" width={120} label="" />
+      <div className={styles.emptyText}>
+        <h1>No debate is running</h1>
+        <p>Refreshing the page stops a live debate. If one had started, it is in your history as interrupted.</p>
+        <div className={styles.emptyActions}>
+          <Button to="/new">Start a new debate</Button>
+          <Button to="/history" variant="secondary">View history</Button>
+        </div>
+      </div>
+    </main>
   );
 }

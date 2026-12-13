@@ -1,0 +1,59 @@
+.arch {
+  --w: 64px;
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: end center;
+  width: var(--w);
+  height: calc(var(--w) * 4 / 3);
+  border-radius: 999px 999px 0 0;
+  background: var(--fill);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+/* The initial sits low in the doorway, like a name carved above it seen from far away. */
+.initial {
+  position: relative;
+  padding-bottom: calc(var(--w) * .12);
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: calc(var(--w) * .62);
+  line-height: 1;
+  color: var(--paper);
+}
+
+/* Dusk: a dark shape with a lit doorway inside it. */
+.dusk { background: var(--night); }
+.doorway {
+  position: absolute;
+  inset: 18% 20% 0;
+  border-radius: 999px 999px 0 0;
+  background: var(--skintone);
+}
+.dusk .initial { color: var(--ink); }
+
+/* Lit: a skintone doorway glowing at dusk (Titan). */
+.lit { background: var(--skintone); }
+.lit .initial { color: var(--night); }
+
+/* A closed wooden door: two leaves and a line between them. */
+.closed {
+  background: var(--dark-wood);
+}
+.closed::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: var(--wood);
+}
+
+/* An empty doorway: the arch outlined on the wall, nothing inside. */
+.empty {
+  background: var(--skintone);
+  border: 3px solid var(--wood);
+  border-bottom: 0;
+}

@@ -1,0 +1,488 @@
+/* Landing hero: a courtyard at night, drawn entirely in CSS (no images).
+   Layers, back to front: sky (moon, stars) > wall with a slanted, tiled roofline > floor > doorways.
+   --px/--py (-0.5 to 0.5) come from the mouse and move each layer by a different amount. */
+.hero {
+  --px: 0;
+  --py: 0;
+  --door-w: clamp(104px, 10.5vw, 156px);
+  --door-gap: clamp(30px, 3.6vw, 56px);
+  --frame-w: clamp(5px, .55vw, 8px);
+  --wall-above: clamp(80px, 13svh, 150px);
+  --facade-pad: clamp(56px, 6vw, 110px);
+  --tile: #3A2634;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: max(640px, 100svh);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) 72%, var(--wall-deep) 100%);
+  color: var(--text);
+}
+/* Off screen: every ambient loop stops. */
+.hero[data-paused] * { animation-play-state: paused !important; }
+
+/* ---------- Sky ---------- */
+.sky { position: absolute; inset: 0 0 32% 0; z-index: -1; }
+.skyLayer {
+  position: absolute;
+  inset: -20px;
+  transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -8px), 0);
+  transition: transform 900ms var(--ease-small);
+}
+.moon {
+  position: absolute;
+  right: 11%;
+  top: 22%;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: inset -14px 8px 0 0 var(--moon), 0 0 60px 6px rgba(239, 230, 214, .10);
+  transform: rotate(-16deg);
+}
+.star {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--star);
+  opacity: var(--o);
+}
+.twinkle { animation: twinkle var(--t) ease-in-out var(--d) infinite; }
+@keyframes twinkle {
+  0%, 100% { opacity: var(--o); transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.4); }
+}
+
+/* ---------- Layout: copy on the left, the courtyard on the right ---------- */
+.layout {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr;
+  column-gap: calc(var(--facade-pad) + 28px); /* the facade overhangs the doorways on the left */
+  padding-top: calc(var(--header-h) + clamp(24px, 7svh, 84px));
+}
+.copy {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  max-width: 610px;
+  padding-bottom: 48px;
+}
+
+.headline {
+  font-size: clamp(2.5rem, 1.1rem + 5vw, 4.5rem);
+  line-height: 1.04;
+}
+/* Each word rises from behind its own mask. */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: .1em;
+  margin-bottom: -.1em;
+}
+.word { display: inline-block; }
+.lampWord { color: var(--lamp); }
+/* Once the words have risen the masks open, so the lamp glow is not cut off at their edges. */
+.risen .mask { overflow: visible; }
+.risen .lampWord { text-shadow: 0 0 32px rgba(255, 179, 71, .38); transition: text-shadow 600ms var(--ease-small); }
+
+.sub {
+  margin-top: 22px;
+  max-width: 50ch;
+  font-size: var(--fs-20);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.form { margin-top: clamp(24px, 4svh, 36px); }
+.label { display: block; margin-bottom: 10px; font-weight: 600; }
+.field { display: flex; gap: 10px; max-width: 610px; }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  border: 2px solid var(--line-mid);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1.0625rem;
+  transition: border-color var(--dur-fast) var(--ease-small), box-shadow var(--dur) var(--ease-small);
+}
+.input::placeholder { color: var(--muted); opacity: 1; }
+.input:hover { border-color: var(--muted); }
+.input:focus-visible {
+  outline: 3px solid var(--lamp);
+  outline-offset: 2px;
+  border-color: var(--lamp);
+  box-shadow: 0 0 34px -6px rgba(255, 179, 71, .55);
+}
+.go { flex: none; }
+.hint { margin-top: 12px; color: var(--muted); }
+.hint a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline 2px var(--lamp);
+  text-underline-offset: 5px;
+}
+
+/* ---------- The courtyard ---------- */
+.court {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+}
+.wallLayer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translate3d(calc(var(--px) * -26px), calc(var(--py) * -10px), 0);
+  transition: transform 900ms var(--ease-small);
+}
+/* Desktop: the facade starts just left of the doorways (with a corner pillar) and runs off the right
+   edge, so the roofline never crosses the copy. Skewing it slants the roofline; edges stay upright. */
+.wall {
+  position: absolute;
+  left: calc(-1 * var(--facade-pad));
+  right: -160vw;
+  top: calc(-1 * var(--wall-above));
+  bottom: -160px;
+  transform: skewY(-3.2deg);
+  transform-origin: 0 0;
+  background: linear-gradient(180deg, var(--wall-edge) 0 9px, var(--stone) 9px 13px, var(--wall) 13px, var(--wall-deep) 85%);
+}
+.wall::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(90deg, var(--wall-edge), var(--stone));
+}
+/* A row of roof tiles along the top edge. */
+.wall::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 12px;
+  background: radial-gradient(circle at 50% 100%, var(--tile) 0 10px, transparent 10.5px) 0 0 / 24px 12px repeat-x;
+}
+.floor {
+  position: absolute;
+  left: calc(-1 * var(--facade-pad));
+  right: -160vw;
+  top: calc(var(--door-w) * 1.5);
+  bottom: 0;
+  background: linear-gradient(180deg, var(--floor-top), var(--floor) 75%);
+  border-top: 2px solid var(--wall-edge);
+}
+
+.doorsLayer {
+  position: relative;
+  padding-bottom: clamp(20px, 3.5svh, 36px);
+  transform: translate3d(calc(var(--px) * -40px), calc(var(--py) * -10px), 0);
+  transition: transform 900ms var(--ease-small);
+}
+.doors {
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--door-gap);
+}
+.doorItem { position: relative; width: var(--door-w); }
+
+/* ---------- A doorway ---------- */
+.door {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-align: center;
+  color: var(--text);
+  border-radius: var(--radius);
+  -webkit-tap-highlight-color: transparent;
+}
+.door:focus-visible { outline: 3px solid var(--text); outline-offset: 8px; }
+
+.arch { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; }
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--arch);
+  border: var(--frame-w) solid var(--stone);
+  border-bottom: 0;
+  background: var(--doorway-dark);
+  transform-origin: 50% 100%;
+  transition: transform 450ms var(--ease-small), border-color 600ms var(--ease-small);
+}
+/* The room behind the door, warmed by a lamp from above. */
+.lit {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(100% 55% at 50% 12%, rgba(255, 204, 128, .40), transparent 75%),
+    linear-gradient(180deg, var(--room) 0%, color-mix(in srgb, var(--room) 68%, #000) 100%);
+  opacity: 0;
+}
+.bright {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 65% at 50% 30%, rgba(255, 214, 150, .34), transparent 75%);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-small);
+}
+.initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 16%;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: calc(var(--door-w) * .5);
+  line-height: 1;
+  color: #4A4262;
+  transition:
+    color 500ms var(--ease-small) 150ms,
+    text-shadow 500ms var(--ease-small) 150ms,
+    transform 450ms var(--ease-small);
+}
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--arch);
+  box-shadow:
+    0 0 56px 6px color-mix(in srgb, var(--name) 40%, transparent),
+    0 -16px 110px 20px rgba(255, 179, 71, .12);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  transition: opacity 500ms var(--ease-small), transform 450ms var(--ease-small);
+}
+/* Light spilling out of the doorway onto the floor. */
+.spill {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 190%;
+  height: clamp(100px, 16svh, 150px);
+  margin-left: -95%;
+  clip-path: polygon(28% 0, 72% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--name) 24%, transparent), transparent 88%);
+  opacity: 0;
+  transform-origin: 50% 0;
+  transition: transform 450ms var(--ease-small);
+}
+
+/* Switched on: a lamp-like flicker, then steady. */
+.door[data-lit] .lit,
+.door[data-lit] .spill { opacity: 1; animation: switchOn 700ms linear both; }
+.door[data-lit] .halo { opacity: .7; transition-delay: 250ms; }
+.door[data-lit] .frame { border-color: #3D3657; }
+.door[data-lit] .initial { color: var(--text); text-shadow: 0 2px 22px rgba(0, 0, 0, .4); }
+@keyframes switchOn {
+  0% { opacity: 0; }
+  10% { opacity: .85; }
+  18% { opacity: .1; }
+  30% { opacity: 1; }
+  40% { opacity: .55; }
+  54%, 100% { opacity: 1; }
+}
+
+/* Speaking (hover, focus or tap): it widens and brightens. */
+.door[aria-pressed='true'] .frame,
+.door[aria-pressed='true'] .halo { transform: scale(1.1, 1.03); }
+.door[aria-pressed='true'] .halo { opacity: 1; transition-delay: 0ms; }
+.door[aria-pressed='true'] .bright { opacity: 1; }
+.door[aria-pressed='true'] .initial { transform: scale(1.06); }
+.door[aria-pressed='true'] .spill { transform: scaleX(1.16); }
+
+.plate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 14px;
+}
+.name {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-20);
+  line-height: 1.2;
+  color: var(--muted);
+  transition: color 500ms var(--ease-small) 200ms;
+}
+.door[data-lit] .name { color: var(--name); }
+.role,
+.provider { color: var(--muted); line-height: 1.35; }
+.provider { font-size: var(--fs-16); }
+
+/* What the speaking panelist says (desktop: under the doorways; phones: inside the row). */
+.voice {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+  margin-top: 18px;
+  min-height: 2.9em;
+  max-width: calc(3 * var(--door-w) + 2 * var(--door-gap));
+  font-size: var(--fs-20);
+  line-height: 1.45;
+}
+.voiceName { font-family: var(--font-display); font-synthesis: none; }
+.rowLine { display: block; margin-top: 8px; font-size: 1.0625rem; line-height: 1.45; color: var(--text); }
+
+.typedWrap { display: inline-grid; }
+.typedGhost,
+.typed { grid-area: 1 / 1; }
+.typedGhost { visibility: hidden; }
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -.12em;
+  background: var(--lamp);
+  animation: blink 1s steps(1) infinite;
+}
+.caretDone { animation: blink 1s steps(1) 3, caretOut 1ms 3s forwards; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes caretOut { to { opacity: 0; } }
+
+/* ---------- Wall lantern between two doorways ---------- */
+.lamp {
+  position: absolute;
+  left: calc(-1 * var(--door-gap) / 2);
+  top: 7%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.lampGlow {
+  position: absolute;
+  left: -130px;
+  top: -118px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 179, 71, .30) 0%, rgba(255, 179, 71, .11) 36%, transparent 68%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-small);
+}
+.lampBracket {
+  position: absolute;
+  left: -1px;
+  top: -16px;
+  width: 2px;
+  height: 16px;
+  background: var(--wall-edge);
+}
+.lampBody {
+  position: absolute;
+  left: -8px;
+  top: 0;
+  width: 16px;
+  height: 22px;
+  border-radius: 8px 8px 3px 3px;
+  border: 2px solid #4A4262;
+  background: #2E2842;
+  transition: background-color 300ms, border-color 300ms, box-shadow 400ms;
+}
+.lamp[data-lit] .lampGlow { opacity: 1; animation: flicker 5.2s ease-in-out infinite; }
+.lamp[data-lit] .lampBody {
+  background: var(--lamp);
+  border-color: #FFD9A0;
+  box-shadow: 0 0 16px 4px rgba(255, 179, 71, .75);
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  17% { opacity: .84; }
+  21% { opacity: .97; }
+  46% { opacity: .9; }
+  51% { opacity: 1; }
+  73% { opacity: .8; }
+  77% { opacity: .96; }
+}
+/* Dust drifting up through the lamp light. */
+.mote {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #FFE2B0;
+  opacity: 0;
+}
+.lamp[data-lit] .mote { animation: drift var(--t) linear var(--d) infinite; }
+@keyframes drift {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  20% { opacity: .8; }
+  80% { opacity: .45; }
+  100% { opacity: 0; transform: translate3d(var(--dx), -76px, 0); }
+}
+
+/* ---------- Tablet: the courtyard moves under the copy ---------- */
+/* Tall desktop screens have room below the copy: the courtyard floor runs the full width. */
+@media (min-width: 961px) and (min-height: 820px) {
+  .floor { left: -160vw; }
+}
+
+@media (max-width: 960px) {
+  .wall { left: -160vw; transform-origin: 50% 0; }
+  .wall::after { display: none; }
+  .floor { left: -160vw; }
+  .hero {
+    --door-w: clamp(104px, 17vw, 150px);
+    --door-gap: clamp(28px, 5vw, 48px);
+    min-height: 0;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: calc(var(--wall-above) + 28px);
+  }
+  .copy { padding-bottom: 0; }
+  .court { justify-self: start; }
+}
+
+/* ---------- Phones: the doorways stack, each with its own line ---------- */
+@media (max-width: 640px) {
+  .hero { --door-w: 92px; --wall-above: 52px; }
+  .moon { display: none; }
+  .layout { padding-top: calc(var(--header-h) + 28px); row-gap: calc(var(--wall-above) + 40px); }
+  .field { flex-direction: column; }
+  .input { flex: none; }
+  .go { width: 100%; }
+  .court { justify-self: stretch; }
+  .wallLayer,
+  .doorsLayer { transform: none; }
+  .floor,
+  .spill,
+  .lamp { display: none; }
+  .doors { flex-direction: column; gap: 0; }
+  .doorItem { width: 100%; }
+  .door {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 18px;
+    padding-top: 18px;
+    text-align: left;
+    border-bottom: 2px solid var(--wall-edge);
+    border-radius: 0;
+  }
+  .door:focus-visible { outline-offset: 4px; }
+  .arch { width: var(--door-w); flex: none; }
+  .plate { align-items: flex-start; min-width: 0; padding: 0 0 14px; }
+}

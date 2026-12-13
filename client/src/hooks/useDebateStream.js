@@ -12,7 +12,7 @@ import { createTextBuffers } from '../lib/debateSession.js';
  * reads. So events go through a small queue that paces the *presentation*:
  *   - the next speaker starts only after the previous bubble has finished typing,
  *   - every speaker "thinks" for at least 600 ms,
- *   - Sage deliberates for at least 2.5 s before the verdict is revealed.
+ *   - Titan deliberates for at least 2.5 s before the verdict is revealed.
  * Tokens skip the queue and go straight into per-message text buffers (no React re-render);
  * only the bubble that is typing reads them (useTypewriter).
  */

@@ -1,34 +1,103 @@
-// The motion language (Section 11.6) as reusable Framer Motion presets.
+// The Courtyard motion language. Every duration and easing used by the UI lives here, so it can
+// be explained in one place. Framer Motion takes seconds; timers take milliseconds (the *_MS names).
+//
+// Rules: animate only transform and opacity; draw large shapes at their final size and scale them
+// up from small, so edges stay sharp; no idle loops (a thinking indicator during real waiting is ok).
+// Reduced motion: crossfades only, no shake or confetti, the final score is shown at once.
 
-export const EASE_OUT = [0.22, 1, 0.36, 1];
+/** Big movements: doors, takeovers, rooms. */
+export const EASE_BIG = [0.76, 0, 0.24, 1];
+/** Small responses: buttons, chips, menus. */
+export const EASE_SMALL = [0.22, 1, 0.36, 1];
 
-/** Spring pop: speech bubbles, modals, toasts, labels. */
-export const spring = { type: 'spring', stiffness: 380, damping: 26 };
-
-/** Page transition: fade + 12px slide up on enter (350 ms), quicker fade + 8px on exit (200 ms). */
-export const pageVariants = {
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE_OUT } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.2, ease: EASE_OUT } },
+export const DUR = {
+  fast: 0.15, // hover, press
+  small: 0.22, // small responses (150-250 ms)
+  route: 0.2, // route change: 200 ms fade with 8 px of movement
+  big: 0.7, // big movements
+  door: 0.8, // "Walk through the door": the start button grows into the room
+  dusk: 0.9, // the room fades to night before the verdict
 };
 
-/** Stagger in: children fade and slide up 16px, 70-100 ms apart. */
+/** 5.2 Speaker takeover, in seconds from the moment a new speaker takes the floor. */
+export const TAKEOVER = {
+  arch: 0, // an arch in the new colour rises from the speaker's seat (lasts DUR.big)
+  oldSpeechOut: 0.25, // the old speech lifts 24 px and fades
+  nameIn: 0.45, // the new name rises from below a mask
+  speechIn: 0.85, // the role appears and the speech begins
+  liftPx: 24,
+};
+export const TAKEOVER_SPEECH_MS = TAKEOVER.speechIn * 1000;
+
+/** 6.4 Pacing: the screen plays speeches at reading speed, whatever speed the server sends them. */
+export const PACING = {
+  wordsPerSecond: 4.5, // reveal speed at 1x (2x doubles it)
+  holdMs: 2500, // a finished speech stays up this long before the next speaker
+  seatingMs: 1500, // "The panel is taking their seats..." before the first speaker
+  seatStaggerMs: 80, // the three seats rise 80 ms apart
+  rebuttalsTitleMs: 1200, // full-screen night title before round 2
+  minDeliberationMs: 2500, // Titan's status lines show for at least this long
+  statusLineMs: 900, // each deliberation status line
+};
+
+/** 5.3 Verdict at dusk. */
+export const VERDICT = {
+  sheetRise: 0.7,
+  scoreCountMs: 1600, // the score counts up from 0
+  holdBeforeStampMs: 200,
+  stamp: 0.18, // scale 1.6 -> 1, rotate -8deg -> -4deg
+  shakePx: 4,
+  rowStaggerMs: 120, // category rows fill like a marking sheet
+};
+
+/** 5.4 New debate: one question per screen. */
+export const QUESTION = { duration: 0.22, offsetPx: 40 };
+
+// ---- Framer Motion presets ----
+
+/** Route change: 200 ms fade with 8 px of movement. */
+export const pageVariants = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: DUR.route, ease: EASE_SMALL } },
+  exit: { opacity: 0, y: -8, transition: { duration: DUR.route, ease: EASE_SMALL } },
+};
+
+/** Small spring-free response used by menus, toasts and modals. */
+export const small = { duration: DUR.small, ease: EASE_SMALL };
+export const big = { duration: DUR.big, ease: EASE_BIG };
+
+// ---- Legacy presets (screens not yet redrawn still import these) ----
+export const EASE_OUT = EASE_SMALL;
+export const spring = small;
 export const stagger = (gap = 0.08, delay = 0) => ({
   hidden: {},
   show: { transition: { staggerChildren: gap, delayChildren: delay } },
 });
-
 export const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } },
-};
-
-export const fadeIn = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: 0.4, ease: EASE_OUT } },
+  show: { opacity: 1, transition: small },
+};
+export const fadeIn = fadeUp;
+export const popIn = fadeUp;
+
+// ---- Courtyard after dark ----
+
+/** Landing: the courtyard switches on. Seconds for Framer Motion, *Ms for timers. */
+export const NIGHT = {
+  headlineDelay: 0.25, // first headline word starts rising
+  wordStagger: 0.07,
+  wordRise: 0.9,
+  firstLightMs: 900, // the first doorway switches on
+  lightGapMs: 450, // then one by one
+  foxLineAfterMs: 650, // after the last doorway lights, Fox types his question once
+  typeMsPerChar: 30,
 };
 
-export const popIn = {
-  hidden: { opacity: 0, scale: 0.92 },
-  show: { opacity: 1, scale: 1, transition: spring },
-};
+/** Lit path ("How it works"): smoothing for the scroll-drawn line. */
+export const PATH_SPRING = { stiffness: 140, damping: 30, mass: 0.4 };
+
+/** Page change: a lit arch grows from a doorway at the bottom of the screen, then dissolves into the new page. */
+export const WIPE = { cover: 0.55, reveal: 0.42, fromScale: 0.06 };
+
+/** Verdict stamp sparks. */
+export const SPARKS = { count: 14, duration: 0.7, distance: [40, 110] };

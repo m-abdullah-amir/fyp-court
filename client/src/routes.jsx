@@ -15,8 +15,8 @@ const DebateRoom = lazy(() => import('./pages/DebateRoom.jsx'));
 const History = lazy(() => import('./pages/History.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
-// Logged-in pages share one key so the app shell (top bar) stays put and only its content animates.
-const APP_PATHS = ['/new', '/debate', '/history', '/debates'];
+// Logged-in pages share one key (the debate room is full screen and stands alone) so the app shell (top bar) stays put and only its content animates.
+const APP_PATHS = ['/new', '/history', '/debates'];
 const isAppPath = (pathname) => APP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 const page = (element) => (
@@ -35,9 +35,9 @@ export default function AppRoutes() {
         <Route path="/" element={page(<Landing />)} />
         <Route path="/login" element={page(<Login />)} />
         <Route path="/signup" element={page(<Signup />)} />
+        <Route path="/debate" element={page(<ProtectedRoute><DebateRoom /></ProtectedRoute>)} />
         <Route element={page(<ProtectedRoute><AppShell /></ProtectedRoute>)}>
           <Route path="/new" element={<NewDebate />} />
-          <Route path="/debate" element={<DebateRoom />} />
           <Route path="/history" element={<History />} />
         </Route>
         <Route path="*" element={page(<NotFound />)} />

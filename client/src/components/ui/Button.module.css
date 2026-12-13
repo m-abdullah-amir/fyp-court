@@ -1,3 +1,5 @@
+/* Buttons. The primary button alone is a pill; everything else is a 4px rectangle.
+   They lift on hover and press down on click. Colours come from theme roles (see tokens.css). */
 .btn {
   position: relative;
   display: inline-flex;
@@ -5,90 +7,100 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
   font-weight: 600;
-  font-size: .95rem;
-  letter-spacing: -0.005em;
+  font-size: var(--fs-16);
   line-height: 1;
   white-space: nowrap;
-  isolation: isolate;
-  overflow: hidden;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    transform 100ms var(--ease-out),
-    box-shadow 200ms var(--ease-out),
-    background-color 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    color 200ms var(--ease-out),
-    opacity 200ms;
+    transform var(--dur-fast) var(--ease-small),
+    box-shadow var(--dur) var(--ease-small),
+    background-color var(--dur) var(--ease-small),
+    border-color var(--dur) var(--ease-small),
+    color var(--dur) var(--ease-small),
+    opacity var(--dur);
 }
-.btn:focus-visible { border-radius: var(--radius-pill); }
 
 .label { display: inline-flex; align-items: center; gap: 8px; }
-.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.98); box-shadow: none; transition-duration: 80ms; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled):not(:active) { transform: translateY(-2px); }
+}
 
 /* Sizes */
-.sm { min-height: 36px; padding: 0 14px; font-size: .85rem; }
+.sm { min-height: 38px; padding: 0 14px; }
 .md { min-height: 44px; padding: 0 20px; }
-.lg { min-height: 54px; padding: 0 28px; font-size: 1.02rem; }
-.iconOnly.sm { width: 36px; padding: 0; }
+.lg { min-height: 56px; padding: 0 30px; font-size: var(--fs-20); }
+.iconOnly.sm { width: 38px; padding: 0; }
 .iconOnly.md { width: 44px; padding: 0; }
 @media (pointer: coarse) { .sm { min-height: 44px; } .iconOnly.sm { width: 44px; } }
 
-/* Primary: brand gradient, glow on hover, a sheen sweeps across */
+/* Primary: the one pill (dark wood by day, lamp amber at night). */
 .primary {
-  color: #fff;
-  background: var(--grad-brand);
-  box-shadow: 0 10px 28px -12px rgba(124, 92, 255, .8), inset 0 1px 0 rgba(255, 255, 255, .25);
-}
-.primary::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent);
-  transform: translateX(-120%) skewX(-20deg);
-  pointer-events: none;
-  z-index: -1;
+  border-radius: var(--radius-pill);
+  color: var(--btn-primary-fg);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
 }
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
-    box-shadow: var(--shadow-glow), inset 0 1px 0 rgba(255, 255, 255, .3);
+    background: var(--btn-primary-hover);
+    border-color: var(--btn-primary-hover);
+    box-shadow: var(--btn-glow);
   }
-  .primary:hover:not(:disabled)::after { animation: sheen 950ms var(--ease-out); }
 }
 
-/* Secondary: glass */
+/* Secondary: a 2px outline in the text colour. */
 .secondary {
+  color: var(--btn-line-fg);
+  background: transparent;
+  border-color: var(--btn-line);
+}
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) { background: var(--btn-line-hover-bg); color: var(--btn-line-hover-fg); }
+}
+
+/* Ghost: text with an underline on hover. */
+.ghost {
   color: var(--text);
-  background: var(--surface-2);
-  border-color: var(--border-strong);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
+  background: transparent;
+  padding-inline: 8px;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 6px;
 }
 @media (hover: hover) {
-  .secondary:hover:not(:disabled) { background: var(--surface-3); border-color: rgba(255, 255, 255, .26); }
+  .ghost:hover:not(:disabled) { text-decoration-color: currentColor; }
 }
 
-/* Ghost */
-.ghost { color: var(--text-dim); background: transparent; }
-@media (hover: hover) {
-  .ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
-}
-
-/* Danger */
+/* Danger: terracotta. */
 .danger {
-  color: #FECACA;
-  background: rgba(248, 113, 113, .14);
-  border-color: rgba(248, 113, 113, .38);
+  color: var(--paper);
+  background: var(--terracotta);
+  border-color: var(--terracotta);
 }
 @media (hover: hover) {
-  .danger:hover:not(:disabled) { background: rgba(248, 113, 113, .24); box-shadow: 0 10px 30px -14px rgba(248, 113, 113, .7); }
+  .danger:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
 }
 
-.btn:disabled { opacity: .5; box-shadow: none; }
+/* On a coloured room: paper outline. */
+.room {
+  color: var(--paper);
+  background: transparent;
+  border-color: var(--paper);
+}
+@media (hover: hover) {
+  .room:hover:not(:disabled) { background: var(--paper); color: var(--ink); }
+}
+
+/* Disabled: wood by day, dim stone at night. */
+.btn:disabled { opacity: 1; color: var(--btn-disabled-fg); background: var(--btn-disabled-bg); border-color: var(--btn-disabled-bg); }
+.ghost:disabled { background: transparent; color: var(--muted); }
+
+/* At night the primary's focus ring uses the text colour (its own text is dark). */
+:global([data-theme='night']) .primary:focus-visible { outline-color: var(--text); }
 .block { width: 100%; }
 
 .loading .label { visibility: hidden; }
