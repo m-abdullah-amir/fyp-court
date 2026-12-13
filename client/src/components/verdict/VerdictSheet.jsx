@@ -168,7 +168,7 @@ export default function VerdictSheet({
               {play && stamped && (
                 // The stamp's impact: a ring of its colour pushed out from where it lands.
                 <m.span
-                  className={clsx(styles.impact, styles[`band_${band}`])}
+                  className={clsx(styles.stampRing, styles[`band_${band}`])}
                   aria-hidden="true"
                   initial={{ opacity: 0, scale: 1, rotate: -4 }}
                   animate={{ opacity: [0, 0.9, 0], scale: [1, 1, 1.35] }}

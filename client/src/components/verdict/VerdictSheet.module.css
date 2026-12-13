@@ -87,7 +87,7 @@
   white-space: nowrap;
   box-shadow: 0 0 26px -6px var(--band), inset 0 0 18px -8px var(--band);
 }
-.impact {
+.stampRing {
   position: absolute;
   inset: 0;
   border: 2px solid var(--band);
@@ -250,5 +250,5 @@ label.improveLabel:hover { background: var(--panel-2); }
 /* Paper: a plain white sheet, none of the lamplight. */
 @media print {
   .sheet { background: #fff; }
-  .relight, .impact, .ember { display: none; }
+  .relight, .stampRing, .ember { display: none; }
 }
