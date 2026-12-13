@@ -26,7 +26,7 @@ export default function IdeaFields({ values, errors = {}, onChange, onBlur, idPr
       <Input
         {...bind('title')}
         label="Project title"
-        placeholder="Smart Attendance using Face Recognition"
+        placeholder="e.g. Smart campus attendance"
         maxLength={IDEA_RULES.title.max + 20}
         autoComplete="off"
       />

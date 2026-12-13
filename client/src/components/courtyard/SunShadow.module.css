@@ -8,7 +8,8 @@
 }
 .hidden { opacity: 0; }
 
-/* Oversized so the rotated layer always covers the room. Black at 10%, hard edges, no blur. */
+/* Lamplight through a wooden lattice: one oversized layer of soft diagonal bars, moved with
+   transform only. Oversized so the rotated layer always covers the room. */
 .slats {
   position: absolute;
   left: 50%;
@@ -18,8 +19,8 @@
   margin: -150vmax 0 0 -150vmax;
   background: repeating-linear-gradient(
     90deg,
-    rgba(0, 0, 0, .1) 0 clamp(28px, 3.4vw, 52px),
-    transparent clamp(28px, 3.4vw, 52px) clamp(84px, 10vw, 150px)
+    rgba(0, 0, 0, .11) 0 clamp(24px, 3vw, 44px),
+    rgba(0, 0, 0, 0) calc(clamp(24px, 3vw, 44px) + 10px) clamp(84px, 10vw, 150px)
   );
   will-change: transform;
   /* Slow, even slide while a speech is revealed (the travel updates word by word). */

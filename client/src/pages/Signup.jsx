@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowRight, CircleAlert } from 'lucide-react';
 import clsx from 'clsx';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
@@ -16,7 +16,7 @@ import {
 } from '../lib/validators.js';
 import styles from './Auth.module.css';
 
-const STRENGTH_COLORS = ['var(--danger)', 'var(--danger)', 'var(--warn)', 'var(--accent)', 'var(--success)'];
+const STRENGTH_COLORS = ['var(--band-low)', 'var(--band-low)', 'var(--band-mid)', 'var(--band-good)', 'var(--band-top)'];
 
 export default function Signup() {
   const { signup, status } = useAuth();
@@ -83,16 +83,16 @@ export default function Signup() {
 
   return (
     <AuthLayout>
-      <motion.div
+      <m.div
         className={clsx(styles.card, shaking && styles.shake)}
         onAnimationEnd={onAnimationEnd}
-        animate={{ opacity: leaving ? 0 : 1, y: leaving ? -10 : 0, scale: leaving ? 0.98 : 1 }}
+        animate={{ opacity: leaving ? 0 : 1, y: leaving ? -10 : 0 }}
         transition={{ duration: 0.24 }}
       >
         <div className={styles.head}>
-          <span className="eyebrow">Free, no card needed</span>
+          <span className={styles.kicker}>Free, no card needed</span>
           <h1 className={styles.title}>Create your account</h1>
-          <p>Your debates and verdicts are saved so you can come back to them.</p>
+          <p className={styles.lede}>Your debates and verdicts are saved so you can come back to them.</p>
         </div>
 
         {formError && (
@@ -164,7 +164,7 @@ export default function Signup() {
         <p className={styles.alt}>
           Already have an account? <Link to="/login" state={location.state}>Log in</Link>
         </p>
-      </motion.div>
+      </m.div>
     </AuthLayout>
   );
 }

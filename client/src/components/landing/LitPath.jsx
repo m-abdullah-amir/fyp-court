@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
+import { m, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
 import clsx from 'clsx';
 import SectionHeading from './SectionHeading.jsx';
 import { AGENTS, DEBATERS } from '../../lib/agents.js';
@@ -103,7 +103,7 @@ export default function LitPath() {
         <div className={styles.walk}>
           <svg className={styles.svg} width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w || 1} ${geo.h || 1}`} aria-hidden="true">
             <path d={geo.d} className={styles.ghostPath} />
-            <motion.path ref={pathRef} d={geo.d} className={styles.litPath} style={{ pathLength: reduced ? 1 : progress }} />
+            <m.path ref={pathRef} d={geo.d} className={styles.litPath} style={{ pathLength: reduced ? 1 : progress }} />
             <path ref={measureRef} className={styles.probe} />
           </svg>
 

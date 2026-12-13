@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import clsx from 'clsx';
 import Button from '../ui/Button.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -166,7 +166,7 @@ export default function CourtyardHero() {
             <span aria-hidden="true">
               {words.map((w, i) => [
                 <span key={`${i}-${w}`} className={styles.mask}>
-                  <motion.span
+                  <m.span
                     className={clsx(styles.word, i >= words.length - LAMP_WORDS && styles.lampWord)}
                     initial={{ y: '115%' }}
                     animate={{ y: 0 }}
@@ -174,24 +174,25 @@ export default function CourtyardHero() {
                     onAnimationComplete={i === words.length - 1 ? () => setRisen(true) : undefined}
                   >
                     {w}
-                  </motion.span>
+                  </m.span>
                 </span>,
                 i < words.length - 1 ? ' ' : null,
               ])}
             </span>
           </h1>
 
-          <motion.p
+          {/* Readable from the first frame (it is the page's largest text): it only settles into place. */}
+          <m.p
             className={styles.sub}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.85 }}
+            initial={{ y: 10 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3, ease: EASE_SMALL }}
           >
             Valeria argues for your idea, Fox looks for the holes and Jude checks it can be built.
             Then Titan scores it out of 100. Free, live, in about two minutes.
-          </motion.p>
+          </m.p>
 
-          <motion.form
+          <m.form
             className={styles.form}
             onSubmit={onSubmit}
             initial={{ opacity: 0 }}
@@ -219,7 +220,7 @@ export default function CourtyardHero() {
                 <>Free. You make an account first, and your title comes with you. <Link to="/login">Log in</Link></>
               )}
             </p>
-          </motion.form>
+          </m.form>
         </div>
 
         <div ref={courtRef} className={styles.court}>

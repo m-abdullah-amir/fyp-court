@@ -74,3 +74,9 @@ html[data-tab-hidden='true'] *::after {
     animation-iteration-count: infinite !important;
   }
 }
+
+/* A lamp breathing: used by loaders and the thinking seat. */
+@keyframes lamp-breathe {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}

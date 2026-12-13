@@ -6,7 +6,7 @@ html {
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + 16px);
   background: var(--bg);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
@@ -40,24 +40,26 @@ h1 { font-size: var(--fs-44); }
 h2 { font-size: var(--fs-28); }
 h3 { font-size: var(--fs-20); }
 
-p { margin: 0; text-wrap: pretty; }
+p { margin: 0; } /* no text-wrap: pretty: on a long page it costs a second layout pass */
 a { color: inherit; text-decoration: none; }
 img, svg { display: block; max-width: 100%; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 button:disabled { cursor: not-allowed; }
 ul, ol { margin: 0; padding: 0; }
-::selection { background: var(--skintone); color: var(--ink); }
-[data-theme='night'] ::selection { background: var(--lamp); color: var(--on-lamp); }
+::selection { background: var(--lamp); color: var(--on-lamp); }
 
 /* Focus: a 3px outline in the current text colour, on every interactive element. */
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
 }
+/* Headings only receive focus from script (after a page change); they are not controls, so no ring. */
+h1[tabindex='-1']:focus-visible,
+h2[tabindex='-1']:focus-visible,
+main[tabindex='-1']:focus-visible { outline: none; }
 
-* { scrollbar-width: thin; scrollbar-color: var(--wood) transparent; }
-[data-theme='night'] * { scrollbar-color: var(--stone) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--stone) transparent; }
 
 /* ---------- Utilities ---------- */
 .container {
@@ -98,16 +100,6 @@ ul, ol { margin: 0; padding: 0; }
   font-size: var(--fs-16);
   color: var(--muted);
 }
-
-/* Legacy utility names from the old theme, flattened until those screens are redrawn. */
-.gradient-text { color: inherit; }
-.mono { font-variant-numeric: tabular-nums; }
-.glass {
-  background: var(--paper);
-  border: var(--hairline);
-  border-radius: var(--radius);
-}
-.gradient-ring { display: none; }
 
 .page {
   flex: 1;

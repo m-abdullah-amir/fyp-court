@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import clsx from 'clsx';
 import Arch from '../courtyard/Arch.jsx';
 import { AGENTS, joinNames, providerLabel, turnFor } from '../../lib/agents.js';
 import { splitWords } from '../../hooks/useDebatePlayer.js';
 import { useFitText } from '../../hooks/useRoomControls.js';
-import { DUR, EASE_BIG, EASE_SMALL, PACING, TAKEOVER } from '../../lib/motion.js';
+import { useReducedMotion } from '../../hooks/useReducedMotion.js';
+import { DUR, EASE_BIG, EASE_SMALL, PACING, SPOTLIGHT, TAKEOVER } from '../../lib/motion.js';
 import styles from './RoomViews.module.css';
 
 const leaveAnimation = {
@@ -23,28 +24,31 @@ function providerLine(message) {
   return `Answered by ${label}`;
 }
 
-/** The room before the first speaker: the idea title lettered like a nameplate. */
-export function SeatingView({ title, leaving }) {
+/**
+ * The room before the first speaker: the idea title lettered like a nameplate.
+ * `instant` skips the entrance (the door already played it).
+ */
+export function SeatingView({ title, leaving, instant = false }) {
   return (
-    <motion.div className={styles.seating} {...(leaving ? leaveAnimation : {})}>
+    <m.div className={styles.seating} {...(leaving ? leaveAnimation : {})}>
       <p className={styles.plateLabel}>The panel will hear</p>
-      <motion.h1
+      <m.h1
         className={styles.nameplate}
-        initial={{ opacity: 0, y: 16 }}
+        initial={instant ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: DUR.big, ease: EASE_BIG, delay: 0.1 }}
       >
         {title}
-      </motion.h1>
-      <motion.p
+      </m.h1>
+      <m.p
         className={styles.caption}
-        initial={{ opacity: 0 }}
+        initial={instant ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: DUR.small, delay: 0.5 }}
       >
         The panel is taking their seats...
-      </motion.p>
-    </motion.div>
+      </m.p>
+    </m.div>
   );
 }
 
@@ -65,19 +69,19 @@ export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
   const cut = current ? view.cut : message && !message.complete && !leaving;
 
   return (
-    <motion.article className={styles.speech} {...(leaving ? leaveAnimation : {})} aria-hidden="true">
+    <m.article className={styles.speech} {...(leaving ? leaveAnimation : {})} aria-hidden="true">
       <div className={styles.nameMask}>
-        <motion.h2
+        <m.h2
           className={styles.name}
           initial={{ y: '105%' }}
           animate={{ y: 0 }}
           transition={{ delay: TAKEOVER.nameIn, duration: DUR.big, ease: EASE_BIG }}
         >
           {agent.name}
-        </motion.h2>
+        </m.h2>
       </div>
 
-      <motion.p
+      <m.p
         className={styles.role}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -94,7 +98,7 @@ export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
             {agent.name} replies to {joinNames(turn.replyTo)}
           </span>
         )}
-      </motion.p>
+      </m.p>
 
       <div
         ref={textRef}
@@ -114,7 +118,7 @@ export function SpeechView({ seq, message, buffers, view, leaving, thinking }) {
       </div>
 
       <p className={styles.provider}>{providerLine(message)}</p>
-    </motion.article>
+    </m.article>
   );
 }
 
@@ -125,31 +129,69 @@ const STATUS_LINES = [
   'Writing improvements...',
 ];
 
-/** Dusk: Titan's lit arch in the centre and status lines that change while he deliberates. */
+/**
+ * Dusk: the lamps go out, then a spotlight swings across the dark room and finds Titan.
+ * His doorway lights up where it lands; status lines change while he deliberates.
+ */
 export function DuskView({ judge, leaving }) {
+  const reduced = useReducedMotion();
   const [line, setLine] = useState(0);
+  // Start rotating once the text has faded in, so the first line is actually read.
   useEffect(() => {
-    const timer = setInterval(() => setLine((i) => (i + 1) % STATUS_LINES.length), PACING.statusLineMs);
-    return () => clearInterval(timer);
-  }, []);
+    let timer;
+    const begin = setTimeout(() => {
+      timer = setInterval(() => setLine((i) => (i + 1) % STATUS_LINES.length), PACING.statusLineMs);
+    }, reduced ? 0 : DUR.dusk * 1000);
+    return () => {
+      clearTimeout(begin);
+      clearInterval(timer);
+    };
+  }, [reduced]);
   const provider = judge?.provider ? providerLabel(judge.provider) : null;
+  const found = reduced ? 0.3 : SPOTLIGHT.findAt;
 
   return (
-    <motion.div className={styles.dusk} {...(leaving ? leaveAnimation : {})}>
-      <motion.div
-        className={styles.titan}
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: DUR.big, ease: EASE_BIG, delay: 0.3 }}
+    <m.div className={styles.dusk} {...(leaving ? leaveAnimation : {})}>
+      <div className={styles.titan}>
+        <m.span
+          className={styles.beam}
+          aria-hidden="true"
+          initial={reduced ? { opacity: 0 } : { opacity: 0, rotate: SPOTLIGHT.fromDeg }}
+          animate={reduced ? { opacity: 1 } : { opacity: [0, 1, 1, 1], rotate: [SPOTLIGHT.fromDeg, SPOTLIGHT.fromDeg, -3, 0] }}
+          transition={
+            reduced
+              ? { duration: 0.4, delay: found }
+              : { duration: SPOTLIGHT.sweep, delay: SPOTLIGHT.start, times: [0, 0.15, 0.82, 1], ease: EASE_BIG }
+          }
+        />
+        <m.span
+          className={styles.pool}
+          aria-hidden="true"
+          initial={{ opacity: 0, scaleX: reduced ? 1 : 0.6 }}
+          animate={{ opacity: 1, scaleX: 1 }}
+          transition={{ duration: 0.5, delay: found, ease: EASE_SMALL }}
+        />
+        <Arch agentKey="judge" tone="dusk" className={styles.titanArch} label="" />
+        <m.span
+          className={styles.titanLit}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.45, delay: found }}
+        >
+          <Arch agentKey="judge" tone="lit" className={styles.titanArch} label="" />
+        </m.span>
+      </div>
+      <m.div
+        className={styles.duskText}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: DUR.small, delay: reduced ? 0 : DUR.dusk }}
       >
-        <Arch agentKey="judge" tone="lit" className={styles.titanArch} label="" />
-      </motion.div>
-      <div className={styles.duskText}>
         <h2 className={styles.duskName}>Titan</h2>
         <p className={styles.duskRole}>The judge</p>
         <div className={styles.statusBox}>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.p
+            <m.p
               key={line}
               className={styles.status}
               initial={{ opacity: 0, y: 8 }}
@@ -158,7 +200,7 @@ export function DuskView({ judge, leaving }) {
               transition={{ duration: DUR.small, ease: EASE_SMALL }}
             >
               {STATUS_LINES[line]}
-            </motion.p>
+            </m.p>
           </AnimatePresence>
         </div>
         {provider && (
@@ -166,7 +208,7 @@ export function DuskView({ judge, leaving }) {
             {judge.fallback ? `${providerLabel(judge.fallback.from)} was busy, so Titan is judging on ${provider}.` : `Judging on ${provider}`}
           </p>
         )}
-      </div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

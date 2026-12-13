@@ -1,0 +1,22 @@
+.empty { padding: 24px 0; color: var(--muted); }
+
+.round {
+  margin: 22px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: var(--hairline);
+  font-size: var(--fs-20);
+}
+
+.entry {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  break-inside: avoid;
+}
+.entry + .entry { border-top: var(--hairline); }
+.entry .avatar { --w: 34px; }
+.body { min-width: 0; }
+.who { color: var(--muted); }
+.name { font-family: var(--font-display); font-synthesis: none; font-size: var(--fs-20); }
+.text { margin-top: 6px; line-height: 1.6; white-space: pre-line; }
+.provider { margin-top: 6px; color: var(--muted); }

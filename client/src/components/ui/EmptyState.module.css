@@ -1,12 +1,33 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: clamp(32px, 6vw, 64px) 20px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(32px, 6vw, 64px) 0;
+  animation: fade-in 400ms var(--ease-small) both;
 }
-.art { margin-bottom: 8px; filter: drop-shadow(0 20px 40px rgba(124, 92, 255, .25)); }
-.title { font-size: 1.35rem; font-weight: 600; }
-.text { max-width: 46ch; }
-.action { margin-top: 12px; }
+.scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-bottom: 14px;
+}
+.glow {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 260px;
+  height: 120px;
+  margin-left: -130px;
+  background: radial-gradient(50% 50% at 50% 50%, var(--lamp-soft), transparent 70%);
+  animation: lamp-breathe 5s ease-in-out infinite;
+}
+.scene .door { --w: 108px; }
+.floor {
+  width: 180px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--line-mid), transparent);
+}
+.title { font-size: var(--fs-28); max-width: 26ch; }
+.text { max-width: 52ch; color: var(--muted); font-size: var(--fs-20); }
+.action { margin-top: 8px; }

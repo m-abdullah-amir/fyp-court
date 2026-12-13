@@ -1,36 +1,27 @@
 .wrap {
   flex: 1;
-  min-height: 60dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  opacity: 0;
-  animation: fade-in 300ms var(--ease-out) 250ms forwards;
-}
-.mark {
-  position: relative;
   display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  color: #fff;
-  background: var(--grad-brand);
-  box-shadow: 0 10px 40px -10px rgba(124, 92, 255, .9);
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  min-height: 50dvh;
+  padding: 40px 16px;
+  animation: fade-in 300ms 250ms both;
 }
-.ring {
+.door {
+  position: relative;
+  width: 44px;
+  height: 60px;
+  border: 4px solid var(--stone);
+  border-bottom: 0;
+  border-radius: var(--arch);
+  background: var(--doorway-dark);
+  overflow: hidden;
+}
+.glow {
   position: absolute;
-  inset: -8px;
-  border-radius: 20px;
-  border: 2px solid transparent;
-  border-top-color: var(--accent);
-  border-right-color: rgba(34, 211, 238, .3);
-  animation: spin 1s linear infinite;
+  inset: 0;
+  background: radial-gradient(80% 60% at 50% 100%, var(--lamp), transparent 75%);
+  animation: lamp-breathe 1.4s ease-in-out infinite;
 }
-.label { font-size: .85rem; color: var(--muted); letter-spacing: .02em; }
-@media (prefers-reduced-motion: reduce) {
-  .wrap { opacity: 1; animation: none; }
-  .ring { animation: spin 1.6s linear infinite !important; }
-}
+.label { color: var(--muted); }

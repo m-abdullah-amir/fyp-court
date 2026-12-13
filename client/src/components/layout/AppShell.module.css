@@ -1,83 +1,85 @@
 .shell { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; }
 .main { flex: 1; display: flex; flex-direction: column; outline: none; }
 
+/* Solid night bar (no blur): readable over anything that scrolls under it. */
 .header {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
   height: var(--header-h);
-  background: rgba(7, 10, 20, .45);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  border-bottom: 1px solid var(--border);
-  transition: background-color var(--dur) var(--ease-out);
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur) var(--ease-small), background-color var(--dur) var(--ease-small);
 }
-.scrolled { background: rgba(9, 12, 26, .82); }
+.scrolled { background: var(--nav-bg); border-bottom-color: var(--nav-line); }
 
-.bar { height: 100%; display: flex; align-items: center; gap: 20px; }
-.brand { display: inline-flex; border-radius: 12px; flex: none; }
+.bar { height: 100%; display: flex; align-items: center; gap: 24px; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--radius); flex: none; }
 
 .nav ul { list-style: none; display: flex; gap: 4px; }
 .link {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 12px;
-  font-size: .92rem;
+  padding: 0 12px;
   font-weight: 500;
-  color: var(--text-dim);
-  transition: color var(--dur-fast), background-color var(--dur-fast);
+  color: var(--muted);
+  transition: color var(--dur-fast);
 }
-.link:hover { color: var(--text); background: var(--surface-2); }
+.link:hover { color: var(--text); }
 .linkActive { color: var(--text); }
+/* The active page: a short line of lamplight under the link. */
 .underline {
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 2px;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
   height: 2px;
-  border-radius: 2px;
-  background: var(--grad-brand);
-  box-shadow: 0 0 12px rgba(124, 92, 255, .8);
+  background: var(--lamp);
+  box-shadow: 0 0 10px 1px var(--lamp-glow);
 }
 
-.right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 
+/* Debates left today: one small lamp per debate, lit while it is still available. */
 .usage {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  font-size: .8rem;
-  color: var(--text-dim);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  gap: 8px;
+  color: var(--muted);
+  white-space: nowrap;
 }
-.usage svg { color: var(--accent); }
-.usage .mono { color: var(--text); }
-.usageOut svg { color: var(--warn); }
+.usageLamps { display: inline-flex; gap: 4px; }
+.usageLamps i {
+  width: 8px;
+  height: 11px;
+  border-radius: var(--arch);
+  background: var(--stone);
+}
+.usageLamps i[data-on] { background: var(--lamp); box-shadow: 0 0 8px var(--lamp-glow); }
+.usageCount { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.usageOut .usageCount { color: var(--error); }
 
 .menuWrap { position: relative; }
 .avatar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--arch);
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: .85rem;
-  color: #fff;
-  background: linear-gradient(135deg, rgba(124, 92, 255, .9), rgba(34, 211, 238, .75));
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, .08), 0 6px 20px -6px rgba(124, 92, 255, .8);
-  transition: transform 100ms;
+  font-synthesis: none;
+  font-size: var(--fs-16);
+  padding-top: 6px;
+  color: var(--text);
+  background: var(--stone);
+  border: 2px solid var(--line-mid);
+  border-bottom: 0;
+  transition: border-color var(--dur-fast), transform var(--dur-fast) var(--ease-small);
 }
-.avatar:active { transform: scale(.95); }
-@media (pointer: coarse) { .avatar { width: 44px; height: 44px; } }
+.avatar:hover { border-color: var(--lamp); }
+.avatar:active { transform: translateY(1px); }
 
 .menu {
   position: absolute;
@@ -86,15 +88,15 @@
   min-width: 240px;
   max-width: min(320px, calc(100vw - 24px));
   padding: 6px;
-  border-radius: 16px;
-  background: rgba(20, 26, 52, .96);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-2);
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line-mid);
+  box-shadow: 0 20px 50px -16px rgba(0, 0, 0, .85);
   transform-origin: top right;
 }
-.menuHead { display: flex; flex-direction: column; padding: 10px 12px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
-.menuName { font-weight: 600; color: var(--text); }
-.menuEmail { font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menuHead { display: flex; flex-direction: column; padding: 10px 12px 12px; border-bottom: var(--hairline); margin-bottom: 6px; }
+.menuName { font-weight: 600; }
+.menuEmail { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menuItem {
   display: flex;
   align-items: center;
@@ -102,20 +104,17 @@
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 10px;
-  font-size: .92rem;
-  color: var(--text-dim);
+  border-radius: var(--radius);
   text-align: left;
 }
-.menuItem:hover, .menuItem:focus-visible { background: var(--surface-2); color: var(--text); }
+.menuItem:hover, .menuItem:focus-visible { background: var(--panel-2); }
 
 @media (max-width: 767px) {
   .usageText { display: none; }
 }
 @media (max-width: 560px) {
-  .bar { gap: 8px; }
-  /* Icon-only on phones; the label stays available to screen readers */
-  .linkLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .link { padding: 0 12px; }
-  .underline { left: 10px; right: 10px; }
+  .bar { gap: 6px; }
+  .link { padding: 0 8px; }
+  .underline { left: 8px; right: 8px; }
+  .usageLamps { display: none; }
 }

@@ -38,7 +38,7 @@
 .iconOnly.md { width: 44px; padding: 0; }
 @media (pointer: coarse) { .sm { min-height: 44px; } .iconOnly.sm { width: 44px; } }
 
-/* Primary: the one pill (dark wood by day, lamp amber at night). */
+/* Primary: the one pill, lamp amber. */
 .primary {
   border-radius: var(--radius-pill);
   color: var(--btn-primary-fg);
@@ -75,32 +75,32 @@
   .ghost:hover:not(:disabled) { text-decoration-color: currentColor; }
 }
 
-/* Danger: terracotta. */
+/* Danger: an ember outline that fills on hover. */
 .danger {
-  color: var(--paper);
-  background: var(--terracotta);
-  border-color: var(--terracotta);
+  color: var(--text);
+  background: var(--room-skeptic);
+  border-color: var(--room-skeptic);
 }
 @media (hover: hover) {
-  .danger:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+  .danger:hover:not(:disabled) { background: #A73B21; border-color: var(--name-skeptic); }
 }
 
-/* On a coloured room: paper outline. */
+/* On a coloured room: a light outline. */
 .room {
-  color: var(--paper);
+  color: var(--text);
   background: transparent;
-  border-color: var(--paper);
+  border-color: var(--text);
 }
 @media (hover: hover) {
-  .room:hover:not(:disabled) { background: var(--paper); color: var(--ink); }
+  .room:hover:not(:disabled) { background: var(--text); color: var(--bg); }
 }
 
-/* Disabled: wood by day, dim stone at night. */
+/* Disabled: dim stone. */
 .btn:disabled { opacity: 1; color: var(--btn-disabled-fg); background: var(--btn-disabled-bg); border-color: var(--btn-disabled-bg); }
 .ghost:disabled { background: transparent; color: var(--muted); }
 
-/* At night the primary's focus ring uses the text colour (its own text is dark). */
-:global([data-theme='night']) .primary:focus-visible { outline-color: var(--text); }
+/* The primary's focus ring uses the text colour (its own text is dark). */
+.primary:focus-visible { outline-color: var(--text); }
 .block { width: 100%; }
 
 .loading .label { visibility: hidden; }

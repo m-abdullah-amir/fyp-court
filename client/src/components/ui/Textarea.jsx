@@ -3,8 +3,8 @@ import clsx from 'clsx';
 import FieldMessage from './FieldMessage.jsx';
 import styles from './Field.module.css';
 
-/** Textarea with floating label and a live character counter that turns amber near the limit. */
-export default function Textarea({ ref, id, label, error, hint, value = '', maxLength, className, ...rest }) {
+/** Textarea with a visible label and a live character counter that turns amber near the limit. */
+export default function Textarea({ ref, id, label, labelHint, error, hint, value = '', maxLength, className, ...rest }) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const msgId = `${inputId}-msg`;
@@ -14,7 +14,11 @@ export default function Textarea({ ref, id, label, error, hint, value = '', maxL
   const over = maxLength && length > maxLength;
 
   return (
-    <div className={clsx(styles.field, error && styles.invalid, className)} data-filled={length ? '' : undefined}>
+    <div className={clsx(styles.field, error && styles.invalid, className)}>
+      <label htmlFor={inputId} className={styles.label}>
+        {label}
+        {labelHint && <span className={styles.labelHint}> {labelHint}</span>}
+      </label>
       <div className={styles.control}>
         <textarea
           ref={ref}
@@ -25,7 +29,6 @@ export default function Textarea({ ref, id, label, error, hint, value = '', maxL
           aria-describedby={[error || hint ? msgId : null, maxLength ? counterId : null].filter(Boolean).join(' ') || undefined}
           {...rest}
         />
-        <label htmlFor={inputId} className={styles.label}>{label}</label>
       </div>
       <FieldMessage
         id={msgId}

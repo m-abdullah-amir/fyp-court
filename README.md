@@ -1,0 +1,205 @@
+# FYP Debate Panel
+
+Three AI panelists debate a student's Final Year Project idea live, then a judge scores it out of 100 and says how to improve it. A web development semester project: React + Vite on the client, Node.js + Express on the server, PostgreSQL on Supabase, hosted for free on Vercel.
+
+| Panelist | Role | Speaks first on | Falls back to |
+|---|---|---|---|
+| **Valeria** | The advocate: the strongest reasons to do it | Gemini | Groq, then OpenRouter |
+| **Fox** | The skeptic: risks and why it might not work | Groq | Gemini, then OpenRouter |
+| **Jude** | The engineer: can a student team build it in 8 to 9 months | OpenRouter | Groq, then Gemini |
+| **Titan** | The judge: scores five categories out of 100 | Groq | Gemini, then OpenRouter |
+
+A debate is seven model calls: three opening statements, three rebuttals, and the verdict. It takes about two minutes to watch.
+
+## Contents
+
+1. [Run it locally](#run-it-locally)
+2. [Deploy on Vercel](#deploy-on-vercel)
+3. [Architecture](#architecture)
+4. [The interface: "Courtyard after dark"](#the-interface-courtyard-after-dark)
+5. [Decisions we made](#decisions-we-made)
+6. [AI provider notes](#ai-provider-notes)
+7. [Checks we ran](#checks-we-ran)
+8. [Demo script](#demo-script)
+9. [Known limits](#known-limits)
+10. [After the submission](#after-the-submission)
+
+## Run it locally
+
+You need Node.js 20 or newer and the Supabase database from the project brief.
+
+```bash
+# 1. Server
+cd server
+npm install
+cp .env.example .env        # then fill in the values (never commit .env)
+npm run db:init             # creates the tables (safe to run again)
+npm run db:seed             # demo account + sample debates
+npm run dev                 # http://localhost:4000
+
+# 2. Client (second terminal)
+cd client
+npm install
+cp .env.example .env        # VITE_API_URL=http://localhost:4000
+npm run dev                 # http://localhost:5173
+```
+
+**Practice mode.** Set `MOCK_AI=true` (in `server/.env`, or just for one run: `MOCK_AI=true npm run dev`) and the server answers with realistic scripted debates instead of calling the AI providers. The whole interface works, nothing is spent from the free quotas, and mock debates do not count towards the daily limit. Use it for design work and as the backup plan in a demo.
+
+**Check the AI providers.** `npm run check:providers` (in `server`) sends one tiny request to each provider and reports which model ids work. It prints only the first 6 characters of each key.
+
+**Demo account.** `npm run db:seed` creates `demo@fypdebate.dev` with password `Demo@12345` and a few sample debates. It is meant for demos: change or delete it if the deployed site stays public.
+
+**Health check.** `GET http://localhost:4000/api/health` returns `{ ok, db, mock }`.
+
+## Deploy on Vercel
+
+Two Vercel projects (Hobby plan, free) from one GitHub repository on your personal account (Hobby cannot deploy repositories owned by an organisation; teammates can be collaborators). The config files are already in the repo: `client/vercel.json` (single-page routing, so refreshing `/history` works) and `server/vercel.json` (lets a debate run for up to 300 seconds; if Vercel rejects it, delete it and rely on the project setting, which already defaults to 300 seconds with Fluid compute).
+
+1. Push the repository to your personal GitHub account.
+2. **Server project.** Vercel dashboard → Add New → Project → import the repo. Root Directory: `server`. Framework preset: Other. Add every variable from `server/.env.example`, with these differences:
+   - `DATABASE_URL`: the Supabase **Transaction pooler** URL (port **6543**), not the session pooler used locally. Keep the password percent-encoded (`@` is `%40`).
+   - `JWT_SECRET`: a **new** random value, not the local one: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+   - `NODE_ENV=production`, `MOCK_AI=false`, and for now `CLIENT_ORIGIN=http://localhost:5173`.
+
+   Deploy, note the URL (for example `https://fyp-debate-api.vercel.app`) and open `/api/health`.
+3. **Client project.** Add another project from the same repo. Root Directory: `client`. Framework preset: Vite. Add `VITE_API_URL` = the server URL (no trailing slash). Deploy and note the client URL.
+4. Back in the server project, set `CLIENT_ORIGIN` to the client's **production** URL (not a per-deployment preview URL) and redeploy, so the server accepts requests from the client.
+5. The database is the same Supabase project you use locally, so `npm run db:init` and `npm run db:seed` only need to run once (or paste `server/src/db/schema.sql` into the Supabase SQL editor).
+6. Open the client URL and run a real debate end to end. Check that the speeches arrive gradually (the stream is not buffered).
+
+**Before a demo:** Supabase pauses free projects after about a week without activity. Open the Supabase dashboard and press "Restore project" a few minutes before you present.
+
+**Terminal instead of dashboard:** `npm i -g vercel`, `vercel login`, then run `vercel` inside `server` and inside `client` (link each to its own project). The `.vercel` folder is git-ignored.
+
+**If streaming misbehaves on Vercel** (the debate arrives all at once, or is cut off): keep the client on Vercel and deploy the same `server` folder to another free Node host (for example a Render free web service), then change only `VITE_API_URL`. No code changes are needed.
+
+## Architecture
+
+```
+Browser (React + Vite)                Express API (one Vercel Function)            Free AI providers
+  Landing, sign up / log in  ──JSON──▶  /api/auth, /api/usage, /api/examples
+  New debate (5 questions)   ──POST──▶  /api/debates ── stream of events (SSE) ──▶  Gemini, Groq, OpenRouter
+  Debate room  ◀── agent_token, agent_message_complete, verdict, ... ───┘           (OpenAI-compatible SDK)
+  History, saved verdicts    ──JSON──▶  /api/debates, /api/debates/:id                     │
+                                              │                                            │
+                                              ▼                                            │
+                                   PostgreSQL on Supabase: users, debates, messages, verdicts,
+                                   provider_usage, deleted_usage
+```
+
+- **Streaming.** `POST /api/debates` validates the idea, checks the daily limit and that no other debate is running, then keeps the response open and writes server-sent events: `debate_created`, `round_start`, `agent_start`, `agent_token`, `provider_fallback`, `agent_reset`, `agent_message_complete`, `judge_start`, `verdict`, `done`, `error`. Errors before the stream starts (400, 401, 409, 429) come back as ordinary JSON.
+- **Provider chain.** Each panelist has an ordered list of providers. If a provider fails, times out (45 s), returns an empty answer or has used its daily cap, the server announces a fallback and the same speech restarts on the next provider. If all three fail, the debate is marked failed and does not count towards the limit.
+- **The judge** must return JSON. It is validated with zod; an invalid answer gets one retry with "Return valid JSON only". The total is always the sum of the five category scores.
+- **Prompt-injection hardening.** The idea is wrapped in delimiters and every prompt tells the model to ignore instructions inside it. All idea text and model output is rendered as plain text (React escapes it). Nothing uses `dangerouslySetInnerHTML`.
+- **Security.** API keys exist only in `server/.env` (git-ignored) and in the Vercel server project. The browser never talks to an AI provider. Passwords are hashed with bcryptjs, sessions are JWTs, every SQL query is parameterised, and auth routes are rate-limited.
+
+**Client structure.** `client/src/pages` holds one file per screen, each loaded on demand (React.lazy), except the landing page, which ships in the main bundle so first visits paint at once. The Debate Room code is not in the landing bundle. `components/room` holds the room (stage, bench, takeover layers, door), `components/verdict` the verdict sheet, `lib/motion.js` every duration and easing, and `styles/tokens.css` every colour as a CSS variable.
+
+## The interface: "Courtyard after dark"
+
+The look is a courtyard at night lit by warm lamps: each panelist is an arched doorway in their own colour, and the debate happens in their rooms.
+
+- **Colours** (all CSS variables in `client/src/styles/tokens.css`): background `#14121C`, panels `#211D2E`, text `#F1E9DC`, muted text `#BDB3C4`, lamp amber `#FFB347` with `#1C1204` text on buttons. Rooms: Valeria emerald `#155C45`, Fox ember `#8F321C`, Jude blue `#1F4A85`, Titan wine `#5A1E36`. Names on dark: `#5FD9A8`, `#FF8A5C`, `#7DB8FF`, gold `#F0C75E`.
+- **Type:** Marcellus for headlines, names, the score and the stamp; Instrument Sans for everything else (speeches at weight 500). Both are self-hosted, Latin subset only.
+- **Shapes:** the arch and the 4 px rectangle; only the primary button is a pill.
+- **The flow:**
+  - **Landing:** three doorways switch on one by one and spill light on the floor; hovering or tapping a doorway makes that panelist type a line; a lit path draws itself as you scroll "How it works".
+  - **New debate:** one question per screen, then a review screen.
+  - **"Start the debate":** the button grows into a doorway and the panel takes their seats while the request starts behind it.
+  - **The room:** each speaker's colour rises from their seat with a burst of light. Speeches are paced at about 4.5 words per second; Space or Next shows the rest and moves on.
+  - **The verdict:** the lamps go out, a spotlight finds Titan, the score counts up and the stamp lands with a shake.
+- **Keyboard:** everything works with the keyboard. In the room: Space = next, F = full screen, M = sound (off by default).
+- **Reduced motion:** with "reduce motion" switched on in the operating system, animations become simple crossfades: no shake, no confetti, and the final score appears at once.
+- **Print / Download PDF:** the verdict prints on a white page with the stamp kept and no row split across pages.
+
+## Decisions we made
+
+The brief left these open; this is what we chose and why.
+
+**Server**
+- **History paging uses a keyset cursor**, not page numbers: the cursor is the sort key of the last row (base64url), so pages stay correct while new debates are added.
+- **Deleting a debate does not give the debate back.** Deleted debates are counted in a small `deleted_usage` table, so deleting and re-running cannot get around the 5-per-day limit.
+- **Soft word limit.** Some models ignore "at most 90 words". The server lets a speech finish the sentence it is in, and stops it at 1.4 times the limit at the latest. (A speech interrupted by an error is shown with "Cut off before finishing".)
+- **Judge calibration.** Without guidance the judge gave nearly every idea 80+. The prompt now says what typical scores look like (decent ideas 50 to 68, a generic CRUD project 35 to 50, 80+ is rare), so the score means something.
+- **Gemini authentication** is sent as a Bearer token through the OpenAI-compatible endpoint (`GEMINI_AUTH_MODE=bearer`); `header` sends `x-goog-api-key` instead. `check:providers` tries both.
+- **Seeded and older debates keep the old panel names.** The panel was renamed during the redesign (Nova, Rex, Atlas became Valeria, Fox, Jude, with Titan as the judge). New debates use the new names; we did not rewrite rows already in the database.
+
+**Debate room and verdict**
+- **The door hands the debate to the room.** The debate request starts while the door animation plays, and the room picks up the same stream, so no time is wasted. On a 400, 409 or 429 the door shrinks back and the error shows on the review screen.
+- **After the verdict, the address becomes `/debates/<id>`**, so refreshing or sharing the page opens the saved verdict instead of a blank room.
+- **History rows open the saved verdict** with the score, title and label already shown while the rest loads. We cut the animated score transition between the two pages (it is first on the design's cut list) but kept the preloading.
+- **Rows have a delete button** with a confirmation, instead of a "more" menu, because delete is the only row action.
+- **The room's light** falls through a lattice (soft diagonal shadows) instead of a sun shadow, to suit the night theme.
+
+**Landing page**
+- **Preview cards removed.** The landing has no "live panel preview" cards: the lit doorways show the panel instead.
+
+**Performance**
+- **The landing renders in stages.** Sections below the first screen render a moment after it, and the browser skips laying out offscreen sections until you scroll near them.
+- **Animation code loads after the first paint** (Framer Motion's `LazyMotion`), and the two fonts are preloaded.
+
+## AI provider notes
+
+- **OpenRouter `openrouter/free` returned empty answers.** Most free models behind it are reasoning models that spent the whole token budget "thinking". Fixed by sending `reasoning: { enabled: false }`. Answers now come back normally.
+- **Groq `openai/gpt-oss-120b`** is also a reasoning model; we send `reasoning_effort: "low"` so the answer fits.
+- **Daily caps** per provider (`*_DAILY_CAP`) are counted in the database, because serverless instances do not share memory. A provider at its cap is skipped and the next one in the chain is used.
+- One real debate was run end to end during the final checks: Valeria answered on Gemini and Titan judged on Groq.
+
+## Checks we ran
+
+All on the `ui-redesign` branch, in practice mode unless stated.
+
+- **Build:** `npm run build` (client) passes.
+- **Debates:** several practice debates back to back, including "Improve and re-run" (score shown as "+9 since your last run"), and one real debate with real providers.
+- **Sideways scroll:** none on any screen at 360, 390, 414, 600, 768, 900, 1024, 1280, 1440 and 1920 px.
+- **Speech fit:** a 96-word speech fits at 1280×720 (24 px), 1366×768 and 1920×1080 without shrinking; on phones the text steps down in size and then scrolls.
+- **Keyboard:** the whole flow, including the room shortcuts. Reduced motion checked on the room and the verdict.
+- **Errors:** a second debate while one is running (409) closes the door and shows the message.
+- **Print:** checked as a PDF.
+- **Secrets:** the client bundle and the git diff are searched for key prefixes before each commit.
+- **Lighthouse on the landing page** (production build, `vite preview`):
+
+| Mode | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Desktop | 100 | 100 | 100 | 100 |
+| Mobile, CPU slowdown matched to this laptop (2×) | 98 to 100 | 100 | 100 | 100 |
+| Mobile, Lighthouse default (4×) | 80 to 87 | 100 | 100 | 100 |
+
+  The test laptop is an Intel i7-6600U from 2016 (Lighthouse benchmark index about 730). Lighthouse's default 4× mobile slowdown assumes a much faster machine, so on this laptop it simulates a phone slower than intended, and runs also vary a lot from one to the next. Run Lighthouse again on the deployed site from a recent computer for the numbers to report.
+
+## Demo script
+
+About three minutes.
+
+1. **Landing page.** Let the doorways light up, hover one so the panelist speaks, and scroll through "How it works". Each panelist runs on a different free AI.
+2. **Log in.** Use the demo account (or sign up live) and land on New debate.
+3. **Start a debate.** Pick "Or start from an example" and press "Start the debate". The door opens and the panel takes their seats.
+4. **Narrate the room.** Valeria argues for the idea, Fox attacks it, Jude checks it can be built, then they reply to each other. "Answered by …" shows which AI spoke. Space moves on, F is full screen.
+5. **The verdict.** The lamps go out, the spotlight finds Titan, the score counts up and the stamp lands. Show the marking sheet, the two columns and "How to improve".
+6. **Improve and re-run.** Tick two improvements, press "Improve and re-run", add them, run again, and show "+N since your last run".
+7. **History.** Search, open an old debate and show its transcript.
+8. **Backup plan.** If the providers are slow, restart the server with `MOCK_AI=true`, or open a seeded debate from History.
+
+## Known limits
+
+- **Daily limits.** Five real debates per user per UTC day. The free provider quotas are small too: Gemini allows about 18 calls a day here, so Valeria often falls back to Groq later in the day.
+- **One at a time.** A user can run one debate at a time.
+- **Refreshing loses the live view.** Refreshing during a debate stops it; it shows as "Interrupted" in History.
+- **Supabase sleeps.** Free projects pause after a week without activity (see [Deploy on Vercel](#deploy-on-vercel)).
+- **Sound** is synthesised in the browser (no audio files) and is off by default.
+- **It's an opinion.** The verdict is an AI opinion, and every verdict says so: always confirm with your supervisor.
+
+## After the submission
+
+The API keys and the database password were shared in the project brief, so treat them as public once the project is handed in:
+
+1. **Rotate the three AI keys:**
+   - Gemini: Google AI Studio.
+   - Groq: GroqCloud console.
+   - OpenRouter: Keys page.
+2. **Reset the Supabase database password** (Project settings → Database), then update `DATABASE_URL`:
+   - in `server/.env`, keeping `@` as `%40`;
+   - in the Vercel server project.
+3. **Keep `JWT_SECRET` different** in production from the local one.
+4. **Never enable paid features**, spend management or add-ons on Vercel, Supabase or any AI provider.

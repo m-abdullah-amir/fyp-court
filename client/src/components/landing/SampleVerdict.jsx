@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { animate, motion, useAnimationControls } from 'framer-motion';
+import { animate, m, useAnimationControls } from 'framer-motion';
 import SectionHeading from './SectionHeading.jsx';
 import { AGENTS } from '../../lib/agents.js';
 import { fypLabel } from '../../lib/format.js';
@@ -100,7 +100,7 @@ export default function SampleVerdict() {
           text="Titan reads the whole debate, then marks your idea the way a supervisor would: five categories, honest reasons and the fixes that matter most."
         />
 
-        <motion.article className={styles.sheet} animate={sheet} aria-label="Sample verdict">
+        <m.article className={styles.sheet} animate={sheet} aria-label="Sample verdict">
           <header className={styles.head}>
             <span className={styles.titanArch} aria-hidden="true">T</span>
             <div>
@@ -124,7 +124,7 @@ export default function SampleVerdict() {
                   <span className={styles.outOf} aria-hidden="true">/100</span>
                 </p>
                 <div className={styles.stampWrap}>
-                  <motion.p
+                  <m.p
                     className={styles.stamp}
                     style={{ '--band': band }}
                     initial={false}
@@ -132,11 +132,11 @@ export default function SampleVerdict() {
                     transition={{ duration: reduced ? 0 : VERDICT.stamp, ease: [0.55, 0, 1, 0.45] }}
                   >
                     {fypLabel(SAMPLE.score)}
-                  </motion.p>
+                  </m.p>
                   {phase === 'stamped' && !reduced && (
                     <span className={styles.sparks} aria-hidden="true">
                       {SPARK_LIST.map((s, i) => (
-                        <motion.span
+                        <m.span
                           key={i}
                           className={styles.spark}
                           style={{ width: s.size, height: s.size }}
@@ -175,7 +175,7 @@ export default function SampleVerdict() {
                       </span>
                     </div>
                     <span className={styles.track} aria-hidden="true">
-                      <motion.span
+                      <m.span
                         className={styles.fill}
                         initial={false}
                         animate={{ scaleX: done ? row.score / row.max : 0 }}
@@ -205,7 +205,7 @@ export default function SampleVerdict() {
           </div>
 
           <p className={styles.disclaimer}>{DISCLAIMER}</p>
-        </motion.article>
+        </m.article>
       </div>
     </section>
   );

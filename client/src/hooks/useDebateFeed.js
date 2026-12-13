@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { API_URL, tokenStore } from '../lib/api.js';
-import { streamDebate } from '../lib/sse.js';
-import { createTextBuffers } from '../lib/debateSession.js';
+import { createTextBuffers, launchDebate } from '../lib/debateSession.js';
 
 /*
  * The network side of a debate: everything the server sends, as fast as it sends it.
@@ -100,25 +98,24 @@ export function useDebateFeed() {
     controllerRef.current = null;
   }, []);
 
-  /** Starts a debate: { idea, parentDebateId }. Resolves when the stream ends. */
+  /**
+   * Starts a debate: { idea, parentDebateId, run }. `run` is a launchDebate() the New Debate page
+   * already started behind the door animation; without one, a new request starts here.
+   * Resolves when the stream ends.
+   */
   const start = useCallback(
-    async ({ idea, parentDebateId = null }) => {
+    async ({ idea, parentDebateId = null, run = null }) => {
       stop();
       buffers.clear();
       terminalRef.current = false;
       const runId = ++runRef.current;
-      const controller = new AbortController();
-      controllerRef.current = controller;
+      const launch = run ?? launchDebate({ idea, parentDebateId });
+      controllerRef.current = { abort: launch.abort };
       dispatch({ type: 'connect', idea, at: Date.now() });
+      launch.subscribe((type, data) => handleEvent(runId, type, data));
 
       try {
-        await streamDebate(
-          `${API_URL}/api/debates`,
-          tokenStore.get(),
-          { ...idea, parentDebateId },
-          (type, data) => handleEvent(runId, type, data),
-          controller.signal,
-        );
+        await launch.done;
         if (!terminalRef.current && runId === runRef.current) {
           handleEvent(runId, 'error', {
             code: 'CONNECTION_LOST',

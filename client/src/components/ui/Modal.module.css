@@ -6,11 +6,11 @@
   place-items: center;
   padding: 16px;
 }
-/* Flat dusk veil: no blur. */
+/* A plain dark veil: no blur. */
 .backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(35, 43, 59, .62);
+  background: rgba(6, 5, 10, .74);
 }
 .panel {
   position: relative;
@@ -18,10 +18,12 @@
   max-height: calc(100dvh - 32px);
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--paper);
-  color: var(--ink);
-  border: var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-mid);
+  border-top: 3px solid var(--lamp);
   border-radius: var(--radius);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8), 0 -12px 40px -24px var(--lamp-glow);
   outline: none;
 }
 .sm { max-width: 460px; }
@@ -36,11 +38,11 @@
   align-items: flex-start;
   gap: 14px;
   padding: 24px 24px 12px;
-  background: var(--paper);
+  background: var(--panel);
 }
 .headText { flex: 1; min-width: 0; padding-top: 2px; }
 .title { font-size: var(--fs-28); }
-.description { margin-top: 8px; color: var(--dark-wood); }
+.description { margin-top: 8px; color: var(--muted); }
 .icon {
   display: grid;
   place-items: center;
@@ -49,8 +51,8 @@
   border-radius: var(--radius);
   flex: none;
 }
-.icon_primary { background: var(--skintone); color: var(--ink); }
-.icon_danger { background: var(--terracotta); color: var(--paper); }
+.icon_primary { background: var(--lamp-soft); color: var(--lamp); }
+.icon_danger { background: var(--room-skeptic); color: var(--text); }
 
 .close {
   display: grid;
@@ -59,11 +61,11 @@
   height: 44px;
   margin: -8px -8px 0 0;
   border-radius: var(--radius);
-  color: var(--ink);
-  transition: background var(--dur-fast);
+  color: var(--text);
+  transition: background-color var(--dur-fast);
   flex: none;
 }
-.close:hover { background: var(--limewash); }
+.close:hover { background: var(--panel-2); }
 
 .body { padding: 8px 24px 24px; }
 .footer {
@@ -75,7 +77,7 @@
   gap: 10px;
   padding: 16px 24px 20px;
   border-top: var(--hairline);
-  background: var(--paper);
+  background: var(--panel);
 }
 @media (max-width: 479px) {
   .footer > * { flex: 1; }

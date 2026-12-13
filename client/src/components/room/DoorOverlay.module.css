@@ -1,0 +1,39 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-door);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Drawn at its final size and scaled up from the Start button, so its edge stays sharp. */
+.arch {
+  position: absolute;
+  border-radius: 999px 999px 0 0;
+  transform-origin: 50% 100%;
+  background: var(--seating-bg);
+  box-shadow: 0 0 0 2px var(--lamp), 0 0 80px 16px rgba(255, 179, 71, .35);
+  will-change: transform;
+}
+
+/* The same frame as the Debate Room (pages/DebateRoom.module.css), so the hand-off lines up. */
+.frame {
+  --room-top: 76px;
+  --room-side: max(var(--gutter), 5vw);
+  --room-bottom: 20px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.lamp {
+  position: absolute;
+  inset: 0;
+  background: var(--room-lamplight);
+}
+
+@media (max-width: 719px) {
+  .frame { --room-top: 108px; --room-bottom: 76px; }
+}

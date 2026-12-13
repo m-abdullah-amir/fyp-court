@@ -1,46 +1,145 @@
-.layout { flex: 1; display: flex; flex-direction: column; min-height: 100dvh; }
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+/* ---- The night half ---- */
+.night {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  overflow: hidden;
+  padding: clamp(28px, 4vw, 48px) clamp(24px, 4vw, 56px) 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) 62%, var(--wall) 62%, var(--wall-deep) 100%);
+  border-right: 1px solid var(--line-soft);
+}
+.sky { position: absolute; inset: 0 0 40%; }
+.star {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--star);
+  animation: twinkle 4s ease-in-out var(--d) infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .9; }
+  50% { opacity: .3; }
+}
+
+.overheard {
+  position: relative;
+  justify-self: start;
+  color: var(--muted);
+  font-size: var(--fs-16);
+}
+
+.doorway {
+  position: relative;
+  align-self: end;
+  width: min(100%, 440px);
+  display: grid;
+  justify-items: center;
+}
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--name) 22%, transparent), transparent 62%);
+  transition: background 900ms var(--ease-small);
+  animation: breathe 7s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { opacity: .8; }
+  50% { opacity: 1; }
+}
+
+/* The doorway: the speaker's room colour, lit from the top by a lamp, in a stone frame. */
+.arch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 62dvh;
+  padding: 22% 13% 12%;
+  border: 10px solid var(--stone);
+  border-bottom: 0;
+  border-radius: var(--arch);
+  background-color: var(--room);
+  background-image:
+    radial-gradient(90% 50% at 50% 6%, rgba(255, 214, 150, .34), transparent 72%),
+    linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, .35));
+  transition: background-color 900ms var(--ease-small);
+  box-shadow: 0 0 90px 0 color-mix(in srgb, var(--name) 26%, transparent);
+  overflow: hidden;
+}
+/* The speaker's initial, huge and faint at the foot of the doorway. */
+.initial {
+  position: absolute;
+  right: 8%;
+  bottom: -6%;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: clamp(140px, 16vw, 220px);
+  line-height: 1;
+  color: rgba(241, 233, 220, .1);
+  pointer-events: none;
+}
+.quote { position: relative; margin: 0; }
+.question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: clamp(1.6rem, 1rem + 1.6vw, 2.4rem);
+  line-height: 1.18;
+  color: var(--text);
+  text-wrap: balance;
+}
+.who {
+  margin-top: 18px;
+  font-size: var(--fs-20);
+  color: var(--text);
+}
+
+/* Light spilling out of the doorway onto the floor. */
+.spill {
+  width: 130%;
+  height: 70px;
+  background: radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--name) 30%, transparent), transparent 80%);
+  transition: background 900ms var(--ease-small);
+}
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line-soft); }
+
+/* ---- The form half ---- */
+.formSide { display: flex; flex-direction: column; min-width: 0; }
 .top {
   height: var(--header-h);
   display: flex;
   align-items: center;
-  padding-inline: var(--gutter);
+  padding-inline: clamp(20px, 5vw, 72px);
 }
-.home { border-radius: 12px; }
-
+.home { display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--radius); }
 .main {
   flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
   align-items: center;
-  gap: 40px;
-  width: 100%;
-  max-width: calc(var(--content-max) + var(--gutter) * 2);
-  margin-inline: auto;
-  padding: 16px var(--gutter) 64px;
+  padding: 24px clamp(20px, 5vw, 72px) 64px;
   outline: none;
 }
 
-.side { display: flex; justify-content: center; }
-.sideInner { display: flex; flex-direction: column; gap: 22px; max-width: 460px; width: 100%; }
-.quoteBox { min-height: 250px; display: flex; align-items: flex-start; }
-.quote { margin: 0; display: flex; flex-direction: column; gap: 20px; }
-.text {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.7rem, 3vw, 2.4rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-.by { font-size: .9rem; font-weight: 600; }
-.dots { display: flex; gap: 8px; }
-.dot, .dotOn { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .14); transition: background-color var(--dur), transform var(--dur); }
-.dotOn { background: var(--primary-2); transform: scale(1.25); }
-
-.formSide { display: flex; justify-content: center; }
-
 @media (max-width: 900px) {
-  .main { grid-template-columns: 1fr; padding-top: 8px; }
-  .side { display: none; }
+  .layout { grid-template-columns: 1fr; }
+  .night { display: none; }
+  .main { align-items: flex-start; padding-top: 16px; }
 }

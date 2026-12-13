@@ -37,7 +37,7 @@ export const PACING = {
   seatStaggerMs: 80, // the three seats rise 80 ms apart
   rebuttalsTitleMs: 1200, // full-screen night title before round 2
   minDeliberationMs: 2500, // Titan's status lines show for at least this long
-  statusLineMs: 900, // each deliberation status line
+  statusLineMs: 1100, // each deliberation status line
 };
 
 /** 5.3 Verdict at dusk. */
@@ -55,30 +55,9 @@ export const QUESTION = { duration: 0.22, offsetPx: 40 };
 
 // ---- Framer Motion presets ----
 
-/** Route change: 200 ms fade with 8 px of movement. */
-export const pageVariants = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: DUR.route, ease: EASE_SMALL } },
-  exit: { opacity: 0, y: -8, transition: { duration: DUR.route, ease: EASE_SMALL } },
-};
-
 /** Small spring-free response used by menus, toasts and modals. */
 export const small = { duration: DUR.small, ease: EASE_SMALL };
 export const big = { duration: DUR.big, ease: EASE_BIG };
-
-// ---- Legacy presets (screens not yet redrawn still import these) ----
-export const EASE_OUT = EASE_SMALL;
-export const spring = small;
-export const stagger = (gap = 0.08, delay = 0) => ({
-  hidden: {},
-  show: { transition: { staggerChildren: gap, delayChildren: delay } },
-});
-export const fadeUp = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: small },
-};
-export const fadeIn = fadeUp;
-export const popIn = fadeUp;
 
 // ---- Courtyard after dark ----
 
@@ -101,3 +80,9 @@ export const WIPE = { cover: 0.55, reveal: 0.42, fromScale: 0.06 };
 
 /** Verdict stamp sparks. */
 export const SPARKS = { count: 14, duration: 0.7, distance: [40, 110] };
+
+/** Dusk: after the lamps go out (900 ms), a spotlight swings in from the left and finds Titan. */
+export const SPOTLIGHT = { start: 0.7, sweep: 1.1, findAt: 1.6, fromDeg: 30 };
+
+/** Takeover burst: the speaker's colour flares from their seat as their room rises. */
+export const BURST = { duration: 0.9, sparks: 12, distance: [60, 180] };

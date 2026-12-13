@@ -80,3 +80,8 @@
   .copy { padding-bottom: 0; }
   .door { justify-self: start; width: 140px; }
 }
+
+/* Below the fold: the browser skips its layout and text shaping until it nears the screen,
+   which keeps the first render of the landing page short. 'auto' remembers the real height. */
+.section { content-visibility: auto; contain-intrinsic-size: auto 500px; }
+@media (max-width: 760px) { .section { contain-intrinsic-size: auto 640px; } }

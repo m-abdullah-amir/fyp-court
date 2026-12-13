@@ -1,41 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Plus, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, CircleAlert, Plus, RotateCcw } from 'lucide-react';
 import clsx from 'clsx';
 import Modal from '../ui/Modal.jsx';
 import Button from '../ui/Button.jsx';
 import IdeaFields from './IdeaFields.jsx';
 import { useIdeaForm } from '../../hooks/useIdeaForm.js';
+import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { useUsage } from '../../context/UsageContext.jsx';
-import { cleanIdea } from '../../lib/validators.js';
-import { pendingDebate } from '../../lib/debateSession.js';
+import { IDEA_RULES, cleanIdea } from '../../lib/validators.js';
+import { enterDebate, preloadDoor } from '../../lib/door.js';
 import { formatResetTime } from '../../lib/format.js';
+import { IMPACT_LABELS } from '../../lib/verdict.js';
 import { PRIVACY_LINE } from '../../lib/site.js';
 import styles from './RerunModal.module.css';
 
-// An applied suggestion becomes one line at the end of the problem text.
+// "Add" appends an improvement's short title to the problem, as its own line.
 const lineFor = (title) => `\n${title.replace(/[.\s]+$/, '')}.`;
+const MAX = IDEA_RULES.problem.max;
 
 /**
- * "Improve and re-run": the idea prefilled, Titan's improvements as chips that add themselves to the
- * problem text, then a fresh debate linked to this one (so the new verdict shows the score change).
+ * "Improve and re-run": the idea prefilled, each of Titan's improvements with an "Add" button, then
+ * a fresh debate linked to this one (parentDebateId), so the new verdict shows the score change.
+ * An Add that would take the problem past its character limit is disabled.
  */
 export default function RerunModal({ open, onClose, idea, improvements = [], initialApplied, parentDebateId, parentScore }) {
   const navigate = useNavigate();
-  const { limitReached, usage } = useUsage();
+  const reduced = useReducedMotion();
+  const { limitReached, usage, refresh: refreshUsage } = useUsage();
   const form = useIdeaForm(idea);
   const [applied, setApplied] = useState(() => new Set());
+  const [launching, setLaunching] = useState(false);
+  const [error, setError] = useState(null);
+  const submitRef = useRef(null);
 
-  // Each time the modal opens: start from the original idea plus any suggestions picked on the verdict.
+  // Each time it opens: the original idea plus the improvements ticked on the verdict sheet.
+  // Fetch the door's code while the form is open, so it opens the moment "Start" is pressed.
+  useEffect(() => {
+    if (open) preloadDoor().catch(() => {});
+  }, [open]);
+
   useEffect(() => {
     if (!open || !idea) return;
-    const picked = new Set(initialApplied ?? []);
-    let problem = idea.problem;
-    picked.forEach((title) => {
-      problem += lineFor(title);
+    const picked = new Set();
+    let problem = idea.problem.trimEnd();
+    (initialApplied ?? []).forEach((title) => {
+      const line = lineFor(title);
+      if (problem.length + line.length <= MAX) {
+        problem += line;
+        picked.add(title);
+      }
     });
     form.reset({ ...idea, problem });
     setApplied(picked);
+    setError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -53,13 +71,23 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
     setApplied(next);
   }
 
-  function submit(e) {
+  async function submit(e) {
     e?.preventDefault();
-    if (!form.attemptSubmit() || limitReached) return;
-    pendingDebate.set({ idea: cleanIdea(form.values), parentDebateId, parentScore });
-    onClose();
-    navigate('/debate', { state: { run: Date.now() } });
+    if (launching || !form.attemptSubmit() || limitReached) return;
+    setLaunching(true);
+    setError(null);
+    try {
+      await enterDebate({ idea: cleanIdea(form.values), parentDebateId, parentScore, from: submitRef.current, navigate, reduced });
+    } catch (err) {
+      setLaunching(false);
+      if (err?.name === 'AbortError') return;
+      if (err.code === 'VALIDATION_ERROR' && err.fields) form.setServerErrors(err.fields);
+      if (err.code === 'DAILY_LIMIT') refreshUsage();
+      setError(err);
+    }
   }
+
+  const problemLength = form.values.problem.trimEnd().length;
 
   return (
     <Modal
@@ -68,44 +96,70 @@ export default function RerunModal({ open, onClose, idea, improvements = [], ini
       size="lg"
       icon={RotateCcw}
       title="Improve and re-run"
-      description="Apply Titan's suggestions or edit the idea yourself, then run a fresh debate. The new verdict shows how the score changed."
+      description="Add Titan's improvements or edit the idea yourself, then run a fresh debate. The new verdict shows how the score changed."
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="rerun-form" iconRight={Sparkles} disabled={limitReached}>
-            Run the improved debate
+          <Button variant="ghost" onClick={onClose} disabled={launching}>Cancel</Button>
+          <Button ref={submitRef} type="submit" form="rerun-form" disabled={limitReached} loading={launching}>
+            Start the new debate
           </Button>
         </>
       }
     >
       <form id="rerun-form" onSubmit={submit} noValidate className={styles.form}>
         {improvements.length > 0 && (
-          <fieldset className={styles.suggestions}>
-            <legend className={styles.legend}>Apply suggestions</legend>
-            <div className={styles.chips}>
+          <section className={styles.suggestions} aria-labelledby="rerun-improvements">
+            <h3 id="rerun-improvements" className={styles.legend}>Titan&apos;s improvements</h3>
+            <ul className={styles.list}>
               {improvements.map((imp) => {
                 const on = applied.has(imp.title);
+                const tooLong = !on && problemLength + lineFor(imp.title).length > MAX;
                 return (
-                  <button
-                    key={imp.title}
-                    type="button"
-                    className={clsx(styles.chip, on && styles.chipOn)}
-                    aria-pressed={on}
-                    onClick={() => toggle(imp.title)}
-                  >
-                    {on ? <Check size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
-                    {imp.title}
-                  </button>
+                  <li key={imp.title} className={clsx(styles.item, on && styles.itemOn)}>
+                    <div className={styles.itemText}>
+                      <span className={styles.itemTitle}>{imp.title}</span>
+                      <span className={styles.itemMeta}>
+                        {IMPACT_LABELS[imp.impact] ?? IMPACT_LABELS.medium}
+                        {tooLong && ', too long to add: shorten the problem first'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.add}
+                      aria-pressed={on}
+                      disabled={tooLong}
+                      onClick={() => toggle(imp.title)}
+                      aria-label={`${on ? 'Remove' : 'Add'} "${imp.title}"`}
+                    >
+                      {on ? <Check size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+                      {on ? 'Added' : 'Add'}
+                    </button>
+                  </li>
                 );
               })}
-            </div>
-          </fieldset>
+            </ul>
+          </section>
         )}
 
-        <IdeaFields idPrefix="rerun" values={form.values} errors={form.errors} onChange={form.setField} onBlur={form.touch} />
+        <IdeaFields idPrefix="rerun" values={form.values} errors={form.errors} onChange={form.setField} onBlur={form.touch} disabled={launching} />
+
+        {error && (
+          <p className={styles.error} role="alert">
+            <CircleAlert size={18} aria-hidden="true" />
+            <span>
+              {error.code === 'DAILY_LIMIT'
+                ? `That's all for today. The panel is back at ${formatResetTime(error.resetsAt)}.`
+                : error.code === 'DEBATE_RUNNING'
+                  ? 'Another debate is still running. Let it finish, then try again.'
+                  : error.code === 'NETWORK_ERROR'
+                    ? "Can't reach the panel. Check your connection and try again."
+                    : `${error.message || 'The debate did not start.'} Please try again.`}
+            </span>
+          </p>
+        )}
 
         {limitReached ? (
-          <p className={styles.limit} role="alert">
+          <p className={styles.limit} role="status">
             You have used today&apos;s {usage?.limit} debates. The panel is back at {formatResetTime(usage?.resetsAt)}.
           </p>
         ) : (

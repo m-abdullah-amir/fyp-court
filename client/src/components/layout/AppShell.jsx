@@ -1,7 +1,7 @@
 import { startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { History, LogOut, Plus, Zap } from 'lucide-react';
+import { AnimatePresence, m } from 'framer-motion';
+import { LogOut } from 'lucide-react';
 import clsx from 'clsx';
 import Logo from '../ui/Logo.jsx';
 import PageTransition from './PageTransition.jsx';
@@ -10,12 +10,12 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useUsage } from '../../context/UsageContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { initials } from '../../lib/format.js';
-import { spring } from '../../lib/motion.js';
+import { small } from '../../lib/motion.js';
 import styles from './AppShell.module.css';
 
 const NAV = [
-  { to: '/new', label: 'New debate', icon: Plus, match: ['/new', '/debate'] },
-  { to: '/history', label: 'History', icon: History, match: ['/history', '/debates/'] },
+  { to: '/new', label: 'New debate', match: ['/new', '/debate'] },
+  { to: '/history', label: 'History', match: ['/history', '/debates/'] },
 ];
 
 /** Keeps the old page on screen while it animates out (useOutlet would otherwise swap it instantly). */
@@ -25,7 +25,7 @@ function FrozenOutlet() {
   return frozen;
 }
 
-/** Top bar for logged-in pages. Only the content below it transitions between routes. */
+/** Top bar for logged-in pages. Only the content below it changes between routes. */
 export default function AppShell() {
   const location = useLocation();
   const { pathname } = location;
@@ -60,20 +60,19 @@ function TopBar({ pathname }) {
   return (
     <header className={clsx(styles.header, scrolled && styles.scrolled, 'no-print')}>
       <div className={clsx('container', styles.bar)}>
-        <Link to="/new" className={styles.brand} aria-label="FYP Debate Panel, new debate">
+        <Link to="/" className={styles.brand} aria-label="FYP Debate Panel, home">
           <Logo compact />
         </Link>
 
         <nav aria-label="App" className={styles.nav}>
           <ul>
-            {NAV.map(({ to, label, icon: Icon, match }) => {
+            {NAV.map(({ to, label, match }) => {
               const active = match.some((m) => pathname === m || pathname.startsWith(m.endsWith('/') ? m : `${m}/`));
               return (
                 <li key={to}>
                   <NavLink to={to} className={clsx(styles.link, active && styles.linkActive)} aria-current={active ? 'page' : undefined}>
-                    <Icon size={16} aria-hidden="true" />
-                    <span className={styles.linkLabel}>{label}</span>
-                    {active && <motion.span layoutId="nav-underline" className={styles.underline} transition={spring} />}
+                    {label}
+                    {active && <m.span layoutId="nav-lamp" className={styles.underline} transition={small} />}
                   </NavLink>
                 </li>
               );
@@ -84,12 +83,17 @@ function TopBar({ pathname }) {
         <div className={styles.right}>
           {usage && (
             <span
-              className={clsx(styles.usage, left === 0 && styles.usageOut)}
+              className={clsx(styles.usage, left === 0 && !usage.mock && styles.usageOut)}
               title={`${usage.usedToday} of ${usage.limit} debates used today`}
             >
-              <Zap size={14} aria-hidden="true" />
-              <span className="mono">{left}</span>
+              <span className={styles.usageLamps} aria-hidden="true">
+                {Array.from({ length: usage.limit }, (_, i) => (
+                  <i key={i} data-on={i < left ? '' : undefined} />
+                ))}
+              </span>
+              <span className={styles.usageCount}>{left}</span>
               <span className={styles.usageText}>of {usage.limit} left today</span>
+              <span className="sr-only">debates</span>
             </span>
           )}
           <UserMenu />
@@ -132,7 +136,7 @@ function UserMenu() {
       logout();
       navigate('/', { replace: true });
     });
-    toast.info('Logged out', 'See you at the next debate.');
+    toast.info('Logged out', 'Log in again any time to see your history.');
   }
 
   return (
@@ -150,22 +154,22 @@ function UserMenu() {
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             role="menu"
             aria-label="Account"
             className={styles.menu}
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1, transition: spring }}
-            exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.15 } }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0, transition: small }}
+            exit={{ opacity: 0, y: -4, transition: { duration: 0.15 } }}
           >
             <div className={styles.menuHead}>
               <span className={styles.menuName}>{user?.name}</span>
               <span className={styles.menuEmail} title={user?.email}>{user?.email}</span>
             </div>
             <button ref={itemRef} type="button" role="menuitem" className={styles.menuItem} onClick={onLogout}>
-              <LogOut size={16} aria-hidden="true" /> Log out
+              <LogOut size={18} aria-hidden="true" /> Log out
             </button>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

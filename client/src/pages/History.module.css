@@ -1,0 +1,181 @@
+.page {
+  flex: 1;
+  padding-block: clamp(28px, 5vw, 56px) clamp(48px, 8vw, 96px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.title { font-size: var(--fs-44); }
+.lede { margin-top: 8px; color: var(--muted); font-size: var(--fs-20); }
+
+/* ---- Search, filter, sort ---- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.search {
+  position: relative;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+}
+.searchIcon { position: absolute; left: 14px; color: var(--muted); pointer-events: none; }
+.searchInput,
+.select {
+  width: 100%;
+  min-height: 48px;
+  background: var(--panel);
+  border: 2px solid var(--line-mid);
+  border-radius: var(--radius);
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--dur) var(--ease-small), box-shadow var(--dur) var(--ease-small);
+}
+.searchInput { padding: 0 48px 0 44px; }
+.searchInput::placeholder { color: #8F86A0; opacity: 1; }
+.searchInput::-webkit-search-cancel-button { display: none; }
+.searchInput:focus,
+.select:focus {
+  border-color: var(--lamp);
+  box-shadow: 0 0 0 4px var(--lamp-soft);
+}
+.clear {
+  position: absolute;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.clear:hover { color: var(--text); }
+.selectWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 auto;
+}
+.selectLabel { color: var(--muted); white-space: nowrap; }
+.select { width: auto; padding: 0 14px; cursor: pointer; }
+.select option { background: var(--panel); }
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border-left: 4px solid var(--error);
+  border-radius: var(--radius);
+}
+.error svg { color: var(--error); flex: none; }
+.error p { flex: 1; min-width: 200px; }
+
+/* ---- The register ---- */
+.register {
+  list-style: none;
+  margin-top: 28px;
+  border-top: 1px solid var(--line-soft);
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+}
+.rowLink {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: clamp(76px, 9vw, 112px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  padding: 18px 8px 18px 4px;
+  border-radius: var(--radius);
+  transition: background-color var(--dur-fast) var(--ease-small);
+}
+/* A lamp lights the row you point at. */
+@media (hover: hover) {
+  .rowLink:hover { background: linear-gradient(90deg, var(--lamp-soft), transparent 70%); }
+  .rowLink:hover .rowTitle { color: var(--lamp); }
+}
+.rowLink:focus-visible { outline-offset: -3px; }
+
+.score {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-44);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--band);
+}
+.band_low { --band: var(--band-low); }
+.band_mid { --band: var(--band-mid); }
+.band_good { --band: var(--band-good); }
+.band_top { --band: var(--band-top); }
+.word { font-weight: 600; color: var(--muted); }
+.wordRunning { color: var(--lamp); }
+
+.main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rowTitle {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  font-size: var(--fs-20);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  transition: color var(--dur-fast);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--muted);
+}
+.label { color: var(--text); }
+
+.delete {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+  flex: none;
+  border-radius: var(--radius);
+  color: var(--muted);
+  transition: color var(--dur-fast), background-color var(--dur-fast);
+}
+.delete:hover { color: var(--error); background: var(--panel); }
+
+.skeletonRow {
+  display: grid;
+  grid-template-columns: clamp(76px, 9vw, 112px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  padding: 20px 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.skeletonText { display: grid; gap: 10px; }
+
+.more { display: flex; justify-content: center; margin-top: 28px; }
+
+@media (max-width: 560px) {
+  .selectWrap { flex: 1 1 40%; }
+  .select { width: 100%; }
+  .selectLabel { display: none; }
+}
+
+/* Phones: a wider first column so a status word like "Interrupted" never touches the title. */
+@media (max-width: 560px) {
+  .rowLink, .skeletonRow { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+  .word { font-size: 15px; }
+}

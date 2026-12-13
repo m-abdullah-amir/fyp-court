@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { X } from 'lucide-react';
 import { DUR, EASE_BIG } from '../../lib/motion.js';
 import styles from './Drawer.module.css';
@@ -59,7 +59,7 @@ function DrawerPanel({ onClose, title, meta, actions, children }) {
 
   return (
     <div className={styles.root}>
-      <motion.div
+      <m.div
         className={styles.veil}
         onClick={() => onCloseRef.current?.()}
         initial={{ opacity: 0 }}
@@ -67,7 +67,7 @@ function DrawerPanel({ onClose, title, meta, actions, children }) {
         exit={{ opacity: 0 }}
         transition={{ duration: DUR.small }}
       />
-      <motion.aside
+      <m.aside
         ref={panelRef}
         role="dialog"
         aria-modal="true"
@@ -90,7 +90,7 @@ function DrawerPanel({ onClose, title, meta, actions, children }) {
           </button>
         </header>
         <div className={styles.body}>{children}</div>
-      </motion.aside>
+      </m.aside>
     </div>
   );
 }

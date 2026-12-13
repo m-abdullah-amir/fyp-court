@@ -18,7 +18,7 @@
   border-radius: var(--arch);
   background: var(--bg);
 }
-:global([data-theme='night']) .mark { box-shadow: 0 0 16px 2px rgba(255, 179, 71, .45); }
+.mark { box-shadow: 0 0 16px 2px rgba(255, 179, 71, .45); }
 .word {
   font-family: var(--font-display);
   font-weight: 400;

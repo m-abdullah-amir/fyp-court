@@ -1,75 +1,51 @@
-/* Shared styles for Input, Textarea and Select: glass control with a floating label. */
-.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* Shared styles for Input, Textarea and Select: a visible label above a dark panel field. */
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.label {
+  font-size: var(--fs-16);
+  font-weight: 600;
+  color: var(--text);
+}
+.labelHint { font-weight: 400; color: var(--muted); }
 
 .control { position: relative; }
 
 .input {
   display: block;
   width: 100%;
-  min-height: 56px;
-  padding: 24px 16px 8px;
-  background: rgba(255, 255, 255, .035);
-  border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 12px;
+  min-height: 52px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 2px solid var(--line-mid);
+  border-radius: var(--radius);
   color: var(--text);
   font-size: 1rem;
-  line-height: 1.4;
+  line-height: 1.45;
   outline: none;
   appearance: none;
-  transition:
-    border-color var(--dur) var(--ease-out),
-    box-shadow var(--dur) var(--ease-out),
-    background-color var(--dur) var(--ease-out);
+  transition: border-color var(--dur) var(--ease-small), box-shadow var(--dur) var(--ease-small);
 }
-.input:hover { border-color: rgba(255, 255, 255, .22); }
-/* Focus replacement for the global outline: primary border plus a soft ring. */
-.input:focus-visible,
-.input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(124, 92, 255, .2);
-  background: rgba(255, 255, 255, .055);
+.input:hover { border-color: rgba(241, 233, 220, .5); }
+.input:focus,
+.input:focus-visible {
+  border-color: var(--lamp);
+  box-shadow: 0 0 0 4px var(--lamp-soft), 0 0 24px -6px var(--lamp-glow);
 }
-
-.withEnd .input { padding-right: 52px; }
-
-.textarea { min-height: 148px; resize: vertical; padding-top: 28px; line-height: 1.6; }
-
-.input::placeholder { color: transparent; transition: color var(--dur); }
-.input:focus::placeholder { color: rgba(139, 147, 176, .75); }
+.input::placeholder { color: #8F86A0; opacity: 1; }
 
 .input:-webkit-autofill {
   -webkit-text-fill-color: var(--text);
-  -webkit-box-shadow: 0 0 0 1000px #141a33 inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--panel) inset;
   caret-color: var(--text);
 }
 
-.label {
-  position: absolute;
-  left: 17px;
-  top: 18px;
-  max-width: calc(100% - 34px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.25;
-  pointer-events: none;
-  transform-origin: left top;
-  transition: transform var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
-}
-.field[data-filled] .label,
-.input:focus ~ .label,
-.input:-webkit-autofill ~ .label {
-  transform: translateY(-10px) scale(.76);
-  color: var(--text-dim);
-}
-.input:focus ~ .label { color: var(--primary-2); }
+.withEnd .input { padding-right: 56px; }
+
+.textarea { min-height: 148px; resize: vertical; line-height: 1.6; }
 
 /* Select */
 .select { padding-right: 44px; cursor: pointer; }
-.select option { background: var(--bg-2); color: var(--text); }
+.select option { background: var(--panel); color: var(--text); }
 .chevron {
   position: absolute;
   right: 16px;
@@ -81,16 +57,15 @@
 
 .end {
   position: absolute;
-  right: 6px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
 }
 
-/* Invalid state */
-.invalid .input { border-color: rgba(248, 113, 113, .62); }
-.invalid .input:focus { box-shadow: 0 0 0 4px rgba(248, 113, 113, .16); border-color: var(--danger); }
-.invalid .label { color: #FCA5A5; }
+/* Invalid */
+.invalid .input { border-color: var(--error); }
+.invalid .input:focus { box-shadow: 0 0 0 4px rgba(255, 143, 128, .18); }
 
 /* Message row: reserved height so errors never make the layout jump */
 .messageRow {
@@ -98,23 +73,20 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  min-height: 20px;
-  font-size: .8rem;
-  line-height: 1.35;
-  padding-inline: 4px;
+  min-height: 22px;
+  font-size: var(--fs-16);
+  line-height: 1.4;
 }
-.error { color: #FCA5A5; display: inline-flex; gap: 6px; align-items: flex-start; }
-.error svg { flex: none; margin-top: 1px; }
+.error { color: var(--error); display: inline-flex; gap: 6px; align-items: flex-start; }
+.error svg { flex: none; margin-top: 3px; }
 .hint { color: var(--muted); }
 
 .counter {
   margin-left: auto;
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: .75rem;
   color: var(--muted);
   white-space: nowrap;
   transition: color var(--dur);
 }
-.counterNear { color: var(--warn); }
-.counterOver { color: var(--danger); }
+.counterNear { color: var(--lamp); }
+.counterOver { color: var(--error); }

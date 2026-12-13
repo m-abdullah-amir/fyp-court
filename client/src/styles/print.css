@@ -1,25 +1,55 @@
-/* "Download as PDF" uses window.print(): light background, no animation, no chrome. */
+/* "Download PDF" uses window.print(): a white page, no rooms, the stamp kept, no page break inside a row. */
 @media print {
   @page { margin: 14mm; }
   :root {
-    --text: #0B1020; --text-dim: #2A3150; --muted: #59607A;
-    --surface: #fff; --surface-2: #F4F5FA; --surface-3: #ECEEF6;
-    --border: #D8DCEA; --border-strong: #C2C8DC;
+    color-scheme: light;
+    --bg: #fff;
+    --panel: #fff;
+    --panel-2: #fff;
+    --text: #1B1622;
+    --muted: #4A4452;
+    --line-soft: #D9D4CC;
+    --line-mid: #B9B2A8;
+    --lamp: #8A5300;
+    --name-advocate: #0D5C40;
+    --name-skeptic: #9A3412;
+    --name-engineer: #1E4F8F;
+    --name-judge: #6E5200;
+    --band-low: #9A3412;
+    --band-mid: #8A5300;
+    --band-good: #1E4F8F;
+    --band-top: #0D5C40;
   }
-  html, body { background: #fff !important; color: #0B1020 !important; }
+  html, body { background: #fff !important; color: #1B1622 !important; }
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
     box-shadow: none !important;
     text-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .no-print, header, nav, footer, [data-aurora], [role='status'], .skip-link { display: none !important; }
+  .no-print, .skip-link, [role='status'] { display: none !important; }
   .print-only { display: block !important; }
-  .glass, [data-card] { background: #fff !important; border: 1px solid #D8DCEA !important; break-inside: avoid; }
-  .gradient-text { color: #4B3BD1 !important; -webkit-text-fill-color: #4B3BD1 !important; background: none !important; }
+
+  /* The Debate Room: only the verdict sheet is printed. */
+  [data-print='page'] {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #fff !important;
+  }
+  [data-print='page'] > :not([data-print='sheet']) { display: none !important; }
+  [data-print='sheet'] {
+    position: static !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+  [data-print='sheet'] > * { transform: none !important; max-width: none !important; }
+
   main { padding: 0 !important; }
-  a { color: #0B1020 !important; }
+  a { color: inherit !important; }
 }
 .print-only { display: none; }

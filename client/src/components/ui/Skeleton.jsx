@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import styles from './Skeleton.module.css';
 
-/** Shimmering placeholder block. Size it to match the real content so nothing jumps. */
-export default function Skeleton({ width = '100%', height = 14, radius = 8, circle = false, className, style }) {
+/** Placeholder block with a slow band of lamplight. Size it to match the real content so nothing jumps. */
+export default function Skeleton({ width = '100%', height = 14, radius = 4, circle = false, className, style }) {
   return (
     <span
       aria-hidden="true"

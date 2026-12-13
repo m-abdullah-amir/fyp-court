@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import clsx from 'clsx';
 import Logo from '../ui/Logo.jsx';
@@ -49,7 +49,7 @@ export default function Navbar({ showLinks = true, overlay = false }) {
 
         <div className={styles.actions}>
           {authed ? (
-            <Button to="/new" size="sm" iconRight={ArrowRight}>Open the app</Button>
+            <Button to="/new" size="sm" iconRight={ArrowRight} className={styles.hideXs}>Open the app</Button>
           ) : (
             <>
               <Button to="/login" variant="ghost" size="sm" className={styles.hideXs}>Log in</Button>
@@ -102,14 +102,14 @@ function MobileDrawer({ open, onClose, authed, showLinks }) {
     <AnimatePresence>
       {open && (
         <div className={styles.drawerRoot}>
-          <motion.div
+          <m.div
             className={styles.drawerBackdrop}
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           />
-          <motion.div
+          <m.div
             ref={panelRef}
             role="dialog"
             aria-modal="true"
@@ -128,13 +128,13 @@ function MobileDrawer({ open, onClose, authed, showLinks }) {
             {showLinks && (
               <ul className={styles.drawerLinks}>
                 {LINKS.map((l, i) => (
-                  <motion.li
+                  <m.li
                     key={l.href}
                     initial={{ opacity: 0, x: 16 }}
                     animate={{ opacity: 1, x: 0, transition: { delay: 0.08 + i * 0.06 } }}
                   >
                     <a href={l.href} onClick={onClose}>{l.label}</a>
-                  </motion.li>
+                  </m.li>
                 ))}
               </ul>
             )}
@@ -148,7 +148,7 @@ function MobileDrawer({ open, onClose, authed, showLinks }) {
                 </>
               )}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

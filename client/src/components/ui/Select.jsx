@@ -4,14 +4,15 @@ import { ChevronDown } from 'lucide-react';
 import FieldMessage from './FieldMessage.jsx';
 import styles from './Field.module.css';
 
-/** Native <select> (fully accessible) styled as a glass field. Label is always floated. */
+/** Native <select> (fully accessible) with a visible label. */
 export default function Select({ ref, id, label, error, hint, options, className, ...rest }) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const msgId = `${inputId}-msg`;
 
   return (
-    <div className={clsx(styles.field, error && styles.invalid, className)} data-filled="">
+    <div className={clsx(styles.field, error && styles.invalid, className)}>
+      <label htmlFor={inputId} className={styles.label}>{label}</label>
       <div className={styles.control}>
         <select
           ref={ref}
@@ -27,7 +28,6 @@ export default function Select({ ref, id, label, error, hint, options, className
             return <option key={value} value={value}>{text}</option>;
           })}
         </select>
-        <label htmlFor={inputId} className={styles.label}>{label}</label>
         <ChevronDown className={styles.chevron} size={18} aria-hidden="true" />
       </div>
       <FieldMessage id={msgId} error={error} hint={hint} />

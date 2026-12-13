@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,11 +9,10 @@
       content="FYP Debate Panel: three AI panelists debate your Final Year Project idea live, then a judge scores it out of 100 with concrete ways to improve it."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The two self-hosted fonts, fetched with the page so text is shaped once, not again on swap. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" />
     <title>FYP Debate Panel</title>
-    <script>
-      // The landing page is drawn at night: set the theme before the first paint so it never flashes light.
-      if (location.pathname === '/') document.documentElement.dataset.theme = 'night';
-    </script>
   </head>
   <body>
     <div id="root"></div>

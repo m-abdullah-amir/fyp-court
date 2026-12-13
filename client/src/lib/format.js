@@ -9,20 +9,24 @@ export function fypLabel(score) {
   return 'Needs rework';
 }
 
-/** Colour token for a score: <45 danger, 45-64 warn, 65-79 accent, 80+ success. */
-export function scoreColor(score) {
-  if (score == null) return 'var(--muted)';
-  if (score >= 80) return 'var(--success)';
-  if (score >= 65) return 'var(--accent)';
-  if (score >= 45) return 'var(--warn)';
-  return 'var(--danger)';
+/** Stamp colour band for a score: 0-44, 45-64, 65-79, 80+. */
+export function scoreBand(score) {
+  if (score == null) return null;
+  if (score >= 80) return 'top';
+  if (score >= 65) return 'good';
+  if (score >= 45) return 'mid';
+  return 'low';
 }
 
+/** Colour token for a score band. */
+export function scoreColor(score) {
+  const band = scoreBand(score);
+  return band ? `var(--band-${band})` : 'var(--muted)';
+}
+
+/** The same band colours as hex (canvas confetti cannot read CSS variables). */
 export function scoreHex(score) {
-  if (score >= 80) return '#34D399';
-  if (score >= 65) return '#22D3EE';
-  if (score >= 45) return '#FBBF24';
-  return '#F87171';
+  return { top: '#5FD9A8', good: '#7DB8FF', mid: '#FFB347', low: '#FF8A5C' }[scoreBand(score)] ?? '#BDB3C4';
 }
 
 const rtf = typeof Intl !== 'undefined' && Intl.RelativeTimeFormat

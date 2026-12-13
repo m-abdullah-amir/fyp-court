@@ -1,71 +1,89 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import Logo from '../ui/Logo.jsx';
-import AgentAvatar from '../debate/AgentAvatar.jsx';
 import { AGENTS } from '../../lib/agents.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
-import { EASE_OUT } from '../../lib/motion.js';
+import { EASE_SMALL } from '../../lib/motion.js';
 import styles from './AuthLayout.module.css';
 
-const QUOTES = [
-  { agent: 'skeptic', text: 'Who else already built this?' },
-  { agent: 'advocate', text: 'A real problem with real users is half the battle won.' },
-  { agent: 'engineer', text: 'Cut the scope in half. Then ship the half that matters.' },
-  { agent: 'judge', text: 'I score the idea, not the length of the description.' },
-  { agent: 'skeptic', text: 'How will you prove it actually works?' },
-  { agent: 'engineer', text: 'Pick a dataset you can actually get this semester.' },
+/** Questions the panel really asks, one at a time in a lit doorway. */
+const QUESTIONS = [
+  { agent: 'skeptic', text: AGENTS.skeptic.question },
+  { agent: 'advocate', text: AGENTS.advocate.question },
+  { agent: 'engineer', text: AGENTS.engineer.question },
+  { agent: 'judge', text: AGENTS.judge.question },
+];
+const ROTATE_MS = 5200;
+
+// A few fixed stars over the doorway (deterministic, so the panel never jumps between renders).
+const STARS = [
+  [8, 9, 2], [19, 22, 1], [31, 6, 2], [44, 15, 1], [57, 8, 2], [69, 19, 1], [82, 7, 2], [91, 17, 1],
+  [13, 34, 1], [88, 31, 2], [26, 41, 1], [76, 38, 1],
 ];
 
-/** Split layout: rotating agent quotes on the left (desktop), glass form card on the right. */
+/**
+ * Login and signup: half a night panel (a panelist's question in a lit arch), half the form.
+ * Phones show the form only.
+ */
 export default function AuthLayout({ children }) {
   const reduced = useReducedMotion();
   const [i, setI] = useState(0);
 
   useEffect(() => {
     if (reduced) return undefined;
-    const t = setInterval(() => setI((n) => (n + 1) % QUOTES.length), 4200);
+    const t = setInterval(() => setI((n) => (n + 1) % QUESTIONS.length), ROTATE_MS);
     return () => clearInterval(t);
   }, [reduced]);
 
-  const quote = QUOTES[i];
-  const agent = AGENTS[quote.agent];
+  const q = QUESTIONS[i];
+  const agent = AGENTS[q.agent];
 
   return (
     <div className={styles.layout}>
-      <header className={styles.top}>
-        <Link to="/" aria-label="FYP Debate Panel home" className={styles.home}><Logo /></Link>
-      </header>
-      <main id="main" tabIndex={-1} className={styles.main}>
-        <section className={styles.side} aria-hidden="true">
-          <div className={styles.sideInner}>
-            <span className="eyebrow">Overheard at the panel</span>
-            <div className={styles.quoteBox}>
-              <AnimatePresence mode="wait">
-                <motion.figure
-                  key={i}
-                  className={styles.quote}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } }}
-                  exit={{ opacity: 0, y: -10, transition: { duration: 0.25 } }}
-                >
-                  <AgentAvatar agentKey={quote.agent} size={64} state="speaking" />
-                  <blockquote className={styles.text}>&ldquo;{quote.text}&rdquo;</blockquote>
-                  <figcaption className={styles.by} style={{ color: agent.color }}>
-                    {agent.name}, {agent.title}
-                  </figcaption>
-                </motion.figure>
-              </AnimatePresence>
-            </div>
-            <div className={styles.dots}>
-              {QUOTES.map((q, n) => (
-                <span key={n} className={n === i ? styles.dotOn : styles.dot} />
-              ))}
-            </div>
+      <aside
+        className={styles.night}
+        aria-hidden="true"
+        style={{ '--room': `var(--room-${q.agent})`, '--name': `var(--name-${q.agent})` }}
+      >
+        <div className={styles.sky}>
+          {STARS.map(([x, y, s]) => (
+            <i key={`${x}-${y}`} className={styles.star} style={{ left: `${x}%`, top: `${y}%`, '--s': `${s}px`, '--d': `${(x * 37) % 5}s` }} />
+          ))}
+        </div>
+        <p className={styles.overheard}>Overheard at the panel</p>
+        <div className={styles.doorway}>
+          <span className={styles.glow} />
+          <div className={styles.arch}>
+            <span className={styles.initial}>{agent.initial}</span>
+            <AnimatePresence mode="wait" initial={false}>
+              <m.figure
+                key={i}
+                className={styles.quote}
+                initial={{ opacity: 0, y: reduced ? 0 : 12 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_SMALL } }}
+                exit={{ opacity: 0, transition: { duration: 0.25 } }}
+              >
+                <blockquote className={styles.question}>{q.text}</blockquote>
+                <figcaption className={styles.who}>
+                  {agent.name}, {agent.title.toLowerCase()}
+                </figcaption>
+              </m.figure>
+            </AnimatePresence>
           </div>
-        </section>
-        <section className={styles.formSide}>{children}</section>
-      </main>
+          <span className={styles.spill} />
+        </div>
+        <span className={styles.floor} />
+      </aside>
+
+      <div className={styles.formSide}>
+        <header className={styles.top}>
+          <Link to="/" aria-label="FYP Debate Panel home" className={styles.home}><Logo /></Link>
+        </header>
+        <main id="main" tabIndex={-1} className={styles.main}>
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

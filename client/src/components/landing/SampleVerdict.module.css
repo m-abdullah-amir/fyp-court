@@ -154,3 +154,8 @@
   .improve li { grid-template-columns: 20px minmax(0, 1fr); }
   .impact { grid-column: 2; }
 }
+
+/* Below the fold: the browser skips its layout and text shaping until it nears the screen,
+   which keeps the first render of the landing page short. 'auto' remembers the real height. */
+.section { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
+@media (max-width: 760px) { .section { contain-intrinsic-size: auto 2200px; } }

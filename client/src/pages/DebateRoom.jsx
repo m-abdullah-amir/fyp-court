@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { Maximize, Minimize, Volume2, VolumeX } from 'lucide-react';
 import clsx from 'clsx';
 import Button from '../components/ui/Button.jsx';
@@ -12,30 +12,34 @@ import { DuskView, SeatingView, SpeechView } from '../components/room/RoomViews.
 import TranscriptDrawer from '../components/room/TranscriptDrawer.jsx';
 import RerunModal from '../components/debate/RerunModal.jsx';
 import FullDebate from '../components/debate/FullDebate.jsx';
-import VerdictPanel from '../components/verdict/VerdictPanel.jsx';
+import VerdictSheet from '../components/verdict/VerdictSheet.jsx';
 import VerdictActions from '../components/verdict/VerdictActions.jsx';
+import Logo from '../components/ui/Logo.jsx';
 import { useDebateFeed } from '../hooks/useDebateFeed.js';
 import { useDebatePlayer } from '../hooks/useDebatePlayer.js';
 import { useFullscreen, useRoomKeys, useSoundToggle } from '../hooks/useRoomControls.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useUsage } from '../context/UsageContext.jsx';
 import { pendingDebate } from '../lib/debateSession.js';
+import { door } from '../lib/door.js';
 import { AGENTS, ROUND_LABELS, TURN_COUNT, turnFor } from '../lib/agents.js';
 import { sound } from '../lib/sound.js';
 import { formatElapsed, formatResetTime } from '../lib/format.js';
+import { panelLanded } from '../lib/verdict.js';
 import { DUR, EASE_BIG, VERDICT } from '../lib/motion.js';
 import styles from './DebateRoom.module.css';
 
+const SEATING_ROOM = { key: 'seating', color: 'var(--seating-bg)', enter: 'none' };
 const SHADOW_STEP_PX = 44; // how far the pergola shadow slides over one speech
 const EXPECTED_WORDS = 90; // a full speech; the slide stops early if the speech is shorter
 
 // A new navigation to /debate (for example "Improve and re-run") gets a fresh room.
 export default function DebateRoomPage() {
   const location = useLocation();
-  return <DebateRoom key={location.key} />;
+  return <DebateRoom key={location.key} viaDoor={Boolean(location.state?.door)} />;
 }
 
-function DebateRoom() {
+function DebateRoom({ viaDoor }) {
   useDocumentTitle('Debate room');
   const navigate = useNavigate();
   const { refresh: refreshUsage } = useUsage();
@@ -51,6 +55,7 @@ function DebateRoom() {
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [rerunOpen, setRerunOpen] = useState(false);
   const [added, setAdded] = useState(() => new Set());
+  const [stamped, setStamped] = useState(false);
   const [now, setNow] = useState(Date.now());
   const lastRoomRef = useRef(null);
 
@@ -59,20 +64,35 @@ function DebateRoom() {
   const playing = !['idle', 'verdict', 'error'].includes(view.scene);
 
   // Start once. The short delay makes React StrictMode's mount/unmount/mount harmless.
+  // Arriving through the door, the request is already running: pick up its events.
   useEffect(() => {
     if (!launch) return undefined;
     const timer = setTimeout(() => {
       pendingDebate.take();
       begin();
-      start({ idea: launch.idea, parentDebateId: launch.parentDebateId ?? null });
+      start({ idea: launch.idea, parentDebateId: launch.parentDebateId ?? null, run: launch.run ?? null });
     }, 50);
     return () => clearTimeout(timer);
   }, [launch, begin, start]);
+
+  // The room is drawn under the door now: let the door fade away.
+  useEffect(() => {
+    if (!viaDoor) return undefined;
+    const frame = requestAnimationFrame(() => door.release());
+    return () => cancelAnimationFrame(frame);
+  }, [viaDoor]);
 
   // The daily allowance changes when a debate starts and when it ends.
   useEffect(() => {
     if (['streaming', 'done', 'error'].includes(feed.status)) refreshUsage();
   }, [feed.status, refreshUsage]);
+
+  // Once the verdict is on screen the address becomes the saved debate's, so a refresh (or Back from
+  // a later page) opens the saved verdict instead of an empty room.
+  useEffect(() => {
+    if (view.scene !== 'verdict' || !feed.debateId) return;
+    window.history.replaceState(window.history.state, '', `/debates/${feed.debateId}`);
+  }, [view.scene, feed.debateId]);
 
   // Elapsed time, shown in the transcript drawer.
   useEffect(() => {
@@ -96,11 +116,12 @@ function DebateRoom() {
   const room = useMemo(() => {
     let nextRoom;
     if (view.scene === 'dusk' || view.scene === 'verdict') nextRoom = { key: 'dusk', color: 'var(--night)', enter: 'fade' };
-    else if (view.scene === 'error') nextRoom = lastRoomRef.current ?? { key: 'seating', color: 'var(--dark-wood)', enter: 'none' };
+    else if (view.scene === 'error') nextRoom = lastRoomRef.current ?? SEATING_ROOM;
     else if (view.seq > 0 && view.scene !== 'seating') {
       const { agentKey } = turnFor(view.seq);
-      nextRoom = { key: `s${view.seq}`, color: AGENTS[agentKey].color, enter: 'arch', from: agentKey };
-    } else nextRoom = { key: 'seating', color: 'var(--dark-wood)', enter: 'none' };
+      const agent = AGENTS[agentKey];
+      nextRoom = { key: `s${view.seq}`, color: agent.color, enter: 'arch', from: agentKey, burst: agent.nameColor };
+    } else nextRoom = SEATING_ROOM;
     if (lastRoomRef.current?.key === nextRoom.key) return lastRoomRef.current;
     lastRoomRef.current = nextRoom;
     return nextRoom;
@@ -141,7 +162,7 @@ function DebateRoom() {
   }, [view.played, view.scene, view.phase, view.seq, feed.messages, buffers]);
 
   const renderContent = (key, { leaving }) => {
-    if (key === 'seating') return <SeatingView title={idea?.title} leaving={leaving} />;
+    if (key === 'seating') return <SeatingView title={idea?.title} leaving={leaving} instant={viaDoor} />;
     if (key === 'dusk') return <DuskView judge={feed.judge} leaving={leaving} />;
     const seq = Number(key.slice(1));
     return (
@@ -207,9 +228,9 @@ function DebateRoom() {
   const elapsed = feed.startedAt ? (feed.finishedAt && !playing ? feed.finishedAt : now) - feed.startedAt : 0;
 
   return (
-    <main id="main" tabIndex={-1} className={styles.room} data-scene={view.scene}>
+    <main id="main" tabIndex={-1} className={styles.room} data-scene={view.scene} data-print="page">
       <RoomStage room={room} renderContent={renderContent} shadow={shadow}>
-        <header className={styles.topbar}>
+        <header className={clsx(styles.topbar, view.scene === 'verdict' && styles.topbarGone)}>
           <p className={clsx(styles.plate, view.scene === 'seating' && styles.plateHidden)}>{idea.title}</p>
           <p className={styles.progress}>{progressLabel}</p>
           <div className={styles.tools}>
@@ -268,7 +289,7 @@ function DebateRoom() {
         </AnimatePresence>
       </RoomStage>
 
-      <Bench activeKey={activeKey} thinkingKey={thinkingKey} dusk={atDusk}>
+      <Bench activeKey={activeKey} thinkingKey={thinkingKey} dusk={atDusk} rise={!viaDoor}>
         <button type="button" className={styles.transcriptBtn} onClick={() => setTranscriptOpen(true)}>
           Transcript <span className={styles.count}>{finished.length}</span>
         </button>
@@ -276,7 +297,7 @@ function DebateRoom() {
 
       <AnimatePresence>
         {view.scene === 'rebuttals' && (
-          <motion.div
+          <m.div
             key="rebuttals"
             className={styles.rebuttals}
             initial={{ opacity: 0 }}
@@ -287,36 +308,55 @@ function DebateRoom() {
           >
             <p className={styles.rebuttalsRound}>Round 2</p>
             <p className={styles.rebuttalsTitle}>Rebuttals</p>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       {view.scene === 'verdict' && feed.verdict && (
-        <motion.section
+        <m.section
           className={styles.sheetScroll}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: DUR.small }}
           aria-label="Verdict"
+          data-print="sheet"
         >
-          <motion.div
+          <div className={clsx(styles.sheetBar, 'no-print')}>
+            <a href="/new" className={styles.sheetHome} onClick={(e) => { e.preventDefault(); navigate('/new'); }}>
+              <Logo compact />
+            </a>
+            <Button variant="secondary" size="sm" to="/new">New debate</Button>
+          </div>
+          <m.div
             className={styles.sheet}
             initial={{ y: 80 }}
             animate={{ y: 0 }}
             transition={{ duration: VERDICT.sheetRise, ease: EASE_BIG }}
           >
-            <VerdictPanel
+            <VerdictSheet
+              title={idea.title}
               verdict={feed.verdict}
               parent={feed.parent}
+              landed={panelLanded(finished)}
               live
-              addedImprovements={added}
+              startDelay={VERDICT.sheetRise}
+              checked={added}
               onToggleImprovement={toggleImprovement}
+              onStamped={() => setStamped(true)}
+              actions={
+                <VerdictActions
+                  idea={idea}
+                  verdict={feed.verdict}
+                  checkedCount={added.size}
+                  ready={stamped}
+                  onRerun={() => setRerunOpen(true)}
+                />
+              }
             >
-              <VerdictActions idea={idea} verdict={feed.verdict} addedCount={added.size} onRerun={() => setRerunOpen(true)} />
-            </VerdictPanel>
-            <FullDebate messages={finished.map((e) => ({ ...e, content: e.text }))} />
-          </motion.div>
-        </motion.section>
+              <FullDebate entries={finished} />
+            </VerdictSheet>
+          </m.div>
+        </m.section>
       )}
 
       {/* Screen readers: who is speaking, and each speech once it has finished (not word by word). */}
@@ -398,7 +438,7 @@ function RoomError({ error, onRetry, onEdit }) {
   }
 
   return (
-    <motion.section
+    <m.section
       className={styles.error}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -413,7 +453,7 @@ function RoomError({ error, onRetry, onEdit }) {
         <Button variant="secondary" onClick={onEdit}>Edit the idea</Button>
         <Button variant="ghost" to="/history">View history</Button>
       </div>
-    </motion.section>
+    </m.section>
   );
 }
 

@@ -11,8 +11,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--dark-wood);
-  color: var(--paper);
+  background: var(--bg);
+  color: var(--text);
   outline: none;
 }
 
@@ -28,6 +28,7 @@
   gap: 16px;
   padding-inline: var(--room-side);
 }
+.topbarGone { visibility: hidden; }
 .plate {
   font-family: var(--font-display);
   font-size: var(--fs-20);
@@ -67,26 +68,28 @@
 .speed button {
   min-width: 48px;
   height: 44px;
-  border: 2px solid var(--paper);
-  color: var(--paper);
+  border: 2px solid var(--text);
+  color: var(--text);
   font-weight: 600;
+  transition: background-color var(--dur-fast) var(--ease-small), color var(--dur-fast) var(--ease-small);
 }
 .speed button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
 .speed button:last-child { border-radius: 0 var(--radius) var(--radius) 0; margin-left: -2px; }
-.speed button[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+.speed button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
 .next {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
   padding: 0 18px;
-  border: 2px solid var(--paper);
+  border: 2px solid var(--text);
   border-radius: var(--radius);
-  color: var(--paper);
+  color: var(--text);
   font-weight: 600;
-  transition: background-color var(--dur-fast) var(--ease-small), color var(--dur-fast) var(--ease-small);
+  transition: background-color var(--dur-fast) var(--ease-small), color var(--dur-fast) var(--ease-small), transform var(--dur-fast) var(--ease-small);
 }
-@media (hover: hover) { .next:hover { background: var(--paper); color: var(--ink); } }
+.next:active { transform: translateY(1px) scale(.98); }
+@media (hover: hover) { .next:hover { background: var(--text); color: var(--bg); transform: translateY(-2px); } }
 .kbd {
   font: inherit;
   font-size: 14px;
@@ -103,12 +106,14 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border: var(--line);
+  border: 2px solid var(--line-mid);
   border-radius: var(--radius);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 600;
+  transition: border-color var(--dur-fast) var(--ease-small);
 }
-.count { font-variant-numeric: tabular-nums; }
+.transcriptBtn:hover { border-color: var(--lamp); }
+.count { font-variant-numeric: tabular-nums; color: var(--lamp); }
 
 /* ---------- "Rebuttals" title card ---------- */
 .rebuttals {
@@ -120,15 +125,16 @@
   justify-content: center;
   gap: 8px;
   padding-inline: var(--room-side);
-  background: var(--night);
+  background: radial-gradient(60% 50% at 30% 55%, rgba(255, 179, 71, .12), transparent 70%), var(--night);
 }
-.rebuttalsRound { font-size: var(--fs-20); color: var(--paper); }
+.rebuttalsRound { font-size: var(--fs-20); color: var(--lamp); }
 .rebuttalsTitle {
   font-family: var(--font-display);
   font-size: var(--fs-128);
   line-height: 1;
   font-synthesis: none;
-  color: var(--skintone);
+  color: var(--text);
+  text-shadow: 0 0 60px rgba(255, 179, 71, .35);
 }
 
 /* ---------- Error panel ---------- */
@@ -140,32 +146,40 @@
   width: min(560px, calc(100% - 2 * var(--room-side)));
   translate: -50% -50%;
   padding: clamp(20px, 4vw, 32px);
-  background: var(--paper);
-  color: var(--ink);
-  border: var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-mid);
+  border-top: 3px solid var(--error);
   border-radius: var(--radius);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8);
 }
 .errorTitle { font-size: var(--fs-28); }
-.errorText { margin-top: 8px; }
+.errorText { margin-top: 8px; color: var(--muted); }
 .errorActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 
-/* ---------- Verdict sheet (temporary until the verdict step) ---------- */
+/* ---------- Verdict: the sheet rises over the dark room ---------- */
 .sheetScroll {
   position: fixed;
   inset: 0;
   z-index: 40;
   overflow: auto;
-  padding: 88px var(--gutter) 48px;
+  padding: 0 var(--gutter) 48px;
   overscroll-behavior: contain;
+  background: linear-gradient(180deg, rgba(12, 11, 18, .88) 0%, rgba(12, 11, 18, .96) 100%);
 }
+.sheetBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1100px;
+  height: 72px;
+  margin-inline: auto;
+}
+.sheetHome { display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--radius); }
 .sheet {
   max-width: 1100px;
   margin-inline: auto;
-  padding: clamp(20px, 4vw, 48px);
-  background: var(--paper);
-  color: var(--ink);
-  border: var(--line);
-  border-radius: var(--radius);
 }
 
 /* ---------- /debate opened without a debate ---------- */
@@ -177,12 +191,12 @@
   justify-content: center;
   gap: clamp(24px, 5vw, 56px);
   padding: var(--gutter);
-  background: var(--limewash);
-  color: var(--ink);
+  background: radial-gradient(50% 40% at 35% 70%, var(--lamp-soft), transparent 70%), var(--bg);
+  color: var(--text);
   outline: none;
 }
 .emptyText { max-width: 44ch; }
-.emptyText p { margin-top: 12px; color: var(--dark-wood); }
+.emptyText p { margin-top: 12px; color: var(--muted); font-size: var(--fs-20); }
 .emptyActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
 @media (max-width: 719px) {

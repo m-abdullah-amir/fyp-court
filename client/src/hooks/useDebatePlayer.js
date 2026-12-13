@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PACING, TAKEOVER_SPEECH_MS } from '../lib/motion.js';
+import { DUR, PACING, TAKEOVER_SPEECH_MS } from '../lib/motion.js';
 import { TURN_COUNT, turnFor } from '../lib/agents.js';
 
 /*
@@ -194,7 +194,8 @@ export function useDebatePlayer({ feed, buffers, onCue }) {
         break;
 
       case 'dusk':
-        if (now - s.sceneAt >= PACING.minDeliberationMs) {
+        // The lamps go out (900 ms), then Titan's status lines stay up for at least 2.5 s.
+        if (now - s.sceneAt >= DUR.dusk * 1000 + PACING.minDeliberationMs) {
           if (f.verdict) enterScene('verdict');
           else if (f.status === 'error') enterScene('error');
         }

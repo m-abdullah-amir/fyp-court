@@ -27,7 +27,7 @@ export default function Arch({
   return (
     <span
       className={clsx(styles.arch, styles[tone], className)}
-      style={{ ...(width ? { '--w': `${width}px` } : null), '--fill': agent?.color ?? 'var(--dark-wood)', ...style }}
+      style={{ ...(width ? { '--w': `${width}px` } : null), '--fill': agent?.color ?? 'var(--stone)', ...style }}
       role={accessibleName ? 'img' : undefined}
       aria-label={accessibleName}
       aria-hidden={accessibleName ? undefined : 'true'}

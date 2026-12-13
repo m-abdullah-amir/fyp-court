@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowRight, CircleAlert, UserRound } from 'lucide-react';
 import clsx from 'clsx';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
@@ -80,16 +80,16 @@ export default function Login() {
 
   return (
     <AuthLayout>
-      <motion.div
+      <m.div
         className={clsx(styles.card, shaking && styles.shake)}
         onAnimationEnd={onAnimationEnd}
-        animate={{ opacity: leaving ? 0 : 1, y: leaving ? -10 : 0, scale: leaving ? 0.98 : 1 }}
+        animate={{ opacity: leaving ? 0 : 1, y: leaving ? -10 : 0 }}
         transition={{ duration: 0.24 }}
       >
         <div className={styles.head}>
-          <span className="eyebrow">Welcome back</span>
+          <span className={styles.kicker}>Welcome back</span>
           <h1 className={styles.title}>Log in to the panel</h1>
-          <p>Start a new debate or pick up where you left off.</p>
+          <p className={styles.lede}>Start a new debate or pick up where you left off.</p>
         </div>
 
         {formError && (
@@ -131,13 +131,13 @@ export default function Login() {
         </form>
 
         <button type="button" className={styles.demo} onClick={fillDemo}>
-          <UserRound size={15} aria-hidden="true" /> Use the demo account
+          <UserRound size={18} aria-hidden="true" /> Use the demo account
         </button>
 
         <p className={styles.alt}>
           New here? <Link to="/signup" state={location.state}>Create an account</Link>
         </p>
-      </motion.div>
+      </m.div>
     </AuthLayout>
   );
 }

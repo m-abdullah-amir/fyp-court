@@ -1,3 +1,5 @@
+/* The arch (border-radius 999px 999px 0 0): doorways, seats and avatars.
+   At night an agent's arch is their room colour, lit from the top, with a large initial. */
 .arch {
   --w: 64px;
   position: relative;
@@ -7,9 +9,12 @@
   width: var(--w);
   height: calc(var(--w) * 4 / 3);
   border-radius: 999px 999px 0 0;
-  background: var(--fill);
-  color: var(--paper);
+  background:
+    radial-gradient(90% 55% at 50% 8%, rgba(255, 214, 150, .26), transparent 72%),
+    linear-gradient(180deg, var(--fill), color-mix(in srgb, var(--fill) 62%, #000));
+  color: var(--text);
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(241, 233, 220, .08);
 }
 
 /* The initial sits low in the doorway, like a name carved above it seen from far away. */
@@ -20,40 +25,65 @@
   font-synthesis: none;
   font-size: calc(var(--w) * .62);
   line-height: 1;
-  color: var(--paper);
+  color: var(--text);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .35);
 }
 
-/* Dusk: a dark shape with a lit doorway inside it. */
-.dusk { background: var(--night); }
+/* Lamps out: a dark shape with the faint outline of the doorway. */
+.dusk {
+  background: var(--wall-deep);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
 .doorway {
   position: absolute;
   inset: 18% 20% 0;
   border-radius: 999px 999px 0 0;
-  background: var(--skintone);
+  background: var(--doorway-dark);
 }
-.dusk .initial { color: var(--ink); }
+.dusk .initial { color: var(--muted); text-shadow: none; }
 
-/* Lit: a skintone doorway glowing at dusk (Titan). */
-.lit { background: var(--skintone); }
-.lit .initial { color: var(--night); }
+/* Lit: Titan in the spotlight, wine with a gold initial and a warm halo. */
+.lit {
+  background:
+    radial-gradient(90% 60% at 50% 10%, rgba(255, 214, 150, .5), transparent 70%),
+    linear-gradient(180deg, var(--room-judge), color-mix(in srgb, var(--room-judge) 55%, #000));
+  box-shadow: inset 0 0 0 1px rgba(240, 199, 94, .35), 0 0 60px 4px rgba(240, 199, 94, .3);
+}
+.lit .initial { color: var(--name-judge); }
 
-/* A closed wooden door: two leaves and a line between them. */
+/* A closed door: two dark leaves in a stone frame, a thin line of lamplight under it. */
 .closed {
-  background: var(--dark-wood);
+  background: var(--wall-deep);
+  border: 6px solid var(--stone);
+  border-bottom: 0;
+  box-shadow: 0 10px 30px -12px var(--lamp-glow);
+}
+.closed::before {
+  content: '';
+  position: absolute;
+  inset: 10% 0 0;
+  background: linear-gradient(90deg, transparent calc(50% - 1px), var(--stone) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
 }
 .closed::after {
   content: '';
   position: absolute;
-  top: 12%;
+  left: 8%;
+  right: 8%;
   bottom: 0;
-  left: calc(50% - 1px);
-  width: 2px;
-  background: var(--wood);
+  height: 3px;
+  background: var(--lamp);
+  box-shadow: 0 0 12px 2px var(--lamp-glow);
 }
 
-/* An empty doorway: the arch outlined on the wall, nothing inside. */
+/* An empty doorway: a stone frame around a dark opening, nothing inside. */
 .empty {
-  background: var(--skintone);
-  border: 3px solid var(--wood);
+  background: radial-gradient(70% 45% at 50% 100%, rgba(255, 179, 71, .12), transparent 70%), var(--doorway-dark);
+  border: 6px solid var(--stone);
   border-bottom: 0;
+}
+
+/* Print turns --text dark; the initials stay light on their coloured arches. */
+@media print {
+  .initial { color: #fff; }
+  .lit .initial { color: #F0C75E; }
 }

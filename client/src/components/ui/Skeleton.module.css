@@ -1,15 +1,17 @@
+/* A dim stone block with a slow band of lamplight passing over it. */
 .skeleton {
   position: relative;
   display: block;
   overflow: hidden;
-  background: rgba(255, 255, 255, .06);
+  background: var(--stone);
+  opacity: .7;
   flex: none;
 }
 .skeleton::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .07) 45%, rgba(167, 139, 250, .08) 55%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 179, 71, .10) 50%, transparent 100%);
   transform: translateX(-100%);
-  animation: shimmer 1.4s linear infinite;
+  animation: shimmer 1.6s linear infinite;
 }

@@ -1,15 +1,15 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { X } from 'lucide-react';
 import clsx from 'clsx';
-import { spring } from '../../lib/motion.js';
+import { small } from '../../lib/motion.js';
 import styles from './Modal.module.css';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Centered glass dialog. Traps focus, closes on Escape and backdrop click,
+ * Centred dialog on a dark panel. Traps focus, closes on Escape and backdrop click,
  * locks page scroll and returns focus to the element that opened it.
  */
 export default function Modal({ open, onClose, ...props }) {
@@ -64,7 +64,7 @@ function ModalPanel({ onClose, title, description, size = 'md', initialFocusRef,
 
   return (
     <div className={styles.root}>
-      <motion.div
+      <m.div
         className={styles.backdrop}
         onClick={() => onCloseRef.current?.()}
         initial={{ opacity: 0 }}
@@ -72,7 +72,7 @@ function ModalPanel({ onClose, title, description, size = 'md', initialFocusRef,
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
       />
-      <motion.div
+      <m.div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
@@ -80,9 +80,9 @@ function ModalPanel({ onClose, title, description, size = 'md', initialFocusRef,
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={clsx(styles.panel, styles[size])}
-        initial={{ opacity: 0, scale: 0.95, y: 14 }}
-        animate={{ opacity: 1, scale: 1, y: 0, transition: spring }}
-        exit={{ opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.18 } }}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0, transition: small }}
+        exit={{ opacity: 0, y: 8, transition: { duration: 0.16 } }}
       >
         <header className={styles.header}>
           {Icon && (
@@ -100,7 +100,7 @@ function ModalPanel({ onClose, title, description, size = 'md', initialFocusRef,
         </header>
         <div className={styles.body}>{children}</div>
         {footer && <footer className={styles.footer}>{footer}</footer>}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

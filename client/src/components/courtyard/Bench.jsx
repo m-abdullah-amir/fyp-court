@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import clsx from 'clsx';
 import Arch from './Arch.jsx';
 import { AGENTS, DEBATERS } from '../../lib/agents.js';
@@ -6,15 +6,15 @@ import { EASE_BIG, PACING } from '../../lib/motion.js';
 import styles from './Bench.module.css';
 
 /**
- * The bench: a limewash ledge along the bottom of the debate room holding the three seats.
- * It never floods with a room colour. The active seat is raised and the others dimmed; a seat
- * whose panelist is still writing shows a quiet thinking mark. At dusk the seats become dark
- * shapes with lit doorways.
+ * The bench: a dark stone ledge along the bottom of the debate room holding the three seats.
+ * Each seat is a lit doorway with its own lamp. The speaker's seat is raised and its lamp burns
+ * steady; a panelist who is still writing has a lamp that pulses. At dusk the lamps go out.
+ * `rise` plays the entrance (seats rising 80 ms apart); the door has already played it when the
+ * room is reached through it.
  */
-export default function Bench({ activeKey, thinkingKey, dusk = false, children }) {
+export default function Bench({ activeKey, thinkingKey, dusk = false, rise = true, riseDelay = 0.15, children }) {
   return (
     <div className={clsx(styles.bench, dusk && styles.dusk)}>
-      <span className={styles.nightVeil} aria-hidden="true" />
       <ol className={styles.seats} aria-label="The panel">
         {DEBATERS.map((key, i) => {
           const agent = AGENTS[key];
@@ -22,17 +22,21 @@ export default function Bench({ activeKey, thinkingKey, dusk = false, children }
           const thinking = !dusk && key === thinkingKey;
           const dimmed = !dusk && activeKey && !active;
           return (
-            <motion.li
+            <m.li
               key={key}
-              className={clsx(styles.seat, active && styles.active, dimmed && styles.dimmed)}
-              initial={{ y: '110%', opacity: 0 }}
+              className={clsx(styles.seat, active && styles.active, thinking && styles.thinkingSeat, dimmed && styles.dimmed)}
+              style={{ '--name': agent.nameColor }}
+              initial={rise ? { y: '110%', opacity: 0 } : false}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.6, ease: EASE_BIG, delay: 0.15 + (i * PACING.seatStaggerMs) / 1000 }}
+              transition={{ duration: 0.6, ease: EASE_BIG, delay: riseDelay + (i * PACING.seatStaggerMs) / 1000 }}
               aria-current={active ? 'true' : undefined}
               data-seat={key}
             >
               <span className={styles.lift}>
-                <Arch agentKey={key} tone={dusk ? 'dusk' : 'room'} label="" className={styles.arch} />
+                <span className={styles.door}>
+                  <span className={styles.lamp} aria-hidden="true" />
+                  <Arch agentKey={key} tone={dusk ? 'dusk' : 'room'} label="" className={styles.arch} />
+                </span>
                 <span className={styles.label}>
                   <span className={styles.name}>{agent.name}</span>
                   <span className={styles.role}>
@@ -46,7 +50,7 @@ export default function Bench({ activeKey, thinkingKey, dusk = false, children }
                   </span>
                 </span>
               </span>
-            </motion.li>
+            </m.li>
           );
         })}
       </ol>
