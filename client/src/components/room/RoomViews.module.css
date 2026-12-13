@@ -145,7 +145,7 @@
   pointer-events: none;
 }
 /* The beam is 150vh tall; keep its dust in the lower, brighter part, nearer Titan. */
-.beamMotes { top: 45%; }
+.beam .beamMotes { top: 45%; }
 
 .pool {
   position: absolute;

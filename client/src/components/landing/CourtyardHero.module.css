@@ -53,39 +53,28 @@
   50% { opacity: 1; transform: scale(1.4); }
 }
 
-/* A shooting star: a short bright streak with a fading tail, idle for most of its cycle. */
-.shooting {
+/* Cloud and shooting stars arrive after the doorways light, fading in. */
+.ambientSky { position: absolute; inset: 0; animation: sky-in 2s ease-out both; }
+@keyframes sky-in { from { opacity: 0; } }
+
+/* Thin moonlit cloud: soft ellipses, drifting left to right over minutes. */
+.cloud {
   position: absolute;
-  width: 150px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, rgba(255, 244, 226, 0), rgba(255, 244, 226, .95));
-  transform-origin: 0 50%;
-  opacity: 0;
-  animation: shoot 19s linear infinite;
+  left: 0;
+  width: 520px;
+  height: 120px;
+  background:
+    radial-gradient(50% 50% at 50% 55%, rgba(214, 206, 226, .075), transparent 72%),
+    radial-gradient(32% 42% at 28% 62%, rgba(214, 206, 226, .06), transparent 72%),
+    radial-gradient(30% 40% at 74% 52%, rgba(214, 206, 226, .06), transparent 72%);
+  animation: cloud-drift linear infinite;
 }
-.shooting::after {
-  content: '';
-  position: absolute;
-  right: -2px;
-  top: -2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #FFF4E2;
-  box-shadow: 0 0 10px 3px rgba(255, 236, 200, .6);
-}
-/* The first one crosses about 5 s after the page opens, then rarely (every 19 s and 31 s). */
-.shootingA { left: 74%; top: 5%; animation-duration: 19s; animation-delay: -12.7s; }
-.shootingB { left: 93%; top: 3%; animation-duration: 31s; animation-delay: -12.8s; --tilt: 150deg; }
-@keyframes shoot {
-  0%, 93% { opacity: 0; transform: rotate(var(--tilt, 158deg)) translateX(0) scaleX(.2); }
-  94% { opacity: 1; }
-  97.5% { opacity: 0; transform: rotate(var(--tilt, 158deg)) translateX(440px) scaleX(1); }
-  100% { opacity: 0; transform: rotate(var(--tilt, 158deg)) translateX(440px) scaleX(1); }
+@keyframes cloud-drift {
+  from { transform: translate3d(-560px, 0, 0) scale(var(--scale)); }
+  to { transform: translate3d(110vw, 0, 0) scale(var(--scale)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shooting { display: none; }
+  .cloud { animation: none; transform: translate3d(60vw, 0, 0) scale(var(--scale)); }
 }
 
 /* ---------- Layout: copy on the left, the courtyard on the right ---------- */
@@ -395,6 +384,59 @@
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes caretOut { to { opacity: 0; } }
 
+/* ---------- String of lights along the facade ---------- */
+/* Hung from the points above the lanterns, one scallop per doorway, parallel to the roofline. */
+.festoon {
+  position: absolute;
+  left: calc(var(--door-gap) * -.5);
+  right: calc(var(--door-gap) * -.5);
+  top: calc(-1 * var(--wall-above) + 26px);
+  height: clamp(26px, calc(var(--wall-above) - 52px), 62px);
+  transform: skewY(-3.2deg);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wire path { fill: none; stroke: #4A4262; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.bulb {
+  position: absolute;
+  width: 7px;
+  height: 9px;
+  margin: 1px 0 0 -3.5px;
+  border-radius: 50% 50% 45% 45%;
+  background: #4A3F50;
+}
+.bulb b {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #FFD98C;
+  box-shadow: 0 0 6px 2px rgba(255, 196, 100, .75), 0 0 20px 6px rgba(255, 170, 60, .22);
+  opacity: 0;
+  transition: opacity 260ms ease-out var(--on);
+}
+/* Switched on in a quick run from left to right (a transition: nothing keeps running), then each
+   scallop shimmers softly on its own beat. */
+.scallop { position: absolute; inset: 0; }
+.festoon[data-lit] .bulb b { opacity: 1; }
+.festoon[data-lit] .scallop { animation: bulb-shimmer var(--shimmer) ease-in-out var(--after) infinite; }
+@keyframes bulb-shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .74; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festoon[data-lit] .scallop { animation: none; }
+}
+
+/* Fireflies over the doorways and the floor (desktop and tablet; phones stack the doorways). */
+.court .fireflies {
+  left: calc(-1 * var(--facade-pad) + 10px);
+  right: -40px;
+  top: 25%;
+  bottom: 4%;
+  z-index: 2;
+}
+
 /* ---------- Wall lantern between two doorways ---------- */
 .lamp {
   position: absolute;
@@ -439,10 +481,11 @@
   background: var(--lamp);
   border-color: #FFD9A0;
   box-shadow: 0 0 16px 4px rgba(255, 179, 71, .75);
-  animation: sway 6.5s ease-in-out infinite;
 }
-/* The lantern hangs from its bracket and sways a little in the night air. */
-.lampBody { transform-origin: 50% -16px; }
+/* The lantern hangs from its bracket and sways a little in the night air (on its own wrapper, so
+   the colour change when it lights never shares an element with the loop). */
+.lampHang { position: absolute; left: 0; top: 0; transform-origin: 0 -16px; }
+.lamp[data-lit] .lampHang { animation: sway 6.5s ease-in-out infinite; }
 @keyframes sway {
   0%, 100% { transform: rotate(-2.5deg); }
   50% { transform: rotate(2.5deg); }
@@ -512,7 +555,8 @@
   .doorsLayer { transform: none; }
   .floor,
   .spill,
-  .lamp { display: none; }
+  .lamp,
+  .festoon { display: none; }
   .doors { flex-direction: column; gap: 0; }
   .doorItem { width: 100%; }
   .door {

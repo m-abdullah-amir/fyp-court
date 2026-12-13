@@ -1,0 +1,35 @@
+.flies { position: absolute; inset: 0; pointer-events: none; animation: flies-in 1.8s ease-out both; }
+@keyframes flies-in { from { opacity: 0; } }
+
+/* The flight: three legs, then back the same way (alternate), so it never jumps. */
+.flies i {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: firefly-wander ease-in-out infinite alternate;
+}
+@keyframes firefly-wander {
+  0% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(var(--x1), var(--y1), 0); }
+  66% { transform: translate3d(var(--x2), var(--y2), 0); }
+  100% { transform: translate3d(var(--x3), var(--y3), 0); }
+}
+
+/* The glow: on for a moment, then nearly out. */
+.flies b {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #FFEDB0;
+  box-shadow: 0 0 8px 3px rgba(255, 210, 110, .55), 0 0 24px 9px rgba(255, 186, 80, .16);
+  animation: firefly-glow ease-in-out infinite;
+}
+@keyframes firefly-glow {
+  0%, 100% { opacity: .08; }
+  40% { opacity: 1; }
+  58% { opacity: .85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flies { display: none; }
+}

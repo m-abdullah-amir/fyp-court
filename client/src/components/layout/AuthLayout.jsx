@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, m } from 'framer-motion';
 import Logo from '../ui/Logo.jsx';
+import Fireflies from '../courtyard/Fireflies.jsx';
+import Motes from '../courtyard/Motes.jsx';
+import ShootingStars from '../courtyard/ShootingStars.jsx';
 import { AGENTS } from '../../lib/agents.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { EASE_SMALL } from '../../lib/motion.js';
@@ -50,6 +53,7 @@ export default function AuthLayout({ children }) {
           {STARS.map(([x, y, s]) => (
             <i key={`${x}-${y}`} className={styles.star} style={{ left: `${x}%`, top: `${y}%`, '--s': `${s}px`, '--d': `${(x * 37) % 5}s` }} />
           ))}
+          <ShootingStars />
         </div>
         <p className={styles.overheard}>Overheard at the panel</p>
         <div className={styles.doorway}>
@@ -72,7 +76,10 @@ export default function AuthLayout({ children }) {
             </AnimatePresence>
           </div>
           <span className={styles.spill} />
+          {/* Dust in the doorway's light. */}
+          <Motes count={10} rise={160} className={styles.motes} />
         </div>
+        <Fireflies count={6} seed={41} className={styles.fireflies} />
         <span className={styles.floor} />
       </aside>
 

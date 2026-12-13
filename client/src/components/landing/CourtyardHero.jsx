@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { m } from 'framer-motion';
 import clsx from 'clsx';
 import Button from '../ui/Button.jsx';
+import Fireflies from '../courtyard/Fireflies.jsx';
+import ShootingStars from '../courtyard/ShootingStars.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useInView } from '../../hooks/useInView.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
@@ -43,6 +45,19 @@ const MOTES = Array.from({ length: 7 }, () => ({
   delay: -rand() * 12,
 }));
 
+const CLOUDS = [
+  { top: '14%', scale: 1.15, dur: '170s', delay: '-60s' },
+  { top: '36%', scale: 0.8, dur: '230s', delay: '-150s' },
+  { top: '6%', scale: 0.65, dur: '290s', delay: '-40s' },
+];
+
+// The string of lights over the doorways: three scallops (one per doorway, hung from the points
+// above the lanterns), five bulbs each, placed on the wire's curve (a parabola, as the SVG draws it).
+const SAG = 80; // the lowest point of a scallop, as % of the festoon's height
+const SCALLOPS = [0, 1, 2].map((k) =>
+  [0.14, 0.32, 0.5, 0.68, 0.86].map((t, j) => ({ x: ((k + t) * 100) / 3, y: 4 * t * (1 - t) * SAG, n: k * 5 + j })),
+);
+
 function readDraft() {
   try {
     return JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? '{}') ?? {};
@@ -69,11 +84,14 @@ export default function CourtyardHero() {
   const [visibleRef, heroVisible] = useInView({ once: false, threshold: 0, rootMargin: '0px' });
   const [courtRef, courtInView] = useInView({ threshold: 0.2, rootMargin: '0px' });
 
+  const [strung, setStrung] = useState(false); // the string of lights is on
   const [lit, setLit] = useState(0); // doorways switched on, 0-3
   const [speaking, setSpeaking] = useState(null); // { key, id }
   const [title, setTitle] = useState(() => readDraft().title ?? '');
   const [risen, setRisen] = useState(false);
   const lights = reduced ? DEBATERS.length : lit;
+  // Fireflies, cloud and shooting stars join once the doorways are lit: never part of the first paint.
+  const ambient = reduced || lit >= DEBATERS.length;
 
   // The courtyard switches on once it is on screen; then Fox asks his question (once).
   useEffect(() => {
@@ -82,9 +100,10 @@ export default function CourtyardHero() {
       return undefined;
     }
     if (!courtInView) return undefined;
-    const timers = DEBATERS.map((_, i) =>
+    const timers = [setTimeout(() => setStrung(true), NIGHT.stringLightsMs)];
+    timers.push(...DEBATERS.map((_, i) =>
       setTimeout(() => setLit((n) => Math.max(n, i + 1)), NIGHT.firstLightMs + i * NIGHT.lightGapMs),
-    );
+    ));
     timers.push(
       setTimeout(
         () => setSpeaking((s) => s ?? { key: 'skeptic', id: 0 }),
@@ -142,9 +161,19 @@ export default function CourtyardHero() {
       <div className={styles.sky} aria-hidden="true">
         <div className={styles.skyLayer}>
           <span className={styles.moon} />
-          {/* Now and then a shooting star crosses the sky (two on different cycles, so it never feels timed). */}
-          <span className={clsx(styles.shooting, styles.shootingA)} />
-          <span className={clsx(styles.shooting, styles.shootingB)} />
+          {ambient && (
+            <span className={styles.ambientSky}>
+              {/* Thin cloud drifting slowly across the sky, veiling the moon as it passes. */}
+              {CLOUDS.map((c, i) => (
+                <span
+                  key={i}
+                  className={styles.cloud}
+                  style={{ top: c.top, '--scale': c.scale, animationDuration: c.dur, animationDelay: c.delay }}
+                />
+              ))}
+              <ShootingStars />
+            </span>
+          )}
           {STARS.map((s, i) => (
             <span
               key={i}
@@ -230,6 +259,7 @@ export default function CourtyardHero() {
           <div className={styles.wallLayer} aria-hidden="true">
             <div className={styles.wall} />
             <div className={styles.floor} />
+            <Festoon lit={reduced || strung} />
           </div>
 
           <div className={styles.doorsLayer}>
@@ -293,9 +323,31 @@ export default function CourtyardHero() {
               {speaking ? `${AGENTS[speaking.key].name}: ${line}` : ''}
             </p>
           </div>
+          {ambient && !stacked && <Fireflies count={8} seed={23} className={styles.fireflies} />}
         </div>
       </div>
     </section>
+  );
+}
+
+/** A string of lights along the facade: switches on bulb by bulb, then shimmers softly. */
+function Festoon({ lit }) {
+  return (
+    <span className={styles.festoon} data-lit={lit ? '' : undefined} aria-hidden="true">
+      <svg className={styles.wire} viewBox="0 0 300 20" preserveAspectRatio="none" focusable="false">
+        <path d="M0 0 Q50 32 100 0 Q150 32 200 0 Q250 32 300 0" />
+      </svg>
+      {SCALLOPS.map((bulbs, k) => (
+        // Each scallop shimmers on its own beat (one loop per scallop, not per bulb).
+        <span key={k} className={styles.scallop} style={{ '--shimmer': `${3.6 + k * 1.3}s`, '--after': `${1300 + k * 400}ms` }}>
+          {bulbs.map((b) => (
+            <i key={b.n} className={styles.bulb} style={{ left: `${b.x}%`, top: `${b.y}%`, '--on': `${b.n * NIGHT.bulbGapMs}ms` }}>
+              <b />
+            </i>
+          ))}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -305,7 +357,9 @@ function Lamp({ lit }) {
     <span className={styles.lamp} data-lit={lit ? '' : undefined} aria-hidden="true">
       <span className={styles.lampGlow} />
       <span className={styles.lampBracket} />
-      <span className={styles.lampBody} />
+      <span className={styles.lampHang}>
+        <span className={styles.lampBody} />
+      </span>
       {MOTES.map((m, i) => (
         <span
           key={i}

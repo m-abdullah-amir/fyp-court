@@ -1,2 +1,5 @@
 .wrap { display: inline-grid; place-items: center; line-height: 0; }
 .svg { animation: spin 800ms linear infinite; }
+
+/* Local copy: CSS Modules scope keyframe names, so the global one would not be found. */
+@keyframes spin { to { transform: rotate(360deg); } }

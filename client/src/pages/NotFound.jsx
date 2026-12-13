@@ -1,6 +1,8 @@
 import { ArrowLeft } from 'lucide-react';
 import Navbar from '../components/layout/Navbar.jsx';
 import Button from '../components/ui/Button.jsx';
+import Fireflies from '../components/courtyard/Fireflies.jsx';
+import Motes from '../components/courtyard/Motes.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import styles from './NotFound.module.css';
@@ -18,9 +20,16 @@ export default function NotFound() {
           <span className={styles.glow} />
           <span className={styles.door}>
             <span className={styles.inside} />
+            <Motes count={8} rise={110} className={styles.doorMotes} />
           </span>
           <span className={styles.spill} />
           <span className={styles.floor} />
+          {/* Fox's lantern, left at the door while he looks for the page. */}
+          <span className={styles.lantern}>
+            <span className={styles.lanternGlow} />
+            <span className={styles.lanternBody} />
+          </span>
+          <Fireflies count={5} seed={13} className={styles.fireflies} />
         </div>
         <div className={styles.copy}>
           <p className={styles.code}>Page not found</p>

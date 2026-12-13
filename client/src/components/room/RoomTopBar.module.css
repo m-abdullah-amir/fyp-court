@@ -47,7 +47,7 @@
   }
   .plate { grid-area: plate; font-size: var(--fs-16); }
   .progressWrap { grid-area: progress; }
-  .lamps { display: none; }
+  .progressWrap .lamps { display: none; }
   .progress { font-size: 14px; }
   .tools { grid-area: tools; gap: 4px; }
 }

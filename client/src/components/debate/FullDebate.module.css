@@ -33,3 +33,6 @@
 @media print {
   .collapsed { display: block; }
 }
+
+/* Local copy: CSS Modules scope keyframe names, so the global one would not be found. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

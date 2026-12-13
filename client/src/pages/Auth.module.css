@@ -71,3 +71,12 @@
   transition: color var(--dur-fast), border-color var(--dur-fast);
 }
 .demo:hover { color: var(--text); border-color: var(--lamp); }
+
+/* Local copy: CSS Modules scope keyframe names, so the global one would not be found. */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}

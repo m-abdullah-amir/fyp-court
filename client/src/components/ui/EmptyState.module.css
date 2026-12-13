@@ -31,3 +31,10 @@
 .title { font-size: var(--fs-28); max-width: 26ch; }
 .text { max-width: 52ch; color: var(--muted); font-size: var(--fs-20); }
 .action { margin-top: 8px; }
+
+/* Local copy: CSS Modules scope keyframe names, so the global one would not be found. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lamp-breathe {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}

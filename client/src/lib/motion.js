@@ -77,6 +77,8 @@ export const NIGHT = {
   headlineDelay: 0.25, // first headline word starts rising
   wordStagger: 0.07,
   wordRise: 0.9,
+  stringLightsMs: 350, // the string of lights over the doorways switches on first, bulb by bulb
+  bulbGapMs: 55,
   firstLightMs: 900, // the first doorway switches on
   lightGapMs: 450, // then one by one
   foxLineAfterMs: 650, // after the last doorway lights, Fox types his question once

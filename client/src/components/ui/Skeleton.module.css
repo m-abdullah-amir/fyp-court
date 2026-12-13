@@ -15,3 +15,9 @@
   transform: translateX(-100%);
   animation: shimmer 1.6s linear infinite;
 }
+
+/* Local copy: CSS Modules scope keyframe names, so the global one would not be found. */
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

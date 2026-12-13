@@ -113,7 +113,15 @@ The look is a courtyard at night lit by warm lamps: each panelist is an arched d
   - **In the room:** the lamplight breathes like a flame, and dust drifts up through it. The speaker stands in a soft glow of their own colour, and each word of the speech inks in as it is read. A pool of light slides along the bench to whoever has the floor. Seven small doorways in the top bar (six speeches, then Titan) light up as the debate moves on. "Rebuttals" rises from behind a mask over a lamp-lit rule.
   - **At dusk:** Titan's doorway emerges from the dark as the room fades, and dust shows in the spotlight beam.
   - **The verdict:** the stamp pushes out a ring of its colour. Each marking bar runs with an ember at its tip. After the stamp, the lamps over the sheet warm up in the colour of the result.
-  - **Elsewhere:** on the landing page the lanterns sway and a shooting star crosses the sky now and then. On New debate, the doorway flickers like a lamp catching when a new panelist asks.
+  - **Landing:**
+    - A string of lights hangs along the facade, one scallop per doorway, and switches on bulb by bulb just before the doorways light.
+    - The lanterns sway.
+    - Once the courtyard is lit, fireflies drift over the floor, thin cloud crosses the moon and a shooting star crosses the sky now and then. These join after the first paint, so they don't slow the page down.
+  - **Elsewhere:**
+    - On New debate, dust drifts in the asking doorway's light, and the doorway flickers like a lamp catching when a new panelist asks.
+    - The login and signup night panel has dust, fireflies and the odd shooting star.
+    - On the 404 page, Fox's lantern burns on the floor by the empty doorway.
+  - **Shared scenery** lives in `client/src/components/courtyard/`: `Fireflies`, `Motes` and `ShootingStars`.
   - **Restraint:** the loops are slow and faint, they pause when the tab is hidden, and reduced motion turns them all off.
 - **Keyboard:** everything works with the keyboard. In the room: Space = next, F = full screen, M = sound (off by default).
 - **Reduced motion:** with "reduce motion" switched on in the operating system, animations become simple crossfades: no shake, no confetti, and the final score appears at once.
@@ -144,6 +152,8 @@ The brief left these open; this is what we chose and why.
 **Performance**
 - **The landing renders in stages.** Sections below the first screen render a moment after it, and the browser skips laying out offscreen sections until you scroll near them.
 - **Animation code loads after the first paint** (Framer Motion's `LazyMotion`), and the two fonts are preloaded.
+- **Keyframes inside CSS Modules are defined in the same file.** CSS Modules rename keyframes per file, so a module can't use one from `animations.css`. The spinner, the skeleton shimmer, the login shake and a few fade-ins had been silently not animating; each now has its own local copy.
+- **One animation per element for looping light** (for example, each scallop of the string of lights shimmers, not each bulb). Two animations on the same property keep an element off the compositor, which cost about 10 Lighthouse points on mobile.
 
 ## AI provider notes
 
@@ -168,9 +178,9 @@ All on the `ui-redesign` branch (and again after the `ui-polish` pass), in pract
 
 | Mode | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
-| Desktop | 100 | 100 | 100 | 100 |
+| Desktop | 98 to 100 | 100 | 100 | 100 |
 | Mobile, CPU slowdown matched to this laptop (2×) | 98 to 100 | 100 | 100 | 100 |
-| Mobile, Lighthouse default (4×) | 80 to 89 | 100 | 100 | 100 |
+| Mobile, Lighthouse default (4×) | 80 to 89 (84 to 87 after the polish pass) | 100 | 100 | 100 |
 
   The test laptop is an Intel i7-6600U from 2016 (Lighthouse benchmark index about 730). Lighthouse's default 4× mobile slowdown assumes a much faster machine, so on this laptop it simulates a phone slower than intended, and runs also vary a lot from one to the next. Run Lighthouse again on the deployed site from a recent computer for the numbers to report.
 

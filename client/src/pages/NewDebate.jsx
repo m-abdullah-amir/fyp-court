@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, CircleAlert, CornerDownLeft } from 'lucide-react';
 import clsx from 'clsx';
 import Button from '../components/ui/Button.jsx';
+import Motes from '../components/courtyard/Motes.jsx';
 import Skeleton from '../components/ui/Skeleton.jsx';
 import FieldMessage from '../components/ui/FieldMessage.jsx';
 import IdeaFields from '../components/debate/IdeaFields.jsx';
@@ -313,6 +314,7 @@ function Doorway({ agentKey, review }) {
         </AnimatePresence>
       </span>
       <span className={styles.doorSpill} />
+      <Motes count={9} rise={130} className={styles.doorMotes} />
       <p className={styles.doorCaption}>{review ? 'Titan will chair the debate' : `${agent.name} asks`}</p>
     </div>
   );

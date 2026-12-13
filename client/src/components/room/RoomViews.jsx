@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
 import clsx from 'clsx';
 import Arch from '../courtyard/Arch.jsx';
-import Motes from './Motes.jsx';
+import Motes from '../courtyard/Motes.jsx';
 import { AGENTS, joinNames, providerLabel, turnFor } from '../../lib/agents.js';
 import { splitWords } from '../../hooks/useDebatePlayer.js';
 import { useFitText } from '../../hooks/useRoomControls.js';

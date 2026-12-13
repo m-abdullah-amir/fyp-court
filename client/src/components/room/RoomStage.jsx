@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { m } from 'framer-motion';
 import SunShadow from '../courtyard/SunShadow.jsx';
-import Motes from './Motes.jsx';
+import Motes from '../courtyard/Motes.jsx';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 import { BURST, DUR, EASE_BIG, EASE_SMALL } from '../../lib/motion.js';
 import styles from './RoomStage.module.css';
