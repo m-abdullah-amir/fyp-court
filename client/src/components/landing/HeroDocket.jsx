@@ -92,9 +92,9 @@ function YourCase({ title }) {
  * The lamps pick a case (and stop the rotation); hovering pauses it; it stops by itself after
  * DOCKET.passes rounds, and never moves with reduced motion. The timer is the CSS run line along
  * the bottom: its animation ending moves to the next case, so hover and an off-screen hero
- * (which pauses every animation) pause it for free.
+ * (which pauses every animation) pause it for free. `compact` is the shorter slip for shorter screens.
  */
-export default function HeroDocket({ title = '', reduced = false, className }) {
+export default function HeroDocket({ title = '', reduced = false, compact = false, className }) {
   const yours = title.trim().replace(/\s+/g, ' ');
   const [index, setIndex] = useState(0);
   const [advances, setAdvances] = useState(0);
@@ -126,7 +126,7 @@ export default function HeroDocket({ title = '', reduced = false, className }) {
 
   return (
     <m.div
-      className={clsx(styles.docket, className)}
+      className={clsx(styles.docket, compact && styles.compact, className)}
       role="group"
       aria-labelledby="docket-label"
       initial={{ opacity: 0, y: 12 }}

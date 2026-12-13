@@ -19,6 +19,9 @@ import styles from './CourtyardHero.module.css';
 const DRAFT_KEY = 'fyp.draft'; // the New debate form reads its draft from here
 const HEADLINE = SITE.tagline; // "Your FYP idea, on trial."
 const LAMP_WORDS = 2; // the last two words ("on trial.") are lit in lamp amber
+// Room the docket needs under the form, in px: its height plus a gap above it.
+const DOCKET_ROOM = { full: 156 + 24, compact: 104 + 18 };
+const DOCKET_BOTTOM = 48; // .copy's padding-bottom, where .docketSlot sits
 
 // Fixed pseudo-random scenery, so the sky is the same on every visit (and in screenshots).
 function seeded(seed) {
@@ -80,10 +83,12 @@ export default function CourtyardHero() {
   const reduced = useReducedMotion();
   const stacked = useMediaQuery('(max-width: 640px)');
   const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)');
-  // The docket fills the space under the title box on desktop, when the screen is tall enough for it.
-  const roomForDocket = useMediaQuery('(min-width: 961px) and (min-height: 780px)');
+  // The docket fills the space under the title box on desktop (side-by-side layout only).
+  const wide = useMediaQuery('(min-width: 961px)');
 
   const heroRef = useRef(null);
+  const copyRef = useRef(null);
+  const formRef = useRef(null);
   const frame = useRef(0);
   const [visibleRef, heroVisible] = useInView({ once: false, threshold: 0, rootMargin: '0px' });
   const [courtRef, courtInView] = useInView({ threshold: 0.2, rootMargin: '0px' });
@@ -93,6 +98,7 @@ export default function CourtyardHero() {
   const [speaking, setSpeaking] = useState(null); // { key, id }
   const [title, setTitle] = useState(() => readDraft().title ?? '');
   const [risen, setRisen] = useState(false);
+  const [docketFit, setDocketFit] = useState(null); // 'full' | 'compact' | null: what fits under the form
   const lights = reduced ? DEBATERS.length : lit;
   // Fireflies, cloud and shooting stars join once the doorways are lit: never part of the first paint.
   const ambient = reduced || lit >= DEBATERS.length;
@@ -116,6 +122,27 @@ export default function CourtyardHero() {
     );
     return () => timers.forEach(clearTimeout);
   }, [courtInView, reduced]);
+
+  // Measure the empty space between the form and the bottom of the copy column, and pick the docket
+  // that fits in it. The docket is out of the flow, so measuring never depends on it. Re-measures
+  // when the window, the fonts or the hint text change any of the blocks above it.
+  useEffect(() => {
+    const copy = copyRef.current;
+    const form = formRef.current;
+    if (!wide || !copy || !form) {
+      setDocketFit(null);
+      return undefined;
+    }
+    const measure = () => {
+      const room = copy.getBoundingClientRect().bottom - DOCKET_BOTTOM - form.getBoundingClientRect().bottom;
+      setDocketFit(room >= DOCKET_ROOM.full ? 'full' : room >= DOCKET_ROOM.compact ? 'compact' : null);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(copy);
+    for (const child of copy.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [wide]);
 
   function speak(key, again = false) {
     setSpeaking((s) => (s?.key === key && !again ? s : { key, id: (s?.id ?? 0) + 1 }));
@@ -196,7 +223,7 @@ export default function CourtyardHero() {
       </div>
 
       <div className={clsx('container', styles.layout)}>
-        <div className={styles.copy}>
+        <div ref={copyRef} className={styles.copy}>
           <h1 id="hero-title" className={clsx(styles.headline, (risen || reduced) && styles.risen)}>
             <span className="sr-only">{HEADLINE}</span>
             <span aria-hidden="true">
@@ -229,6 +256,7 @@ export default function CourtyardHero() {
           </m.p>
 
           <m.form
+            ref={formRef}
             className={styles.form}
             onSubmit={onSubmit}
             initial={{ opacity: 0 }}
@@ -258,9 +286,9 @@ export default function CourtyardHero() {
             </p>
           </m.form>
 
-          {roomForDocket && (risen || reduced) && (
+          {docketFit && (risen || reduced) && (
             <div className={styles.docketSlot}>
-              <HeroDocket title={title} reduced={reduced} />
+              <HeroDocket title={title} reduced={reduced} compact={docketFit === 'compact'} />
             </div>
           )}
         </div>

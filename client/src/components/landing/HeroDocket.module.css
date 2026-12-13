@@ -120,6 +120,13 @@
   50% { opacity: 1; }
 }
 
+/* Compact, for shorter screens: a one-line title, and the score and stamp side by side. */
+.compact { padding: 8px 16px 12px 18px; }
+.compact .case { min-height: 0; margin-top: 2px; gap: 14px; }
+.compact .title { -webkit-line-clamp: 1; line-clamp: 1; font-size: 1.15rem; }
+.compact .verdict { flex-direction: row; align-items: center; gap: 12px; }
+.compact .digits { font-size: 1.875rem; }
+
 /* The timer: a thread of lamplight along the bottom. Hover pauses it. */
 .run {
   position: absolute;
